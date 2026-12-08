@@ -9,10 +9,10 @@
 //! as an error instead of the panicking [`lle`].
 //!
 //! The dense linear algebra goes through [`backend`], which selects between
-//! `faer` (default) and a dependency-free fallback. Both produce identical
-//! results; the fallback exists so every number can be audited against a
-//! from-scratch implementation, and so the crate still builds where no
-//! dependency is allowed.
+//! `faer` (opt-in `faer-backend` feature) and a dependency-free fallback. Both
+//! produce identical results; the fallback is the default so the minimal build
+//! stays dependency-light, and it also exists so every number can be audited
+//! against a from-scratch implementation.
 //!
 //! # Lint policy
 //!
