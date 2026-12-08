@@ -68,28 +68,32 @@ pub(crate) fn run_pca_cli(args: PcaCli) -> Result<(), reed::Error> {
             if args.xval_rep == 0 {
                 return Err(reed::Error::usage("--xval-rep must be at least 1"));
             }
-            Some(reed::XvalRequest {
-                n_rep: args.xval_rep,
-                training_set: args.xval_training,
-                result: reed::XvalResultMode::parse(&args.xval_result)
-                    .map_err(reed::Error::usage)?,
-                seed: args.xval_seed,
-                n_pca,
+            Some({
+                let mut __f06_16: reed::XvalRequest = reed::XvalRequest::default();
+                __f06_16.n_rep = args.xval_rep;
+                __f06_16.training_set = args.xval_training;
+                __f06_16.result =
+                    reed::XvalResultMode::parse(&args.xval_result).map_err(reed::Error::usage)?;
+                __f06_16.seed = args.xval_seed;
+                __f06_16.n_pca = n_pca;
+                __f06_16
             })
         } else {
             None
         };
-        let request = reed::DapcRequest {
-            n_pca: Some(args.pcs),
-            n_da: args.n_da,
-            populations: pop,
-            stand,
-            missing,
-            solver,
-            prefix: prefix.to_string(),
-            keep_samples: keep,
-            force_samples: args.force_samples,
-            xval,
+        let request = {
+            let mut __f06_17: reed::DapcRequest = reed::DapcRequest::default();
+            __f06_17.n_pca = Some(args.pcs);
+            __f06_17.n_da = args.n_da;
+            __f06_17.populations = pop;
+            __f06_17.stand = stand;
+            __f06_17.missing = missing;
+            __f06_17.solver = solver;
+            __f06_17.prefix = prefix.to_string();
+            __f06_17.keep_samples = keep;
+            __f06_17.force_samples = args.force_samples;
+            __f06_17.xval = xval;
+            __f06_17
         };
         let report = reed::run_dapc_opened(opened, &request, &ctx)?;
         if args.verbosity.shows_summary() {
@@ -131,13 +135,15 @@ pub(crate) fn run_pca_cli(args: PcaCli) -> Result<(), reed::Error> {
         return Ok(());
     }
 
-    let request = PcaRequest {
-        pcs: args.pcs,
-        stand,
-        missing,
-        solver,
-        prefix: prefix.to_string(),
-        keep_samples: keep,
+    let request = {
+        let mut __f06_18: PcaRequest = PcaRequest::default();
+        __f06_18.pcs = args.pcs;
+        __f06_18.stand = stand;
+        __f06_18.missing = missing;
+        __f06_18.solver = solver;
+        __f06_18.prefix = prefix.to_string();
+        __f06_18.keep_samples = keep;
+        __f06_18
     };
 
     let report = reed::run_pca_opened(opened, &request, &ctx)?;

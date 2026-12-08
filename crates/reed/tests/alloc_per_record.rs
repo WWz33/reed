@@ -75,11 +75,12 @@ fn allocations_for(dir: &std::path::Path, tag: &str, n_records: usize) -> usize 
     let output = dir.join(format!("out-{tag}.vcf"));
     write_fixture(&input, n_records);
     let spec = FilterSpec::default();
-    let opts = FilterOptions {
-        output: Some(output),
-        no_version: true,
-        no_command: true,
-        ..FilterOptions::default()
+    let opts = {
+        let mut __f06_36: FilterOptions = FilterOptions::default();
+        __f06_36.output = Some(output);
+        __f06_36.no_version = true;
+        __f06_36.no_command = true;
+        __f06_36
     };
     // Warm the allocator's own state once per path so the first run's lazy
     // initialisation does not count as per-record work.

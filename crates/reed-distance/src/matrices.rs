@@ -148,6 +148,7 @@ impl MatrixResult {
 
 /// Options shared by the distance-family estimators.
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct DistanceOptions {
     /// Apply plink's HWE-weighted missing correction (default `true`).
     ///
@@ -456,6 +457,7 @@ pub fn king(st: &Standardized) -> (MatrixResult, Vec<KingCounts>) {
 
 /// Options for the PI_HAT estimator.
 #[derive(Clone, Copy, Debug, Default)]
+#[non_exhaustive]
 pub struct PiHatOptions {
     /// Skip the \[0,1\] clipping (plink `unbounded`).
     pub unbounded: bool,
@@ -774,6 +776,7 @@ pub fn phi(st: &Standardized) -> (MatrixResult, AuxCounts) {
 
 /// Options for the Yang Ajk estimator.
 #[derive(Clone, Copy, Debug, Default)]
+#[non_exhaustive]
 pub struct AjkOptions {
     /// Write the diagonal as `1 + ...` (vcftools does).
     pub diagonal: bool,
@@ -864,6 +867,7 @@ pub enum DiscordanceMode {
 
 /// Options for the discordance estimator.
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct DiscordanceOptions {
     /// Which gtcheck score to report.
     pub mode: DiscordanceMode,

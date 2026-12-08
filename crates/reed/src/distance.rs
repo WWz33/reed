@@ -26,6 +26,7 @@ use crate::pca::{MatrixUse, read_genotype_matrix};
 
 /// Request for [`run_distance`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct DistanceRequest {
     /// Which matrix or per-pair table to compute.
     pub kind: DistanceKind,
@@ -83,7 +84,8 @@ impl Default for DistanceRequest {
 }
 
 /// Report of one distance run.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct DistanceReport {
     /// Samples in the matrix.
     pub n_samples: usize,
@@ -150,14 +152,13 @@ pub fn run_distance_opened(
     }
     let st = standardize(&x, request.stand.distance());
 
-    let discordance_opts = DiscordanceOptions {
-        mode: if request.mismatch_count {
-            DiscordanceMode::Count
-        } else {
-            DiscordanceMode::Probability
-        },
-        error_probability: request.error_probability,
+    let mut discordance_opts = DiscordanceOptions::default();
+    discordance_opts.mode = if request.mismatch_count {
+        DiscordanceMode::Count
+    } else {
+        DiscordanceMode::Probability
     };
+    discordance_opts.error_probability = request.error_probability;
     let (mut result, aux) = pool.install(|| match request.kind {
         DistanceKind::AlleleCountDistance => {
             (allele_ct_distance(&st, &DistanceOptions::default()), None)
@@ -177,10 +178,9 @@ pub fn run_distance_opened(
             (m, None)
         }
         DistanceKind::PiHat => {
-            let opts = PiHatOptions {
-                unbounded: request.unbounded,
-                nudge: request.nudge,
-            };
+            let mut opts = PiHatOptions::default();
+            opts.unbounded = request.unbounded;
+            opts.nudge = request.nudge;
             let (m, _res) = pi_hat(&st, &opts);
             (m, None)
         }
@@ -252,11 +252,10 @@ pub fn run_distance_opened(
                 }
                 out
             };
-            let cfg = reed_graph::BootstrapConfig {
-                replicates: reps,
-                seed: request.bootstrap_seed,
-                cutoff: request.bootstrap_cutoff,
-            };
+            let mut cfg = reed_graph::BootstrapConfig::default();
+            cfg.replicates = reps;
+            cfg.seed = request.bootstrap_seed;
+            cfg.cutoff = request.bootstrap_cutoff;
             let report = pool
                 .install(|| reed_graph::support(&tree, &x, method.lower(), dist_fn, &cfg))
                 .map_err(graph_error)?;

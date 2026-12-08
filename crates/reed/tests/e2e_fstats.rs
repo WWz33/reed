@@ -42,33 +42,44 @@ fn pops_file() -> std::path::PathBuf {
 }
 
 fn request(tests: Vec<FStatTest>, block_bp: u64) -> PopgenRequest {
-    PopgenRequest {
-        kinds: Vec::new(),
-        populations: Populations::File(pops_file()),
-        grid: reed::WindowGrid::Bp {
+    {
+        let mut __f06_183: PopgenRequest = PopgenRequest::default();
+        __f06_183.kinds = Vec::new();
+        __f06_183.populations = Populations::File(pops_file());
+        __f06_183.grid = reed::WindowGrid::Bp {
             size: 1000,
             step: 1000,
-        },
-        levels: Levels {
-            window: false,
-            contig: false,
-            genome: true,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: true,
-        contig_lengths: std::collections::HashMap::new(),
-        layout: Some(WindowLayoutOptions {
-            invariant: InvariantMode::VariantOnly,
-        }),
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        force_samples: false,
-        sfs: None,
-        fstats: Some(FStatsRequest { tests, block_bp }),
-        ld: None,
+        };
+        __f06_183.levels = {
+            let mut __f06_184: Levels = Levels::default();
+            __f06_184.window = false;
+            __f06_184.contig = false;
+            __f06_184.genome = true;
+            __f06_184
+        };
+        __f06_183.window_output = None;
+        __f06_183.compact_window_accumulators = false;
+        __f06_183.skip_empty = true;
+        __f06_183.contig_lengths = std::collections::HashMap::new();
+        __f06_183.layout = Some({
+            let mut __f06_185: WindowLayoutOptions = WindowLayoutOptions::default();
+            __f06_185.invariant = InvariantMode::VariantOnly;
+            __f06_185
+        });
+        __f06_183.regions = Vec::new();
+        __f06_183.select = reed::spec::region::SiteSelector::default();
+        __f06_183.keep_samples = None;
+        __f06_183.site = None;
+        __f06_183.force_samples = false;
+        __f06_183.sfs = None;
+        __f06_183.fstats = Some({
+            let mut __f06_186: FStatsRequest = FStatsRequest::default();
+            __f06_186.tests = tests;
+            __f06_186.block_bp = block_bp;
+            __f06_186
+        });
+        __f06_183.ld = None;
+        __f06_183
     }
 }
 

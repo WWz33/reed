@@ -134,24 +134,27 @@ fn read(path: &Path) -> String {
 fn phylo_outputs_match_vcf2phylip_reference() {
     let dir = fixture_dir("phylo");
     let vcf = write_fixture(&dir, "in.vcf", VCF);
-    let request = ConvertRequest {
-        targets: vec![
+    let request = {
+        let mut __f06_76: ConvertRequest = ConvertRequest::default();
+        __f06_76.targets = vec![
             ConvertTarget::Phylo {
                 formats: PhyloFormats {
                     phylip: true,
                     fasta: true,
                     nexus: true,
                 },
-                options: PhyloOptions {
-                    outgroup: Some("s3".into()),
-                    resolve_iupac: false,
-                    write_used_sites: true,
+                options: {
+                    let mut __f06_77: PhyloOptions = PhyloOptions::default();
+                    __f06_77.outgroup = Some("s3".into());
+                    __f06_77.resolve_iupac = false;
+                    __f06_77.write_used_sites = true;
+                    __f06_77
                 },
             },
             ConvertTarget::NexusBin,
-        ],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        ];
+        __f06_76.prefix = dir.join("out");
+        __f06_76
     };
     let report =
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
@@ -202,16 +205,17 @@ chr1\t4\t.\tA\tG\t.\tPASS\t.\tGT\t1/1\t0/1
 ";
     let dir = fixture_dir("b139");
     let vcf = write_fixture(&dir, "in.vcf", VCF_BAD);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Phylo {
+    let request = {
+        let mut __f06_78: ConvertRequest = ConvertRequest::default();
+        __f06_78.targets = vec![ConvertTarget::Phylo {
             formats: PhyloFormats {
                 phylip: true,
                 ..PhyloFormats::default()
             },
             options: PhyloOptions::default(),
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_78.prefix = dir.join("out");
+        __f06_78
     };
     let report =
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
@@ -244,15 +248,16 @@ chr1:3	A/G	chr1	3	+	NA	NA	NA	NA	NA	NA	G	T
     let dir = fixture_dir("hmp_bad");
     let hmp = write_fixture(&dir, "in.hmp.txt", HMP);
     let out = dir.join("out.vcf");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let request = {
+        let mut __f06_79: ConvertRequest = ConvertRequest::default();
+        __f06_79.targets = vec![ConvertTarget::Vcf {
             compressed: false,
             level: 6,
             output: Some(out.clone()),
             command_line: String::new(),
             no_version: false,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_79
     };
     let report =
         run_convert(Some(&hmp), &request, &reed::RunContext::idle(&budget())).expect("convert");
@@ -278,17 +283,18 @@ fn min_samples_locus_gates_and_clamps() {
     let dir = fixture_dir("gate");
     let vcf = write_fixture(&dir, "in.vcf", VCF);
     let run = |gate: u32, prefix: &str| {
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Phylo {
+        let request = {
+            let mut __f06_80: ConvertRequest = ConvertRequest::default();
+            __f06_80.targets = vec![ConvertTarget::Phylo {
                 formats: PhyloFormats {
                     phylip: true,
                     ..PhyloFormats::default()
                 },
                 options: PhyloOptions::default(),
-            }],
-            prefix: dir.join(prefix),
-            min_samples_locus: Some(gate),
-            ..ConvertRequest::default()
+            }];
+            __f06_80.prefix = dir.join(prefix);
+            __f06_80.min_samples_locus = Some(gate);
+            __f06_80
         };
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
         read(&dir.join(format!("{prefix}.phy")))
@@ -326,10 +332,11 @@ fn count_matrix_matches_vcftools_and_flags_half_calls() {
     // The B13-8 rows: haploid and half call.
     text.push_str("chr1\t5\t.\tA\tG\t50\tPASS\t.\tGT\t0\t1\t0/.\t./1\n");
     let vcf = write_fixture(&dir, "in.vcf", &text);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::CountMatrix],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+    let request = {
+        let mut __f06_81: ConvertRequest = ConvertRequest::default();
+        __f06_81.targets = vec![ConvertTarget::CountMatrix];
+        __f06_81.prefix = dir.join("out");
+        __f06_81
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let matrix = read(&dir.join("out.012"));
@@ -362,10 +369,11 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/1\t1/1\t./.\n\
 chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t9\t0/1\t0/0\t0/0\n\
 chr1\t3\t.\tA\tG\t50\tPASS\t.\tGT\t0/9\t0/1\t0/0\t0/0\n";
     let vcf = write_fixture(&dir, "in.vcf", text);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::CountMatrix],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+    let request = {
+        let mut __f06_82: ConvertRequest = ConvertRequest::default();
+        __f06_82.targets = vec![ConvertTarget::CountMatrix];
+        __f06_82.prefix = dir.join("out");
+        __f06_82
     };
     let report =
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
@@ -394,19 +402,22 @@ fn zero_padded_allele_stays_in_the_row_targets_but_not_the_sfs() {
 chr1\t100\t.\tA\tG\t50\tPASS\t.\tGT\t0000000/0\t0/0\n\
 chr1\t200\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/1\n";
     let vcf = write_fixture(&dir, "in.vcf", text);
-    let request = ConvertRequest {
-        targets: vec![
+    let request = {
+        let mut __f06_83: ConvertRequest = ConvertRequest::default();
+        __f06_83.targets = vec![
             ConvertTarget::CountMatrix,
             ConvertTarget::Sfs {
-                request: SfsRequest {
-                    projections: vec![4],
-                    folded: false,
+                request: {
+                    let mut __f06_84: SfsRequest = SfsRequest::default();
+                    __f06_84.projections = vec![4];
+                    __f06_84.folded = false;
+                    __f06_84
                 },
                 int_dtype: false,
             },
-        ],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        ];
+        __f06_83.prefix = dir.join("out");
+        __f06_83
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     assert_eq!(
@@ -455,8 +466,9 @@ fn v25_01_convert_sfs_skips_the_same_out_of_domain_record_as_the_row_targets() {
     let with = write_fixture(&dir, "with.vcf", &with_bad);
     let without = write_fixture(&dir, "without.vcf", &clean);
     let run = |input: &Path, tag: &str, malformed: u64| -> String {
-        let request = ConvertRequest {
-            targets: vec![
+        let request = {
+            let mut __f06_85: ConvertRequest = ConvertRequest::default();
+            __f06_85.targets = vec![
                 ConvertTarget::Phylo {
                     formats: PhyloFormats {
                         phylip: true,
@@ -465,15 +477,17 @@ fn v25_01_convert_sfs_skips_the_same_out_of_domain_record_as_the_row_targets() {
                     options: PhyloOptions::default(),
                 },
                 ConvertTarget::Sfs {
-                    request: SfsRequest {
-                        projections: vec![4],
-                        folded: false,
+                    request: {
+                        let mut __f06_86: SfsRequest = SfsRequest::default();
+                        __f06_86.projections = vec![4];
+                        __f06_86.folded = false;
+                        __f06_86
                     },
                     int_dtype: false,
                 },
-            ],
-            prefix: dir.join(tag),
-            ..ConvertRequest::default()
+            ];
+            __f06_85.prefix = dir.join(tag);
+            __f06_85
         };
         let report = run_convert(Some(input), &request, &reed::RunContext::idle(&budget()))
             .expect("convert --phylip --sfs must keep B13-9's exit-0 policy");
@@ -515,17 +529,20 @@ fn v29_02_sfs_sample_subset_ignores_the_excluded_genotypes() {
     let full = write_fixture(&dir, "full.vcf", &full);
     let subsetted = write_fixture(&dir, "subsetted.vcf", &subsetted);
     let run = |input: &Path, tag: &str, keep: Option<Vec<bool>>| -> String {
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Sfs {
-                request: SfsRequest {
-                    projections: vec![2],
-                    folded: false,
+        let request = {
+            let mut __f06_87: ConvertRequest = ConvertRequest::default();
+            __f06_87.targets = vec![ConvertTarget::Sfs {
+                request: {
+                    let mut __f06_88: SfsRequest = SfsRequest::default();
+                    __f06_88.projections = vec![2];
+                    __f06_88.folded = false;
+                    __f06_88
                 },
                 int_dtype: false,
-            }],
-            prefix: dir.join(tag),
-            keep_samples: keep,
-            ..ConvertRequest::default()
+            }];
+            __f06_87.prefix = dir.join(tag);
+            __f06_87.keep_samples = keep;
+            __f06_87
         };
         run_convert(Some(input), &request, &reed::RunContext::idle(&budget()))
             .expect("convert --sfs");
@@ -566,16 +583,19 @@ fn v29_05_header_only_sfs_writes_the_zero_spectrum() {
     let bcf = dir.join("empty.bcf");
     write_header_only_bcf(&bcf, header);
     for (tag, input) in [("plain", &plain), ("bgzf", &bgzf), ("bcf", &bcf)] {
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Sfs {
-                request: SfsRequest {
-                    projections: vec![4],
-                    folded: false,
+        let request = {
+            let mut __f06_89: ConvertRequest = ConvertRequest::default();
+            __f06_89.targets = vec![ConvertTarget::Sfs {
+                request: {
+                    let mut __f06_90: SfsRequest = SfsRequest::default();
+                    __f06_90.projections = vec![4];
+                    __f06_90.folded = false;
+                    __f06_90
                 },
                 int_dtype: false,
-            }],
-            prefix: dir.join(tag),
-            ..ConvertRequest::default()
+            }];
+            __f06_89.prefix = dir.join(tag);
+            __f06_89
         };
         let report = run_convert(Some(input), &request, &reed::RunContext::idle(&budget()))
             .expect("a requested SFS target must write its outputs");
@@ -611,16 +631,19 @@ fn v29_06_multi_chunk_sfs_counts_every_record() {
         .filter(|line| line.starts_with(b"chr1\t"))
         .count() as u64;
     assert!(expected > 0, "the fixture must carry records");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Sfs {
-            request: SfsRequest {
-                projections: vec![4],
-                folded: false,
+    let request = {
+        let mut __f06_91: ConvertRequest = ConvertRequest::default();
+        __f06_91.targets = vec![ConvertTarget::Sfs {
+            request: {
+                let mut __f06_92: SfsRequest = SfsRequest::default();
+                __f06_92.projections = vec![4];
+                __f06_92.folded = false;
+                __f06_92
             },
             int_dtype: false,
-        }],
-        prefix: dir.join("multi"),
-        ..ConvertRequest::default()
+        }];
+        __f06_91.prefix = dir.join("multi");
+        __f06_91
     };
     let report = run_convert(Some(&input), &request, &reed::RunContext::idle(&budget()))
         .expect("convert --sfs");
@@ -665,16 +688,19 @@ fn convert_sfs_writes_an_empty_spectrum_when_no_site_is_projectable() {
     ];
     for (tag, body) in cases {
         let vcf = write_fixture(&dir, &format!("{tag}.vcf"), &format!("{header}{body}"));
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Sfs {
-                request: SfsRequest {
-                    projections: vec![4],
-                    folded: false,
+        let request = {
+            let mut __f06_93: ConvertRequest = ConvertRequest::default();
+            __f06_93.targets = vec![ConvertTarget::Sfs {
+                request: {
+                    let mut __f06_94: SfsRequest = SfsRequest::default();
+                    __f06_94.projections = vec![4];
+                    __f06_94.folded = false;
+                    __f06_94
                 },
                 int_dtype: false,
-            }],
-            prefix: dir.join(tag),
-            ..ConvertRequest::default()
+            }];
+            __f06_93.prefix = dir.join(tag);
+            __f06_93
         };
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
             .expect("an empty spectrum must not abort the run");
@@ -711,10 +737,11 @@ fn v25_02_gt_position_follows_the_format_order() {
             cells.join("\t")
         );
         let vcf = write_fixture(&dir, &format!("{name}.vcf"), &text);
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::CountMatrix],
-            prefix: dir.join(name),
-            ..ConvertRequest::default()
+        let request = {
+            let mut __f06_95: ConvertRequest = ConvertRequest::default();
+            __f06_95.targets = vec![ConvertTarget::CountMatrix];
+            __f06_95.prefix = dir.join(name);
+            __f06_95
         };
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
         read(&dir.join(format!("{name}.012")))
@@ -744,11 +771,12 @@ fn v29_01_binary_nexus_uses_the_gt_subfield_span() {
 chr1\t1\t.\tA\tG\t50\tPASS\t.\tDP:GT\t30:0/0\t40:1/1\t50:.
 ";
     let vcf = write_fixture(&dir, "in.vcf", text);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::NexusBin],
-        prefix: dir.join("out"),
-        min_samples_locus: Some(1),
-        ..ConvertRequest::default()
+    let request = {
+        let mut __f06_96: ConvertRequest = ConvertRequest::default();
+        __f06_96.targets = vec![ConvertTarget::NexusBin];
+        __f06_96.prefix = dir.join("out");
+        __f06_96.min_samples_locus = Some(1);
+        __f06_96
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let nexus = read(&dir.join("out.bin.nexus"));
@@ -764,10 +792,11 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tDP:GT\t30:0/0\t40:1/1\t50:.
 fn hapmap_layout_and_alphabet() {
     let dir = fixture_dir("hmp");
     let vcf = write_fixture(&dir, "in.vcf", VCF);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Hapmap],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+    let request = {
+        let mut __f06_97: ConvertRequest = ConvertRequest::default();
+        __f06_97.targets = vec![ConvertTarget::Hapmap];
+        __f06_97.prefix = dir.join("out");
+        __f06_97
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let hmp = read(&dir.join("out.hmp.txt"));
@@ -822,15 +851,16 @@ fn v29_04_hapmap_two_letter_half_calls_keep_a_missing_slot() {
         "rs#\talleles\tchrom\tpos\tstrand\tassembly#\tcenter\tprotLSID\tassayLSID\tpanelLSID\tQCcode\ts0\ts1\ts2\n\
          r1\tA/G\tchr1\t1\t+\tNA\tNA\tNA\tNA\tNA\tNA\tAN\tNG\tNN\n",
     );
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let request = {
+        let mut __f06_98: ConvertRequest = ConvertRequest::default();
+        __f06_98.targets = vec![ConvertTarget::Vcf {
             compressed: false,
             level: 6,
             output: Some(dir.join("out.vcf")),
             command_line: String::new(),
             no_version: true,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_98
     };
     let report = run_convert(Some(&hmp), &request, &reed::RunContext::idle(&budget()))
         .expect("hapmap -> vcf");
@@ -876,10 +906,11 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t0/9\t0/9
     ] {
         let report = run_convert(
             Some(&vcf),
-            &ConvertRequest {
-                targets,
-                prefix: dir.join(tag),
-                ..ConvertRequest::default()
+            &{
+                let mut __f06_99: ConvertRequest = ConvertRequest::default();
+                __f06_99.targets = targets;
+                __f06_99.prefix = dir.join(tag);
+                __f06_99
             },
             &reed::RunContext::idle(&budget()),
         )
@@ -904,15 +935,18 @@ fn v29_10_library_validation_and_target_only_to_args() {
     assert_eq!(empty.kind(), reed::ErrorKind::Usage, "{empty}");
 
     let sfs = |projection| ConvertTarget::Sfs {
-        request: SfsRequest {
-            projections: vec![projection],
-            folded: false,
+        request: {
+            let mut __f06_100: SfsRequest = SfsRequest::default();
+            __f06_100.projections = vec![projection];
+            __f06_100.folded = false;
+            __f06_100
         },
         int_dtype: false,
     };
-    let repeated = ConvertRequest {
-        targets: vec![sfs(4), sfs(4)],
-        ..ConvertRequest::default()
+    let repeated = {
+        let mut __f06_101: ConvertRequest = ConvertRequest::default();
+        __f06_101.targets = vec![sfs(4), sfs(4)];
+        __f06_101
     }
     .validate()
     .expect_err("a repeated --sfs target must be refused");
@@ -921,24 +955,26 @@ fn v29_10_library_validation_and_target_only_to_args() {
         "{repeated}"
     );
 
-    let too_small = ConvertRequest {
-        targets: vec![sfs(1)],
-        ..ConvertRequest::default()
+    let too_small = {
+        let mut __f06_102: ConvertRequest = ConvertRequest::default();
+        __f06_102.targets = vec![sfs(1)];
+        __f06_102
     }
     .validate()
     .expect_err("one chromosome cannot be projected");
     assert!(too_small.to_string().contains("at least 2"), "{too_small}");
 
-    let vcf = |level, keep: Option<Vec<bool>>| ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let vcf = |level, keep: Option<Vec<bool>>| {
+        let mut __f06_103: ConvertRequest = ConvertRequest::default();
+        __f06_103.targets = vec![ConvertTarget::Vcf {
             compressed: true,
             level,
             output: Some(std::path::PathBuf::from("out.vcf.gz")),
             command_line: String::new(),
             no_version: false,
-        }],
-        keep_samples: keep,
-        ..ConvertRequest::default()
+        }];
+        __f06_103.keep_samples = keep;
+        __f06_103
     };
     let bad_level = vcf(10, None)
         .validate()
@@ -949,28 +985,30 @@ fn v29_10_library_validation_and_target_only_to_args() {
         .expect_err("--vcf cannot honor a sample subset");
     assert!(kept.to_string().contains("does not take"), "{kept}");
 
-    let msa = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let msa = {
+        let mut __f06_104: ConvertRequest = ConvertRequest::default();
+        __f06_104.targets = vec![ConvertTarget::Msa {
             reference: std::path::PathBuf::from("ref.fa"),
             regions: vec!["chr1:10-20".into()],
             flank: 0,
             collapse_suffix: Some(String::new()),
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_104
     };
     let msa_err = msa.validate().expect_err("an empty --collapse-suffix");
     assert_eq!(msa_err.kind(), reed::ErrorKind::Usage, "{msa_err}");
 
-    let args = ConvertRequest {
-        targets: vec![ConvertTarget::Phylo {
+    let args = {
+        let mut __f06_105: ConvertRequest = ConvertRequest::default();
+        __f06_105.targets = vec![ConvertTarget::Phylo {
             formats: PhyloFormats {
                 phylip: true,
                 ..PhyloFormats::default()
             },
             options: PhyloOptions::default(),
-        }],
-        keep_samples: Some(vec![true]),
-        ..ConvertRequest::default()
+        }];
+        __f06_105.keep_samples = Some(vec![true]);
+        __f06_105
     }
     .to_args()
     .expect("target-only spelling");
@@ -997,10 +1035,11 @@ chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/0/1\t0/1
     );
     let count = run_convert(
         Some(&vcf),
-        &ConvertRequest {
-            targets: vec![ConvertTarget::CountMatrix],
-            prefix: dir.join("count"),
-            ..ConvertRequest::default()
+        &{
+            let mut __f06_106: ConvertRequest = ConvertRequest::default();
+            __f06_106.targets = vec![ConvertTarget::CountMatrix];
+            __f06_106.prefix = dir.join("count");
+            __f06_106
         },
         &reed::RunContext::idle(&budget()),
     )
@@ -1016,16 +1055,19 @@ chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/0/1\t0/1
 
     let sfs = run_convert(
         Some(&vcf),
-        &ConvertRequest {
-            targets: vec![ConvertTarget::Sfs {
-                request: SfsRequest {
-                    projections: vec![4],
-                    folded: false,
+        &{
+            let mut __f06_107: ConvertRequest = ConvertRequest::default();
+            __f06_107.targets = vec![ConvertTarget::Sfs {
+                request: {
+                    let mut __f06_108: SfsRequest = SfsRequest::default();
+                    __f06_108.projections = vec![4];
+                    __f06_108.folded = false;
+                    __f06_108
                 },
                 int_dtype: false,
-            }],
-            prefix: dir.join("sfs"),
-            ..ConvertRequest::default()
+            }];
+            __f06_107.prefix = dir.join("sfs");
+            __f06_107
         },
         &reed::RunContext::idle(&budget()),
     )
@@ -1058,10 +1100,11 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0
     // The VCF is named like the `--012` matrix the run would produce.
     let input = write_fixture(&dir, "input.012", vcf_text);
     let before = std::fs::read(&input).expect("invariant: input");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::CountMatrix],
-        prefix: dir.join("input"),
-        ..ConvertRequest::default()
+    let request = {
+        let mut __f06_109: ConvertRequest = ConvertRequest::default();
+        __f06_109.targets = vec![ConvertTarget::CountMatrix];
+        __f06_109.prefix = dir.join("input");
+        __f06_109
     };
     let err = run_convert(Some(&input), &request, &reed::RunContext::idle(&budget()))
         .expect_err("an output naming the input must be refused");
@@ -1101,15 +1144,16 @@ chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/1
     );
     let reference = write_fixture(&dir, "ref.fa", ">chr1\nAACCGGTTAA\n");
     let region = "chr1:2-6".to_string();
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_110: ConvertRequest = ConvertRequest::default();
+        __f06_110.targets = vec![ConvertTarget::Msa {
             reference,
             regions: vec![region.clone(), region],
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_110.prefix = dir.join("out");
+        __f06_110
     };
     let err = run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
         .expect_err("two regions writing one FASTA must be refused");
@@ -1144,15 +1188,16 @@ chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/1
     );
     let reference = write_fixture(&dir, "ref.fa", ">chr1\nAACCGGTTAA\n");
     let run = |region: &str| {
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Msa {
+        let request = {
+            let mut __f06_111: ConvertRequest = ConvertRequest::default();
+            __f06_111.targets = vec![ConvertTarget::Msa {
                 reference: reference.clone(),
                 regions: vec![region.to_string()],
                 flank: 0,
                 collapse_suffix: None,
-            }],
-            prefix: dir.join(format!("out-{}", region.replace(':', "-"))),
-            ..ConvertRequest::default()
+            }];
+            __f06_111.prefix = dir.join(format!("out-{}", region.replace(':', "-")));
+            __f06_111
         };
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
             .expect_err("both bounds are usage errors")
@@ -1184,15 +1229,16 @@ fn v29_03_hapmap_to_vcf_refuses_output_eq_input() {
          r1\tA/G\tchr1\t1\t+\tNA\tNA\tNA\tNA\tNA\tNA\tAA\n",
     );
     let before = std::fs::read(&hmp).expect("invariant: hapmap");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let request = {
+        let mut __f06_112: ConvertRequest = ConvertRequest::default();
+        __f06_112.targets = vec![ConvertTarget::Vcf {
             compressed: false,
             level: 6,
             output: Some(hmp.clone()),
             command_line: String::new(),
             no_version: true,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_112
     };
     let err = run_convert(Some(&hmp), &request, &reed::RunContext::idle(&budget()))
         .expect_err("the VCF output must not replace the hapmap input");
@@ -1217,24 +1263,26 @@ fn hapmap_vcf_round_trip_is_faithful_and_deterministic() {
     let vcf = write_fixture(&dir, "in.vcf", VCF_DIPLOID);
 
     // VCF → hapmap.
-    let to_hmp = ConvertRequest {
-        targets: vec![ConvertTarget::Hapmap],
-        prefix: dir.join("hmp"),
-        ..ConvertRequest::default()
+    let to_hmp = {
+        let mut __f06_113: ConvertRequest = ConvertRequest::default();
+        __f06_113.targets = vec![ConvertTarget::Hapmap];
+        __f06_113.prefix = dir.join("hmp");
+        __f06_113
     };
     run_convert(Some(&vcf), &to_hmp, &reed::RunContext::idle(&budget())).expect("to hapmap");
     let hmp = dir.join("hmp.hmp.txt");
 
     // hapmap → VCF.
-    let to_vcf = |level: u8, output: std::path::PathBuf, no_version: bool| ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let to_vcf = |level: u8, output: std::path::PathBuf, no_version: bool| {
+        let mut __f06_114: ConvertRequest = ConvertRequest::default();
+        __f06_114.targets = vec![ConvertTarget::Vcf {
             compressed: false,
             level,
             output: Some(output),
             command_line: String::new(),
             no_version,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_114
     };
     let back = dir.join("back.vcf");
     let report = run_convert(
@@ -1298,15 +1346,16 @@ fn hapmap_vcf_round_trip_is_faithful_and_deterministic() {
 
     // -Oz is BGZF (gzip magic), not plain text.
     let gz = dir.join("back.vcf.gz");
-    let gz_req = ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let gz_req = {
+        let mut __f06_115: ConvertRequest = ConvertRequest::default();
+        __f06_115.targets = vec![ConvertTarget::Vcf {
             compressed: true,
             level: 6,
             output: Some(gz.clone()),
             command_line: String::new(),
             no_version: false,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_115
     };
     run_convert(Some(&hmp), &gz_req, &reed::RunContext::idle(&budget())).expect("bgzf");
     let bytes = std::fs::read(&gz).expect("gz exists");
@@ -1332,15 +1381,16 @@ chr1\t8\t.\tT\tC\t50\tPASS\t.\tGT\t1/1\t0/1\t0/0
 ";
     let vcf = write_fixture(&dir, "in.vcf", vcf_text);
     let r#ref = write_fixture(&dir, "ref.fa", reference);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_116: ConvertRequest = ConvertRequest::default();
+        __f06_116.targets = vec![ConvertTarget::Msa {
             reference: r#ref,
             regions: vec!["chr1:1-10".into()],
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_116.prefix = dir.join("out");
+        __f06_116
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let fasta = read(&dir.join("out_chr1_1-10.fasta"));
@@ -1358,20 +1408,23 @@ fn resolve_iupac_is_deterministic() {
     let dir = fixture_dir("resolve");
     let vcf = write_fixture(&dir, "in.vcf", VCF);
     let run = |threads: usize, prefix: &str| {
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Phylo {
+        let request = {
+            let mut __f06_117: ConvertRequest = ConvertRequest::default();
+            __f06_117.targets = vec![ConvertTarget::Phylo {
                 formats: PhyloFormats {
                     phylip: true,
                     ..PhyloFormats::default()
                 },
-                options: PhyloOptions {
-                    outgroup: None,
-                    resolve_iupac: true,
-                    write_used_sites: false,
+                options: {
+                    let mut __f06_118: PhyloOptions = PhyloOptions::default();
+                    __f06_118.outgroup = None;
+                    __f06_118.resolve_iupac = true;
+                    __f06_118.write_used_sites = false;
+                    __f06_118
                 },
-            }],
-            prefix: dir.join(prefix),
-            ..ConvertRequest::default()
+            }];
+            __f06_117.prefix = dir.join(prefix);
+            __f06_117
         };
         let mut budget = budget();
         budget.threads = threads;
@@ -1406,17 +1459,20 @@ fn convert_sfs_equals_stats_sfs() {
         .expect("invariant: shared fixture"),
     );
     let pops = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../gold/fixtures/sfs.pops");
-    let convert_request = ConvertRequest {
-        targets: vec![ConvertTarget::Sfs {
-            request: SfsRequest {
-                projections: vec![6],
-                folded: false,
+    let convert_request = {
+        let mut __f06_119: ConvertRequest = ConvertRequest::default();
+        __f06_119.targets = vec![ConvertTarget::Sfs {
+            request: {
+                let mut __f06_120: SfsRequest = SfsRequest::default();
+                __f06_120.projections = vec![6];
+                __f06_120.folded = false;
+                __f06_120
             },
             int_dtype: false,
-        }],
-        prefix: dir.join("out"),
-        populations: Populations::File(pops.clone()),
-        ..ConvertRequest::default()
+        }];
+        __f06_119.prefix = dir.join("out");
+        __f06_119.populations = Populations::File(pops.clone());
+        __f06_119
     };
     run_convert(
         Some(&vcf),
@@ -1424,34 +1480,40 @@ fn convert_sfs_equals_stats_sfs() {
         &reed::RunContext::idle(&budget()),
     )
     .expect("convert");
-    let stats_request = PopgenRequest {
-        kinds: Vec::new(),
-        populations: Populations::File(pops),
-        force_samples: false,
-        grid: reed::WindowGrid::Bp {
+    let stats_request = {
+        let mut __f06_121: PopgenRequest = PopgenRequest::default();
+        __f06_121.kinds = Vec::new();
+        __f06_121.populations = Populations::File(pops);
+        __f06_121.force_samples = false;
+        __f06_121.grid = reed::WindowGrid::Bp {
             size: 1000,
             step: 1000,
-        },
-        levels: reed::Levels {
-            window: false,
-            contig: false,
-            genome: true,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: true,
-        contig_lengths: std::collections::HashMap::new(),
-        layout: None,
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        sfs: Some(SfsRequest {
-            projections: vec![6],
-            folded: false,
-        }),
-        fstats: None,
-        ld: None,
+        };
+        __f06_121.levels = {
+            let mut __f06_122: reed::Levels = reed::Levels::default();
+            __f06_122.window = false;
+            __f06_122.contig = false;
+            __f06_122.genome = true;
+            __f06_122
+        };
+        __f06_121.window_output = None;
+        __f06_121.compact_window_accumulators = false;
+        __f06_121.skip_empty = true;
+        __f06_121.contig_lengths = std::collections::HashMap::new();
+        __f06_121.layout = None;
+        __f06_121.regions = Vec::new();
+        __f06_121.select = reed::spec::region::SiteSelector::default();
+        __f06_121.keep_samples = None;
+        __f06_121.site = None;
+        __f06_121.sfs = Some({
+            let mut __f06_123: SfsRequest = SfsRequest::default();
+            __f06_123.projections = vec![6];
+            __f06_123.folded = false;
+            __f06_123
+        });
+        __f06_121.fstats = None;
+        __f06_121.ld = None;
+        __f06_121
     };
     let stats_dir = dir.join("stats");
     std::fs::create_dir_all(&stats_dir).expect("invariant: dir");
@@ -1580,17 +1642,19 @@ fn seam_blank_vcf(blank: Option<&[u8]>) -> Vec<u8> {
 
 /// Runs the two-sample SFS target and returns the spectra bytes.
 fn sfs_spectra(dir: &Path, input: &Path, tag: &str) -> Vec<u8> {
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Sfs {
-            request: SfsRequest {
-                // Two samples = four chromosomes under `Populations::All`.
-                projections: vec![4],
-                folded: false,
+    let request = {
+        let mut __f06_124: ConvertRequest = ConvertRequest::default();
+        __f06_124.targets = vec![ConvertTarget::Sfs {
+            request: {
+                let mut __f06_125: SfsRequest = SfsRequest::default();
+                __f06_125.projections = vec![4];
+                __f06_125.folded = false;
+                __f06_125
             },
             int_dtype: false,
-        }],
-        prefix: dir.join(tag),
-        ..ConvertRequest::default()
+        }];
+        __f06_124.prefix = dir.join(tag);
+        __f06_124
     };
     run_convert(Some(input), &request, &reed::RunContext::idle(&budget())).expect("convert --sfs");
     read(&dir.join(format!("{tag}_sfs/dadi/all-4.sfs"))).into_bytes()
@@ -1677,21 +1741,24 @@ fn sample_subset_equals_a_pre_subsetted_file() {
     let reduced_vcf = write_fixture(&dir, "reduced.vcf", &reduced);
 
     let run = |path: &Path, prefix: &str, subset: Option<Vec<bool>>| {
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Phylo {
+        let request = {
+            let mut __f06_126: ConvertRequest = ConvertRequest::default();
+            __f06_126.targets = vec![ConvertTarget::Phylo {
                 formats: PhyloFormats {
                     phylip: true,
                     ..PhyloFormats::default()
                 },
-                options: PhyloOptions {
-                    outgroup: None,
-                    resolve_iupac: false,
-                    write_used_sites: true,
+                options: {
+                    let mut __f06_127: PhyloOptions = PhyloOptions::default();
+                    __f06_127.outgroup = None;
+                    __f06_127.resolve_iupac = false;
+                    __f06_127.write_used_sites = true;
+                    __f06_127
                 },
-            }],
-            prefix: dir.join(prefix),
-            keep_samples: subset,
-            ..ConvertRequest::default()
+            }];
+            __f06_126.prefix = dir.join(prefix);
+            __f06_126.keep_samples = subset;
+            __f06_126
         };
         let report =
             run_convert(Some(path), &request, &reed::RunContext::idle(&budget())).expect("convert");
@@ -1728,15 +1795,16 @@ chr1\t8\t.\tT\tC\t50\tPASS\t.\tGT\t1/1\t0/1\t0/0
 ";
     let vcf = write_fixture(&dir, "in.vcf", vcf_text);
     let r#ref = write_fixture(&dir, "ref.fa", reference);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_128: ConvertRequest = ConvertRequest::default();
+        __f06_128.targets = vec![ConvertTarget::Msa {
             reference: r#ref.clone(),
             regions: vec!["chr1:3-6".into()],
             flank: 2,
             collapse_suffix: Some(".".into()),
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_128.prefix = dir.join("out");
+        __f06_128
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     // Region 3-6 with flank 2 widens to the inclusive span 1-8, so the
@@ -1751,15 +1819,16 @@ chr1\t8\t.\tT\tC\t50\tPASS\t.\tGT\t1/1\t0/1\t0/0
     let dup_vcf = write_fixture(&dir, "dup.vcf", &vcf_text.replace("s1.x", "s0.y"));
     let failed = run_convert(
         Some(&dup_vcf),
-        &ConvertRequest {
-            targets: vec![ConvertTarget::Msa {
+        &{
+            let mut __f06_129: ConvertRequest = ConvertRequest::default();
+            __f06_129.targets = vec![ConvertTarget::Msa {
                 reference: r#ref,
                 regions: vec!["chr1".into()],
                 flank: 0,
                 collapse_suffix: Some(".".into()),
-            }],
-            prefix: dir.join("dup"),
-            ..ConvertRequest::default()
+            }];
+            __f06_129.prefix = dir.join("dup");
+            __f06_129
         },
         &reed::RunContext::idle(&budget()),
     )
@@ -1786,15 +1855,16 @@ chr1:100\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/1
 ",
     );
     let reference = write_fixture(&dir, "ref.fa", ">chr1:100\nAACCGGTTAA\n");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_130: ConvertRequest = ConvertRequest::default();
+        __f06_130.targets = vec![ConvertTarget::Msa {
             reference,
             regions: vec!["chr1:100".into()],
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_130.prefix = dir.join("out");
+        __f06_130
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let fasta = read(&dir.join("out_chr1:100_1-10.fasta"));
@@ -1816,15 +1886,16 @@ fn msa_covers_whole_contigs_by_default() {
         .expect("invariant: shared fixture"),
     );
     let r#ref = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../gold/fixtures/convert_msa.fa");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_131: ConvertRequest = ConvertRequest::default();
+        __f06_131.targets = vec![ConvertTarget::Msa {
             reference: r#ref,
             regions: Vec::new(),
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_131.prefix = dir.join("out");
+        __f06_131
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let fasta = read(&dir.join("out_chr1.fasta"));
@@ -1854,15 +1925,16 @@ chr1\t2\t.\tAA\tA\t50\tPASS\t.\tGT\t1/1\t0/0
 chr1\t6\t.\tA\tG\t50\tPASS\t.\tGT\t1/1\t0/0
 ",
     );
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_132: ConvertRequest = ConvertRequest::default();
+        __f06_132.targets = vec![ConvertTarget::Msa {
             reference,
             regions: Vec::new(),
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_132.prefix = dir.join("out");
+        __f06_132
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert --msa");
     let fasta = read(&dir.join("out_chr1.fasta"));
@@ -1891,15 +1963,16 @@ chr1\t2\t.\tC\tCT\t50\tPASS\t.\tGT\t1/1\t0/0
 chr1\t4\t.\tT\tA\t50\tPASS\t.\tGT\t1/1\t1/1
 ",
     );
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_133: ConvertRequest = ConvertRequest::default();
+        __f06_133.targets = vec![ConvertTarget::Msa {
             reference,
             regions: Vec::new(),
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_133.prefix = dir.join("out");
+        __f06_133
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert --msa");
     let fasta = read(&dir.join("out_chr1.fasta"));
@@ -1927,15 +2000,16 @@ fn v29_01_msa_overlap_rules() {
              #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts0\n{body}"
             ),
         );
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Msa {
+        let request = {
+            let mut __f06_134: ConvertRequest = ConvertRequest::default();
+            __f06_134.targets = vec![ConvertTarget::Msa {
                 reference: reference.clone(),
                 regions: Vec::new(),
                 flank: 0,
                 collapse_suffix: None,
-            }],
-            prefix: dir.join(tag),
-            ..ConvertRequest::default()
+            }];
+            __f06_134.prefix = dir.join(tag);
+            __f06_134
         };
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
     };
@@ -1982,15 +2056,16 @@ fn v29_01_msa_reference_mismatch_bounds_and_duplicates() {
                  chr1\t{pos}\t.\t{ref_text}\tA\t50\tPASS\t.\tGT\t1/1\n"
             ),
         );
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Msa {
+        let request = {
+            let mut __f06_135: ConvertRequest = ConvertRequest::default();
+            __f06_135.targets = vec![ConvertTarget::Msa {
                 reference: reference.clone(),
                 regions: Vec::new(),
                 flank: 0,
                 collapse_suffix: None,
-            }],
-            prefix: dir.join(tag),
-            ..ConvertRequest::default()
+            }];
+            __f06_135.prefix = dir.join(tag);
+            __f06_135
         };
         run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
     };
@@ -2024,15 +2099,16 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t1/1
     );
     let err = run_convert(
         Some(&vcf),
-        &ConvertRequest {
-            targets: vec![ConvertTarget::Msa {
+        &{
+            let mut __f06_136: ConvertRequest = ConvertRequest::default();
+            __f06_136.targets = vec![ConvertTarget::Msa {
                 reference: duplicate_ref,
                 regions: Vec::new(),
                 flank: 0,
                 collapse_suffix: None,
-            }],
-            prefix: dir.join("dup-ref"),
-            ..ConvertRequest::default()
+            }];
+            __f06_136.prefix = dir.join("dup-ref");
+            __f06_136
         },
         &reed::RunContext::idle(&budget()),
     )
@@ -2062,15 +2138,16 @@ fn v29_07_msa_contig_slash_is_percent_encoded() {
 chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t1/1
 ",
     );
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_137: ConvertRequest = ConvertRequest::default();
+        __f06_137.targets = vec![ConvertTarget::Msa {
             reference,
             regions: Vec::new(),
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_137.prefix = dir.join("out");
+        __f06_137
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert --msa");
     assert!(
@@ -2104,15 +2181,16 @@ fn msa_long_deletion_is_not_truncated() {
     );
     let vcf = write_fixture(&dir, "in.vcf", &vcf_text);
     let r#ref = write_fixture(&dir, "ref.fa", &reference);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_138: ConvertRequest = ConvertRequest::default();
+        __f06_138.targets = vec![ConvertTarget::Msa {
             reference: r#ref,
             regions: vec!["chr1:1-1000".into()],
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_138.prefix = dir.join("out");
+        __f06_138
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let fasta = read(&dir.join("out_chr1_1-1000.fasta"));
@@ -2173,10 +2251,11 @@ fn hapmap_spills_past_the_threshold() {
     // Plain (uncompressed) input keeps the fixture cheap to build.
     let vcf = dir.join("in.vcf");
     std::fs::write(&vcf, &text).expect("invariant: write");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Hapmap],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+    let request = {
+        let mut __f06_139: ConvertRequest = ConvertRequest::default();
+        __f06_139.targets = vec![ConvertTarget::Hapmap];
+        __f06_139.prefix = dir.join("out");
+        __f06_139
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
 
@@ -2240,23 +2319,26 @@ fn count_matrix_and_phylo_spill_past_the_threshold() {
     }
     let vcf = dir.join("in.vcf");
     std::fs::write(&vcf, &text).expect("invariant: write");
-    let request = ConvertRequest {
-        targets: vec![
+    let request = {
+        let mut __f06_140: ConvertRequest = ConvertRequest::default();
+        __f06_140.targets = vec![
             ConvertTarget::CountMatrix,
             ConvertTarget::Phylo {
                 formats: PhyloFormats {
                     phylip: true,
                     ..PhyloFormats::default()
                 },
-                options: PhyloOptions {
-                    outgroup: None,
-                    resolve_iupac: false,
-                    write_used_sites: false,
+                options: {
+                    let mut __f06_141: PhyloOptions = PhyloOptions::default();
+                    __f06_141.outgroup = None;
+                    __f06_141.resolve_iupac = false;
+                    __f06_141.write_used_sites = false;
+                    __f06_141
                 },
             },
-        ],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        ];
+        __f06_140.prefix = dir.join("out");
+        __f06_140
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
 
@@ -2354,15 +2436,16 @@ fn msa_frames_spill_past_the_threshold() {
     let reference = dir.join("ref.fa");
     std::fs::write(&reference, format!(">chr1\n{}\n", "A".repeat(n_sites)))
         .expect("invariant: write reference");
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_142: ConvertRequest = ConvertRequest::default();
+        __f06_142.targets = vec![ConvertTarget::Msa {
             reference: reference.clone(),
             regions: Vec::new(),
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_142.prefix = dir.join("out");
+        __f06_142
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
 
@@ -2397,15 +2480,16 @@ chr1\t5\t.\tG\tT\t50\tPASS\t.\tGT\t0/0\t0/1
 ";
     let vcf = write_fixture(&dir, "in.vcf", vcf_text);
     let r#ref = write_fixture(&dir, "ref.fa", reference);
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Msa {
+    let request = {
+        let mut __f06_143: ConvertRequest = ConvertRequest::default();
+        __f06_143.targets = vec![ConvertTarget::Msa {
             reference: r#ref,
             regions: vec!["chr1:1-10".into()],
             flank: 0,
             collapse_suffix: None,
-        }],
-        prefix: dir.join("out"),
-        ..ConvertRequest::default()
+        }];
+        __f06_143.prefix = dir.join("out");
+        __f06_143
     };
     run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget())).expect("convert");
     let fasta = read(&dir.join("out_chr1_1-10.fasta"));

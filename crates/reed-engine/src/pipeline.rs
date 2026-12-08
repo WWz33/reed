@@ -266,7 +266,8 @@ impl NewlineStitcher {
 }
 
 /// Result of one [`run`] call.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct RunReport {
     /// Chunks processed and delivered in order.
     pub n_chunks: u64,

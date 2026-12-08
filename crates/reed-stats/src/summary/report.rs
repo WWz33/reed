@@ -24,6 +24,7 @@ use crate::summary::histogram::{IntHistogram, QualDist};
 
 /// The whole-report accumulator (§10.1). All fields are additive.
 #[derive(Clone, Debug, Serialize)]
+#[non_exhaustive]
 pub struct QcReportAcc {
     /// Number of samples in the header.
     pub n_samples: u32,
@@ -189,6 +190,12 @@ pub struct PscAcc {
     pub hap_alt: u64,
     /// Missing genotypes.
     pub missing: u64,
+}
+
+impl Default for QcReportAcc {
+    fn default() -> Self {
+        Self::new(0)
+    }
 }
 
 impl QcReportAcc {

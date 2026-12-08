@@ -19,27 +19,29 @@ use crate::units::input_path;
 pub(crate) fn run_rename_cli(args: RenameCli) -> Result<(), reed::Error> {
     args.verbosity.init_tracing();
     let started = std::time::Instant::now();
-    let spec = RenameSpec {
-        header: args.header.as_ref().map(PathBuf::from),
-        fai: args.fai.as_ref().map(PathBuf::from),
-        add_meta: args.add_meta.clone(),
-        remove_meta: args.remove_meta.clone(),
-        rename_chrs: args.rename_chrs.as_ref().map(PathBuf::from),
-        chr_style: args
+    let spec = {
+        let mut __f06_33: RenameSpec = RenameSpec::default();
+        __f06_33.header = args.header.as_ref().map(PathBuf::from);
+        __f06_33.fai = args.fai.as_ref().map(PathBuf::from);
+        __f06_33.add_meta = args.add_meta.clone();
+        __f06_33.remove_meta = args.remove_meta.clone();
+        __f06_33.rename_chrs = args.rename_chrs.as_ref().map(PathBuf::from);
+        __f06_33.chr_style = args
             .chr_style
             .as_deref()
             .map(ChrStyle::parse)
             .transpose()
-            .map_err(reed::Error::usage)?,
-        set_id: args.set_id.clone(),
-        set_missing_var_ids: args.set_missing_var_ids.clone(),
-        update_name: args.update_name.as_ref().map(PathBuf::from),
-        idspace_to: args.idspace_to.clone(),
-        rm_dup_ids: args.rm_dup_ids,
-        clear_ids: args.clear_ids,
-        samples: args.samples.clone(),
-        samples_file: args.samples_file.as_ref().map(PathBuf::from),
-        replace_sample_name: args.replace_sample_name.clone(),
+            .map_err(reed::Error::usage)?;
+        __f06_33.set_id = args.set_id.clone();
+        __f06_33.set_missing_var_ids = args.set_missing_var_ids.clone();
+        __f06_33.update_name = args.update_name.as_ref().map(PathBuf::from);
+        __f06_33.idspace_to = args.idspace_to.clone();
+        __f06_33.rm_dup_ids = args.rm_dup_ids;
+        __f06_33.clear_ids = args.clear_ids;
+        __f06_33.samples = args.samples.clone();
+        __f06_33.samples_file = args.samples_file.as_ref().map(PathBuf::from);
+        __f06_33.replace_sample_name = args.replace_sample_name.clone();
+        __f06_33
     };
     // `-O`/`-o`: the same rules as filter's `-O v|z[level]` (convert's
     // hapmap→VCF target shares the spelling).
@@ -79,14 +81,16 @@ pub(crate) fn run_rename_cli(args: RenameCli) -> Result<(), reed::Error> {
             ));
         }
     }
-    let output = RenameOutput {
-        path: args.out.as_deref().and_then(crate::units::output_path),
-        compressed,
-        level,
-        command_line,
-        no_version: args.no_version,
-        no_command: args.no_command,
-        write_index: (write_index != reed::WriteIndex::None).then_some(write_index),
+    let output = {
+        let mut __f06_34: RenameOutput = RenameOutput::default();
+        __f06_34.path = args.out.as_deref().and_then(crate::units::output_path);
+        __f06_34.compressed = compressed;
+        __f06_34.level = level;
+        __f06_34.command_line = command_line;
+        __f06_34.no_version = args.no_version;
+        __f06_34.no_command = args.no_command;
+        __f06_34.write_index = (write_index != reed::WriteIndex::None).then_some(write_index);
+        __f06_34
     };
     let input_file = input_path(&args.input);
     // (doc_v20 R5) refuse `-o` == input before the writer opens.

@@ -28,10 +28,8 @@
 //!
 //! ```
 //! use reed::{StatKind, PopgenRequest};
-//! let request = PopgenRequest {
-//!     kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-//!     ..PopgenRequest::default()
-//! };
+//! let mut request = PopgenRequest::default();
+//! request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
 //! assert_eq!(request.kinds.len(), 1);
 //! ```
 //!
@@ -59,11 +57,9 @@
 //! ```no_run
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use reed::{Populations, StatKind, PopgenRequest};
-//! let request = PopgenRequest {
-//!     kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-//!     populations: Populations::All,
-//!     ..PopgenRequest::default()
-//! };
+//! let mut request = PopgenRequest::default();
+//! request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+//! request.populations = Populations::All;
 //! let budget = reed::ThreadBudget::default();
 //! let abort = reed::abort_for(&budget);
 //! let ctx = reed::RunContext::new(&budget, &abort.signal);

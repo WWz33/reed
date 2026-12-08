@@ -141,18 +141,19 @@ fn bcf_dictionary_tid_is_mapped_to_the_csi_header_order() {
     // Read through Reed's region source: a raw binary chunk split works,
     // unlike the text `noodles::csi::io::Query` helper above.
     let output = dir.join("chr1.vcf");
-    let opts = FilterOptions {
-        output: Some(output.clone()),
-        write_index: WriteIndex::None,
-        output_compressed: Some(false),
-        no_version: true,
-        no_command: true,
-        regions: vec![reed_io::chunk::region::Region {
+    let opts = {
+        let mut __f06_203: FilterOptions = FilterOptions::default();
+        __f06_203.output = Some(output.clone());
+        __f06_203.write_index = WriteIndex::None;
+        __f06_203.output_compressed = Some(false);
+        __f06_203.no_version = true;
+        __f06_203.no_command = true;
+        __f06_203.regions = vec![reed_io::chunk::region::Region {
             contig: "chr1".into(),
             start1: None,
             end1: None,
-        }],
-        ..FilterOptions::default()
+        }];
+        __f06_203
     };
     run_filter(
         Some(&vcf),

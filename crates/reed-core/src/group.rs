@@ -14,6 +14,7 @@ use crate::sample::{SampleMask, SampleTable};
 
 /// Options for reading a group file.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct GroupFileOptions {
     /// When set, group-file rows naming samples absent from the VCF header are
     /// skipped with a warning instead of failing; the caller reports the count.

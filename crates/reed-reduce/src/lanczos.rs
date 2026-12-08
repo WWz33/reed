@@ -23,6 +23,7 @@ use reed_core::linalg::{Mat, dot};
 
 /// Configuration for the streaming path.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct StreamConfig {
     /// Number of eigenpairs to return.
     pub k: usize,

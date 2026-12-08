@@ -23,6 +23,7 @@ const MIN_K_DIST_SCALE: f64 = 1e-3;
 
 /// UMAP hyper-parameters with the umap-learn defaults.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct UmapConfig {
     /// Nearest neighbours per point.
     pub n_neighbors: usize,

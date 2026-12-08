@@ -51,33 +51,39 @@ fn pops_two_file(dir: &std::path::Path) -> std::path::PathBuf {
 }
 
 fn request(ld: LdRequest) -> PopgenRequest {
-    PopgenRequest {
-        kinds: Vec::new(),
-        populations: Populations::All,
-        grid: reed::WindowGrid::Bp {
+    {
+        let mut __f06_205: PopgenRequest = PopgenRequest::default();
+        __f06_205.kinds = Vec::new();
+        __f06_205.populations = Populations::All;
+        __f06_205.grid = reed::WindowGrid::Bp {
             size: 1000,
             step: 1000,
-        },
-        levels: Levels {
-            window: false,
-            contig: false,
-            genome: true,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: true,
-        contig_lengths: std::collections::HashMap::new(),
-        layout: Some(WindowLayoutOptions {
-            invariant: InvariantMode::VariantOnly,
-        }),
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        force_samples: false,
-        sfs: None,
-        fstats: None,
-        ld: Some(ld),
+        };
+        __f06_205.levels = {
+            let mut __f06_206: Levels = Levels::default();
+            __f06_206.window = false;
+            __f06_206.contig = false;
+            __f06_206.genome = true;
+            __f06_206
+        };
+        __f06_205.window_output = None;
+        __f06_205.compact_window_accumulators = false;
+        __f06_205.skip_empty = true;
+        __f06_205.contig_lengths = std::collections::HashMap::new();
+        __f06_205.layout = Some({
+            let mut __f06_207: WindowLayoutOptions = WindowLayoutOptions::default();
+            __f06_207.invariant = InvariantMode::VariantOnly;
+            __f06_207
+        });
+        __f06_205.regions = Vec::new();
+        __f06_205.select = reed::spec::region::SiteSelector::default();
+        __f06_205.keep_samples = None;
+        __f06_205.site = None;
+        __f06_205.force_samples = false;
+        __f06_205.sfs = None;
+        __f06_205.fstats = None;
+        __f06_205.ld = Some(ld);
+        __f06_205
     }
 }
 
@@ -94,11 +100,13 @@ fn pairwise_r2_matches_plink2() {
 
     let report = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: None,
+        &request({
+            let mut __f06_208: LdRequest = LdRequest::default();
+            __f06_208.decay_max_bp = Some(100_000);
+            __f06_208.decay_bin_bp = 1000;
+            __f06_208.pairs = true;
+            __f06_208.pairs_path = None;
+            __f06_208
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -147,9 +155,10 @@ fn filter_indep_pairwise_keeps_the_plink2_set() {
         step: 1,
         r2: 0.5,
     });
-    let opts = reed::FilterOptions {
-        output: Some(out.clone()),
-        ..reed::FilterOptions::default()
+    let opts = {
+        let mut __f06_209: reed::FilterOptions = reed::FilterOptions::default();
+        __f06_209.output = Some(out.clone());
+        __f06_209
     };
     let report = reed::run_filter(
         Some(&vcf),
@@ -200,9 +209,10 @@ fn prune_positions(
     spec: &reed::spec::FilterSpec,
     out: &std::path::Path,
 ) -> Vec<u64> {
-    let opts = reed::FilterOptions {
-        output: Some(out.to_path_buf()),
-        ..reed::FilterOptions::default()
+    let opts = {
+        let mut __f06_210: reed::FilterOptions = reed::FilterOptions::default();
+        __f06_210.output = Some(out.to_path_buf());
+        __f06_210
     };
     reed::run_filter(
         Some(vcf),
@@ -306,11 +316,13 @@ fn ld_is_identical_across_thread_counts() {
         };
         let report = run_popgen(
             Some(&vcf),
-            &request(LdRequest {
-                decay_max_bp: Some(100_000),
-                decay_bin_bp: 1000,
-                pairs: true,
-                pairs_path: None,
+            &request({
+                let mut __f06_211: LdRequest = LdRequest::default();
+                __f06_211.decay_max_bp = Some(100_000);
+                __f06_211.decay_bin_bp = 1000;
+                __f06_211.pairs = true;
+                __f06_211.pairs_path = None;
+                __f06_211
             }),
             &reed::RunContext::idle(&budget),
         )
@@ -338,11 +350,13 @@ fn ld_decay_carries_per_population_curves() {
         mem: MemBudget::from_bytes(u64::MAX),
     };
 
-    let mut req = request(LdRequest {
-        decay_max_bp: Some(100_000),
-        decay_bin_bp: 1000,
-        pairs: false,
-        pairs_path: None,
+    let mut req = request({
+        let mut __f06_212: LdRequest = LdRequest::default();
+        __f06_212.decay_max_bp = Some(100_000);
+        __f06_212.decay_bin_bp = 1000;
+        __f06_212.pairs = false;
+        __f06_212.pairs_path = None;
+        __f06_212
     });
     // Two populations of three samples each.
     req.populations = Populations::File(pops_two_file(dir.as_path()));
@@ -395,27 +409,29 @@ fn pruner_sees_only_post_tail_sites() {
     std::fs::create_dir_all(&dir).expect("invariant: temp dir");
     let vcf = dir.join("ld.vcf");
     std::fs::write(&vcf, text).expect("invariant: fixture write");
-    let spec_with = |max_missing: bool| reed::spec::FilterSpec {
-        site_after_mask: reed::spec::TailRules {
+    let spec_with = |max_missing: bool| {
+        let mut __f06_213: reed::spec::FilterSpec = reed::spec::FilterSpec::default();
+        __f06_213.site_after_mask = reed::spec::TailRules {
             max_missing: max_missing.then(|| reed::spec::MissingRate::parse("0.5").expect("valid")),
             ..reed::spec::TailRules::default()
-        },
-        ld_prune: Some(reed::spec::LdPruneSpec {
+        };
+        __f06_213.ld_prune = Some(reed::spec::LdPruneSpec {
             window: 3,
             kb: false,
             step: 1,
             r2: 0.5,
-        }),
-        ..reed::spec::FilterSpec::default()
+        });
+        __f06_213
     };
     let out = |name: &str| dir.join(name);
     let run = |spec: &reed::spec::FilterSpec, out: &std::path::Path| {
         reed::run_filter(
             Some(&vcf),
             spec,
-            &reed::FilterOptions {
-                output: Some(out.to_path_buf()),
-                ..reed::FilterOptions::default()
+            &{
+                let mut __f06_214: reed::FilterOptions = reed::FilterOptions::default();
+                __f06_214.output = Some(out.to_path_buf());
+                __f06_214
             },
             &reed::RunContext::idle(&reed::ThreadBudget::default()),
         )
@@ -477,23 +493,25 @@ fn mind_and_indep_pairwise_combine() {
     std::fs::create_dir_all(&dir).expect("invariant: temp dir");
     let vcf = dir.join("ld.vcf");
     std::fs::write(&vcf, text).expect("invariant: fixture write");
-    let spec = reed::spec::FilterSpec {
-        mind: Some(reed::spec::MissingRate::parse("0.5").expect("valid")),
-        ld_prune: Some(reed::spec::LdPruneSpec {
+    let spec = {
+        let mut __f06_215: reed::spec::FilterSpec = reed::spec::FilterSpec::default();
+        __f06_215.mind = Some(reed::spec::MissingRate::parse("0.5").expect("valid"));
+        __f06_215.ld_prune = Some(reed::spec::LdPruneSpec {
             window: 10,
             kb: false,
             step: 1,
             r2: 0.5,
-        }),
-        ..reed::spec::FilterSpec::default()
+        });
+        __f06_215
     };
     let out = dir.join("pruned.vcf");
     let report = reed::run_filter(
         Some(&vcf),
         &spec,
-        &reed::FilterOptions {
-            output: Some(out.clone()),
-            ..reed::FilterOptions::default()
+        &{
+            let mut __f06_216: reed::FilterOptions = reed::FilterOptions::default();
+            __f06_216.output = Some(out.clone());
+            __f06_216
         },
         &reed::RunContext::idle(&reed::ThreadBudget::default()),
     )
@@ -544,11 +562,13 @@ fn ld_cohort_excludes_removed_samples() {
         threads: 2,
         mem: MemBudget::from_bytes(u64::MAX),
     };
-    let ld = || LdRequest {
-        decay_max_bp: Some(100_000),
-        decay_bin_bp: 1000,
-        pairs: true,
-        pairs_path: None,
+    let ld = || {
+        let mut __f06_217: LdRequest = LdRequest::default();
+        __f06_217.decay_max_bp = Some(100_000);
+        __f06_217.decay_bin_bp = 1000;
+        __f06_217.pairs = true;
+        __f06_217.pairs_path = None;
+        __f06_217
     };
 
     let mut kept = request(ld());
@@ -607,9 +627,10 @@ fn prune_multi_contig_is_thread_count_independent() {
             threads,
             ..reed::ThreadBudget::default()
         };
-        let opts = reed::FilterOptions {
-            output: Some(out.to_path_buf()),
-            ..reed::FilterOptions::default()
+        let opts = {
+            let mut __f06_218: reed::FilterOptions = reed::FilterOptions::default();
+            __f06_218.output = Some(out.to_path_buf());
+            __f06_218
         };
         let mut spec = prune_spec();
         spec.ld_prune = Some(reed::spec::LdPruneSpec {
@@ -686,11 +707,13 @@ fn ld_sink_caps_in_flight_decay_jobs() {
         };
         let report = run_popgen(
             Some(&vcf),
-            &request(LdRequest {
-                decay_max_bp: Some(100_000),
-                decay_bin_bp: 1000,
-                pairs: true,
-                pairs_path: None,
+            &request({
+                let mut __f06_219: LdRequest = LdRequest::default();
+                __f06_219.decay_max_bp = Some(100_000);
+                __f06_219.decay_bin_bp = 1000;
+                __f06_219.pairs = true;
+                __f06_219.pairs_path = None;
+                __f06_219
             }),
             &reed::RunContext::idle(&budget),
         )
@@ -723,11 +746,13 @@ fn streamed_pairs_file_is_byte_identical_to_the_accumulated_report() {
     // Accumulated (the pre-v23 library path): rows come back in the report.
     let accumulated = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: None,
+        &request({
+            let mut __f06_220: LdRequest = LdRequest::default();
+            __f06_220.decay_max_bp = Some(100_000);
+            __f06_220.decay_bin_bp = 1000;
+            __f06_220.pairs = true;
+            __f06_220.pairs_path = None;
+            __f06_220
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -740,11 +765,13 @@ fn streamed_pairs_file_is_byte_identical_to_the_accumulated_report() {
     let prefix = dir.join("out");
     let streamed = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: Some(prefix.with_extension("ld")),
+        &request({
+            let mut __f06_221: LdRequest = LdRequest::default();
+            __f06_221.decay_max_bp = Some(100_000);
+            __f06_221.decay_bin_bp = 1000;
+            __f06_221.pairs = true;
+            __f06_221.pairs_path = Some(prefix.with_extension("ld"));
+            __f06_221
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -804,11 +831,13 @@ fn streamed_pairs_file_is_header_only_without_pairs() {
     };
     run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: Some(path.clone()),
+        &request({
+            let mut __f06_222: LdRequest = LdRequest::default();
+            __f06_222.decay_max_bp = Some(100_000);
+            __f06_222.decay_bin_bp = 1000;
+            __f06_222.pairs = true;
+            __f06_222.pairs_path = Some(path.clone());
+            __f06_222
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -846,11 +875,13 @@ chr2\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/1
     // Accumulated reference.
     let accumulated = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: None,
+        &request({
+            let mut __f06_223: LdRequest = LdRequest::default();
+            __f06_223.decay_max_bp = Some(100_000);
+            __f06_223.decay_bin_bp = 1000;
+            __f06_223.pairs = true;
+            __f06_223.pairs_path = None;
+            __f06_223
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -867,11 +898,13 @@ chr2\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/1
     let path = dir.join("out.ld");
     let streamed = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: Some(path.clone()),
+        &request({
+            let mut __f06_224: LdRequest = LdRequest::default();
+            __f06_224.decay_max_bp = Some(100_000);
+            __f06_224.decay_bin_bp = 1000;
+            __f06_224.pairs = true;
+            __f06_224.pairs_path = Some(path.clone());
+            __f06_224
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -928,21 +961,23 @@ fn failed_run_leaves_the_previous_ld_untouched() {
     reed::run_filter(
         Some(&vcf),
         &reed::spec::FilterSpec::default(),
-        &reed::FilterOptions {
-            output: Some(good.clone()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 6,
-            strategy: None,
-            command_line: String::new(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: Some(true),
-            output_bcf: Some(6),
-            no_version: true,
-            no_command: true,
+        &{
+            let mut __f06_225: reed::FilterOptions = reed::FilterOptions::default();
+            __f06_225.output = Some(good.clone());
+            __f06_225.write_index = reed::WriteIndex::None;
+            __f06_225.compress_level = 6;
+            __f06_225.strategy = None;
+            __f06_225.command_line = String::new();
+            __f06_225.timing = None;
+            __f06_225.report_json = None;
+            __f06_225.force_samples = false;
+            __f06_225.regions = Vec::new();
+            __f06_225.tmp_dir = None;
+            __f06_225.output_compressed = Some(true);
+            __f06_225.output_bcf = Some(6);
+            __f06_225.no_version = true;
+            __f06_225.no_command = true;
+            __f06_225
         },
         &reed::RunContext::idle(&reed::ThreadBudget::default()),
     )
@@ -986,11 +1021,13 @@ fn failed_run_leaves_the_previous_ld_untouched() {
         threads: 1,
         mem: MemBudget::from_bytes(u64::MAX),
     };
-    let ld = |pairs_path: Option<std::path::PathBuf>| LdRequest {
-        decay_max_bp: Some(100_000),
-        decay_bin_bp: 1000,
-        pairs: true,
-        pairs_path,
+    let ld = |pairs_path: Option<std::path::PathBuf>| {
+        let mut __f06_226: LdRequest = LdRequest::default();
+        __f06_226.decay_max_bp = Some(100_000);
+        __f06_226.decay_bin_bp = 1000;
+        __f06_226.pairs = true;
+        __f06_226.pairs_path = pairs_path;
+        __f06_226
     };
 
     let accumulated = run_popgen(
@@ -1058,11 +1095,13 @@ fn genome_wide_ld_does_not_require_contig_lengths() {
     };
     let report = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: None,
+        &request({
+            let mut __f06_227: LdRequest = LdRequest::default();
+            __f06_227.decay_max_bp = Some(100_000);
+            __f06_227.decay_bin_bp = 1000;
+            __f06_227.pairs = true;
+            __f06_227.pairs_path = None;
+            __f06_227
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -1094,11 +1133,13 @@ fn an_empty_ld_run_publishes_header_only_pairs_and_zero_decay() {
     };
     let report = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(2_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: Some(path.clone()),
+        &request({
+            let mut __f06_228: LdRequest = LdRequest::default();
+            __f06_228.decay_max_bp = Some(2_000);
+            __f06_228.decay_bin_bp = 1000;
+            __f06_228.pairs = true;
+            __f06_228.pairs_path = Some(path.clone());
+            __f06_228
         }),
         &reed::RunContext::idle(&budget),
     )
@@ -1162,11 +1203,13 @@ fn ld_error_cancels_workers_and_leaves_no_auxiliary_threads() {
         .unwrap_or(1);
     let err = run_popgen(
         Some(&vcf),
-        &request(LdRequest {
-            decay_max_bp: Some(100_000),
-            decay_bin_bp: 1000,
-            pairs: true,
-            pairs_path: None,
+        &request({
+            let mut __f06_229: LdRequest = LdRequest::default();
+            __f06_229.decay_max_bp = Some(100_000);
+            __f06_229.decay_bin_bp = 1000;
+            __f06_229.pairs = true;
+            __f06_229.pairs_path = None;
+            __f06_229
         }),
         &reed::RunContext::idle(&ThreadBudget {
             threads: 8,

@@ -137,7 +137,8 @@ impl Candidate {
 }
 
 /// The full cross-validation result.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct XvalReport {
     /// One entry per candidate, in ascending `n_pca`.
     pub candidates: Vec<Candidate>,
@@ -154,6 +155,7 @@ pub struct XvalReport {
 
 /// Cross-validation settings.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct XvalConfig {
     /// Fraction of each group used for training. Reduced automatically when
     /// the smallest group cannot support it.

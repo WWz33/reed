@@ -96,6 +96,7 @@ impl PhyloFormats {
 
 /// The alignment-level options (`Phylo` and `NexusBin` share them, v13 §3.5).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct PhyloOptions {
     /// `--outgroup NAME`: this sample is written first in every alignment.
     pub outgroup: Option<String>,
@@ -108,6 +109,7 @@ pub struct PhyloOptions {
 
 /// One conversion run: the targets, the sample subset and the output prefix.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ConvertRequest {
     /// The targets to produce (validated non-empty by the driver).
     pub targets: Vec<ConvertTarget>,
