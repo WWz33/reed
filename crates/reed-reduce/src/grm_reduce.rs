@@ -134,6 +134,14 @@ pub fn grm_umap(grm: &Grm, cfg: &crate::umap::UmapConfig) -> reed_core::linalg::
 
 /// LLE with GRM-distance neighbourhoods; `features` supplies the local Gram
 /// matrix (pass the standardized genotype matrix).
+///
+/// # Panics
+///
+/// Panics when `features.rows() > LLE_MAX_SAMPLES` (5,000), via
+/// [`crate::extra::lle_from_sq_distances`]. Use
+/// [`crate::extra::try_lle_from_sq_distances`] to handle the condition as
+/// [`crate::extra::LleError`] instead.
+#[track_caller]
 pub fn grm_lle(
     grm: &Grm,
     features: &reed_core::linalg::Mat,
@@ -250,7 +258,10 @@ fn isomap_from_distances(d_in: &Mat, k: usize, n_components: usize) -> Embedding
     }
     for i in 0..n {
         for j in 0..n {
-            if d.get(i, j) >= inf {
+            // `NaN < inf` is false as well, so this also catches NaN rows
+            // from missing genotypes (doc_v23 V23-08); a plain `>= inf`
+            // check let them reach the eigensolver.
+            if !(d.get(i, j) < inf) {
                 d.set(i, j, max_fin);
             }
         }
@@ -530,6 +541,9 @@ mod tests {
         }
         let e = isomap_from_distances(&d, 2, 2);
         assert_eq!(e.coords.rows(), 4);
+        for v in e.coords.data().iter() {
+            assert!(v.is_finite(), "coordinate {v} not finite");
+        }
     }
 
     /// The GRM path itself stays NaN-free: `grm_distances` clamps the

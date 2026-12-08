@@ -210,6 +210,11 @@ fn faer_gram(w: &Mat, par: Parallel) -> Mat {
 /// Dense symmetric eigendecomposition of `a` (only the lower triangle is read).
 ///
 /// `par` bounds the eigensolver's parallelism (doc_v26 V26-21).
+///
+/// # Panics
+///
+/// Panics when `a` is not square (`a.rows != a.cols`).
+#[track_caller]
 pub fn sym_eig(a: &Mat, par: Parallel) -> SymEigResult {
     #[cfg(feature = "faer-backend")]
     {
@@ -233,6 +238,7 @@ pub fn sym_eig(a: &Mat, par: Parallel) -> SymEigResult {
 }
 
 #[cfg(feature = "faer-backend")]
+#[track_caller]
 fn faer_sym_eig(a: &Mat, par: Parallel) -> (Vec<f64>, Mat) {
     use faer::dyn_stack::{GlobalPodBuffer, PodStack};
     use faer::linalg::evd::{
@@ -283,6 +289,11 @@ fn faer_sym_eig(a: &Mat, par: Parallel) -> (Vec<f64>, Mat) {
 /// from-scratch bisection path in `crate::eig::sym_eig_top_k` does extract only
 /// k pairs but is far slower without BLAS; it stays available as the
 /// dependency-free option.
+///
+/// # Panics
+///
+/// Panics when `a` is not square (`a.rows != a.cols`).
+#[track_caller]
 pub fn sym_eig_top_k(a: &Mat, k: usize, par: Parallel) -> (Vec<f64>, Mat, Backend) {
     let full = sym_eig(a, par);
     let (vals, vecs) = full.top_k(k);

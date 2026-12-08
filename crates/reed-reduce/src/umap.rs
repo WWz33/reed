@@ -401,6 +401,12 @@ fn sgd_alpha(initial_alpha: f64, epoch: usize, n_epochs: usize) -> f64 {
 }
 
 /// UMAP embedding.
+///
+/// # Convergence
+///
+/// Runs exactly `cfg.n_epochs` SGD epochs and returns the final layout.
+/// Convergence is not measured or reported, and reaching the epoch cap is
+/// not an error (0.7 decision D6).
 pub fn umap(x: &Mat, cfg: &UmapConfig) -> Mat {
     let n = x.rows();
     let mut d = Mat::zeros(n, n);
@@ -413,6 +419,12 @@ pub fn umap(x: &Mat, cfg: &UmapConfig) -> Mat {
 }
 
 /// UMAP on a precomputed distance matrix (the GRM entry point).
+///
+/// # Convergence
+///
+/// Same fixed-epoch and degraded-return contract as [`umap`]: the result is
+/// the final layout after `cfg.n_epochs` epochs, with no convergence flag
+/// (0.7 decision D6).
 pub fn umap_from_distances(d: &Mat, cfg: &UmapConfig) -> Mat {
     let n = d.rows();
     let g = fuzzy_simplicial_set_from_distances(d, cfg);

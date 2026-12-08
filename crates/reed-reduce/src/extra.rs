@@ -67,6 +67,12 @@ impl std::error::Error for TsneError {}
 /// converge and silently zeroed every affinity row, so the default
 /// perplexity of 30 on `n <= 31` samples returned a pure-noise embedding
 /// instead of an error.
+///
+/// # Convergence
+///
+/// Runs a fixed `cfg.n_iter` gradient-descent iterations and returns the
+/// final embedding. Convergence is not measured or reported, and reaching
+/// the iteration cap is not an error (0.7 decision D6).
 pub fn tsne(x: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
     let n = x.rows();
     let mut d2 = Mat::zeros(n, n);
@@ -87,6 +93,12 @@ pub fn tsne(x: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
 /// # Errors
 ///
 /// [`TsneError`]; see [`tsne`].
+///
+/// # Convergence
+///
+/// Same fixed-iteration and degraded-return contract as [`tsne`]: the result
+/// is the last iterate after `cfg.n_iter` steps, with no convergence flag
+/// (0.7 decision D6).
 pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
     let n = d2.rows();
 
@@ -361,6 +373,12 @@ impl Default for TsneConfig {
 }
 
 /// Non-negative matrix factorization, `X ~ W H`, multiplicative updates.
+///
+/// # Convergence
+///
+/// Runs exactly `n_iter` multiplicative updates and returns the final
+/// factors. Convergence is not measured, and reaching the iteration cap is
+/// not an error (0.7 decision D6).
 pub fn nmf(x: &Mat, rank: usize, n_iter: usize, seed: u64) -> (Mat, Mat) {
     let n = x.rows();
     let m = x.cols();
@@ -630,6 +648,12 @@ fn solve_sym(a: &Mat, b: &[f64]) -> Vec<f64> {
 }
 
 /// Probabilistic PCA by EM; missing entries (NaN) are skipped in the E step.
+///
+/// # Convergence
+///
+/// Runs exactly `n_iter` EM iterations and returns the final loading matrix.
+/// Convergence is not measured, and reaching the iteration cap is not an
+/// error (0.7 decision D6).
 pub fn ppca(x: &Mat, n_components: usize, n_iter: usize, seed: u64) -> Mat {
     let n = x.rows();
     let m = x.cols();

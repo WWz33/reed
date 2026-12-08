@@ -14,7 +14,8 @@ use crate::spec::FilterSpec;
 ///
 /// # Errors
 ///
-/// [`FilterError::Spec`] on strategy/recompute/provenance validation.
+/// [`FilterError::Spec`] on strategy/recompute validation;
+/// [`FilterError::Json`] when the canonical spec cannot be serialized.
 // Internal use point (v0.7 F-04): the plan carries the deprecated strategy
 // hook; this compiler still chooses and writes it.
 #[allow(deprecated)]
