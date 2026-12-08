@@ -326,6 +326,17 @@ fn tail_range(text: &[u8]) -> Option<Range<usize>> {
 }
 
 /// The chunk stream the engine consumes (`docs/spec/architecture.md` §7.1).
+///
+/// # Extension contract
+///
+/// This is a **formal extension port** (v0.7 F-08): downstream crates may
+/// implement it, and [`ChunkSource::next_chunk`] is covered by the SemVer
+/// promise. It cannot be sealed because the facade re-exports it
+/// (`reed::ChunkSource`) as a designed input abstraction; sealing would make
+/// that public path unimplementable outside this workspace.
+///
+/// `Send`: the engine takes it as `&mut dyn ChunkSource` and runs the reader
+/// on its own thread, so implementors must be `Send`.
 pub trait ChunkSource: Send {
     /// The next chunk, or `None` at end of stream.
     ///

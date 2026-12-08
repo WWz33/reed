@@ -397,7 +397,7 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
              msa    reference-driven alignment (vcf2msa semantics, no external aligner)\n  \
              sfs    Marth 2004; Gutenkunst 2009\n",
         );
-        reed::frontend::write_atomic(&log_path, log)?;
+        crate::atomic::write_atomic(&log_path, log)?;
         files.push(log_path);
     }
     if args.verbosity.shows_summary() {

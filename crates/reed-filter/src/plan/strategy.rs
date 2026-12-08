@@ -2,6 +2,10 @@
 //! strategies produce byte-identical output and funnels for the same input
 //! (locked by `plan_strategy` tests and gold).
 
+// Internal use point (v0.7 F-04): the module defines and uses the deprecated
+// strategy hook. The deprecation still applies to other modules and crates.
+#![allow(deprecated)]
+
 use serde::{Deserialize, Serialize};
 
 /// The three strategies. `SketchThenEmit` selection arrives with M5b; the
@@ -10,7 +14,16 @@ use serde::{Deserialize, Serialize};
 /// Test-only override (doc_v11 N10): production code never sets it — the
 /// driver picks the strategy from the plan. Hidden from the docs so the
 /// facade's published surface does not carry an internal hook.
+///
+/// Deprecated in 0.7 (v0.7 F-04): the name leaked through the plan field and
+/// `choose_for_mind` before the hook was hidden. It stays for one major so
+/// existing callers keep building; removal is planned for 0.8, and no new
+/// public signature may name it.
 #[doc(hidden)]
+#[deprecated(
+    since = "0.7.0",
+    note = "internal strategy hook; removal planned for 0.8"
+)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ExecStrategy {
     /// One full pass: head → mask → tail → edit → compress, all in the
@@ -57,6 +70,15 @@ pub fn sketch_size_bytes(n_records: u64, n_samples: usize, n_rules: usize) -> u6
 /// when the upper-bounded sketch fits the memory budget, TwoPassReparse
 /// otherwise (§11.4; the record count comes from the first-chunk
 /// records/byte extrapolation, spec-sanctioned when no index is available).
+///
+/// Internal hook, not a documented entry point (v0.7 F-04): hidden and
+/// deprecated because its return type leaked into the published plan surface.
+/// Removal is planned for 0.8; the facade chooses the strategy itself.
+#[doc(hidden)]
+#[deprecated(
+    since = "0.7.0",
+    note = "internal strategy hook; removal planned for 0.8"
+)]
 #[must_use]
 pub fn choose_for_mind(
     estimated_records: u64,
