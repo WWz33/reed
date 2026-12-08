@@ -3,7 +3,9 @@ title: Library use
 ---
 
 The `reed` facade is the library entry; `reed-cli` installs the command-line
-binary. Both use the same typed request model.
+binary. Both use the same typed request model. The repository
+[README](https://github.com/WWz33/reed#readme) gives the CLI and library
+overview and the installation steps.
 
 ```toml
 [dependencies]

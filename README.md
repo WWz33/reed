@@ -34,7 +34,9 @@ cargo add reed
 ```
 
 The facade re-exports the request types, `run_*` entry points, reports and
-`reed::Error`; `use reed::prelude::*;` brings them into scope.
+`reed::Error`; `use reed::prelude::*;` brings them into scope. The
+[library guide](docsite/src/content/docs/library.md) lists every entry point,
+its request and report type, and runnable examples.
 
 ### Minimal-dependency builds
 

@@ -23,8 +23,8 @@ pub(crate) fn run_rename_cli(args: RenameCli) -> Result<(), reed::Error> {
         let mut __f06_33: RenameSpec = RenameSpec::default();
         __f06_33.header = args.header.as_ref().map(PathBuf::from);
         __f06_33.fai = args.fai.as_ref().map(PathBuf::from);
-        __f06_33.add_meta = args.add_meta.clone();
-        __f06_33.remove_meta = args.remove_meta.clone();
+        __f06_33.add_meta.clone_from(&args.add_meta);
+        __f06_33.remove_meta.clone_from(&args.remove_meta);
         __f06_33.rename_chrs = args.rename_chrs.as_ref().map(PathBuf::from);
         __f06_33.chr_style = args
             .chr_style
@@ -32,15 +32,19 @@ pub(crate) fn run_rename_cli(args: RenameCli) -> Result<(), reed::Error> {
             .map(ChrStyle::parse)
             .transpose()
             .map_err(reed::Error::usage)?;
-        __f06_33.set_id = args.set_id.clone();
-        __f06_33.set_missing_var_ids = args.set_missing_var_ids.clone();
+        __f06_33.set_id.clone_from(&args.set_id);
+        __f06_33
+            .set_missing_var_ids
+            .clone_from(&args.set_missing_var_ids);
         __f06_33.update_name = args.update_name.as_ref().map(PathBuf::from);
-        __f06_33.idspace_to = args.idspace_to.clone();
+        __f06_33.idspace_to.clone_from(&args.idspace_to);
         __f06_33.rm_dup_ids = args.rm_dup_ids;
         __f06_33.clear_ids = args.clear_ids;
-        __f06_33.samples = args.samples.clone();
+        __f06_33.samples.clone_from(&args.samples);
         __f06_33.samples_file = args.samples_file.as_ref().map(PathBuf::from);
-        __f06_33.replace_sample_name = args.replace_sample_name.clone();
+        __f06_33
+            .replace_sample_name
+            .clone_from(&args.replace_sample_name);
         __f06_33
     };
     // `-O`/`-o`: the same rules as filter's `-O v|z[level]` (convert's

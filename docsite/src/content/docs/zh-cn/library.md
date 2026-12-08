@@ -3,6 +3,7 @@ title: 库调用
 ---
 
 `reed` 门面是库入口；`reed-cli` 安装命令行二进制。两者使用同一套类型化请求模型。
+仓库 [README](https://github.com/WWz33/reed#readme) 给出 CLI 与库的总览及安装步骤。
 
 ```toml
 [dependencies]
