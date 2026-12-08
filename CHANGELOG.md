@@ -70,7 +70,8 @@ clippy 0、`cargo fmt --check` 与 `ci/check-doc-drift.sh` 通过。
   0.8 移除；`#[doc(hidden)] reed::frontend` 移除 `ExecStrategy` 与
   `write_atomic` re-export。
 - **请求/报告/选项结构演化**：请求、报告/结果、选项/配置统一 `#[non_exhaustive]`
-  或 Builder，支持后续字段增减；结构体字面量构造需要 `..Default::default()`。
+  或 Builder，支持后续字段增减；`#[non_exhaustive]` 结构体不能使用结构体字面量或
+  FRU；请用 `Default::default()` 后逐字段赋值，或库提供的构造函数。
 - **`reed-reduce` 默认 feature**：`default = []`，`faer-backend` 由调用方显式开启；
   `reed` 新增 `faer-backend = ["reed-reduce/faer-backend"]` 转发，CLI 显式启用。
   同一输入下 feature 只影响性能，输出字节一致。
@@ -80,14 +81,15 @@ clippy 0、`cargo fmt --check` 与 `ci/check-doc-drift.sh` 通过。
 
 ### Added
 
-- **解析流位置**：`IoError::MalformedRecord` 增补可选 `byte_offset`/`line_no`；
-  `MalformedLine` 补齐 `Display`/`Error` 与可用的流位置；`Locus` 字段保持原样。
+- **解析诊断字段**：`IoError::MalformedRecord` 落地可选 `byte_offset`/`line_no` 与
+  `Display`；`MalformedLine` 补齐 `Display`/`Error`；生产解析入口的流位置接线延后到
+  0.8，`Locus` 字段保持原样。
 - **收敛诊断文档**：`tsne`/`umap`/`nmf`/`ppca`/`Pca`/`Embedding` 写明固定迭代、
   发散降级返回的语义与对 B1 配方 3 的偏离；结果结构留待 0.8 评估。
 - **ambient pool 契约**：`reed-distance` 直接消费者使用调用环境的 rayon 池；
   门面在预算池内调用；文档给出串行与池注入示例。
 - **static Mutex poison 恢复**：`LIVE_TEMPORARIES` 与 `SWEPT_DIRS` 作为进程级
-  全局锁豁免登记；poison 时返回诊断，不静默丢表。
+  全局锁豁免登记；poison 时用 `PoisonError::into_inner` 恢复，保留表内容，不静默丢表。
 
 ### Documentation
 

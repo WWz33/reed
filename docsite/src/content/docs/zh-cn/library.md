@@ -60,11 +60,9 @@ crate 根每个子命令导出一个 `run_*`（`_opened` 变体接收已打开�
 ```rust
 use reed::{PopgenRequest, Populations, StatKind};
 
-let request = PopgenRequest {
-    kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-    populations: Populations::File("pops.txt".into()),
-    ..PopgenRequest::default()
-};
+let mut request = PopgenRequest::default();
+request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+request.populations = Populations::File("pops.txt".into());
 let budget = reed::ThreadBudget::default();
 let ctx = reed::RunContext::idle(&budget);
 let report = reed::run_popgen(Some("in.vcf.gz".as_ref()), &request, &ctx)?;
@@ -74,14 +72,12 @@ let tsv = reed::render_tsv(&report.windows, &request.kinds, false);
 群体映射可以不落盘：
 
 ```rust
-let request = PopgenRequest {
-    kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-    populations: Populations::Assignment(vec![
-        ("sample1".into(), "popA".into()),
-        ("sample2".into(), "popB".into()),
-    ]),
-    ..PopgenRequest::default()
-};
+let mut request = PopgenRequest::default();
+request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+request.populations = Populations::Assignment(vec![
+    ("sample1".into(), "popA".into()),
+    ("sample2".into(), "popB".into()),
+]);
 ```
 
 `StatKind` 的变体覆盖 CLI 的全部统计量（`Pi`、`Dxy`、`Fst`、`WattersonTheta`、`TajimaD`、`Pbs`、f 统计量族、`Sfs`、LD 族）；CLI 拼不出来的请求（per-bp 统计、`Regions` 网格）在 `to_args()` 渲染时报错，不影响直接调用。
@@ -91,14 +87,12 @@ let request = PopgenRequest {
 ```rust
 use reed::{ConvertRequest, ConvertTarget, PhyloFormats, PhyloOptions};
 
-let request = ConvertRequest {
-    targets: vec![ConvertTarget::Phylo {
-        formats: PhyloFormats { phylip: true, fasta: true, nexus: false },
-        options: PhyloOptions::default(),
-    }],
-    prefix: "matrices".into(),
-    ..ConvertRequest::default()
-};
+let mut request = ConvertRequest::default();
+request.targets = vec![ConvertTarget::Phylo {
+    formats: PhyloFormats { phylip: true, fasta: true, nexus: false },
+    options: PhyloOptions::default(),
+}];
+request.prefix = "matrices".into();
 let budget = reed::ThreadBudget::default();
 let ctx = reed::RunContext::idle(&budget);
 let report = reed::run_convert(Some("in.vcf.gz".as_ref()), &request, &ctx)?;

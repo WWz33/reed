@@ -129,9 +129,11 @@
 - 没有底层错误的纯消息条件使用无 source 的 `Message` 变体；该变体不伪造 I/O 因果链。
 - `EngineError::Job`、`XvalError::Lda`、`CoreError::GroupFile` 等包装变体同样保留真实
   source；门面重包装点逐层转发 `source()`，调用方可以从 `reed::Error` 到达底层错误。
-- `IoError::MalformedRecord` 携带 `Locus` 与可选的 `byte_offset`/`line_no`；
-  `MalformedLine` 实现 `Display`/`Error`，上层包装在可用时附带流位置。`Locus` 字段保持
-  `contig_name`/`pos1` 不变，新增位置是 additive 诊断信息。
+- `IoError::MalformedRecord` 已提供可选 `byte_offset`/`line_no` 字段与 `Display`；
+  `Locus` 字段保持 `contig_name`/`pos1` 不变，新增位置是 additive 诊断信息。
+- 0.7 的现有解析入口（`LineRef`/chunk 层）不携带流位置，生产构造点为 `None`，因此
+  当前诊断以 `Locus { contig_name, pos1 }` 的语义定位为准；流位置接线列入 0.8，
+  不得声称 0.7 已提供。
 - 错误 `Display` 在位置存在时同时给出 `contig:pos` 与字节/行位置；只有语义位置时给出
   `contig:pos`。
 
@@ -262,7 +264,7 @@
 
 - `reed-io` 的 `LIVE_TEMPORARIES`（原子写活跃临时文件登记）与 `reed` 的 `SWEPT_DIRS`
   （spill 目录清扫）是两处进程级 `static Mutex`，作为全局锁豁免记录在案。
-- 锁 poisoning 时执行恢复：`live_temp_paths()` 返回 `Err` 或记录诊断，不静默返回空表；
+- 锁 poisoning 时用 `PoisonError::into_inner` 恢复，保留表内容，不静默返回空表；
   清扫路径保留可用的登记信息。
 - 豁免范围是进程级临时文件生命周期；新增同类全局锁必须在本文登记并说明 poison 处理。
 - 并发写多个输出仍保持逐文件原子；多文件组只承诺逐文件原子（`docs/spec/cli.md` §12）。

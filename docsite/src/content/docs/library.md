@@ -66,11 +66,9 @@ The signature pattern is uniform: `fn run_*(input: Option<&Path>, request: &XxxR
 ```rust
 use reed::{PopgenRequest, Populations, StatKind};
 
-let request = PopgenRequest {
-    kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-    populations: Populations::File("pops.txt".into()),
-    ..PopgenRequest::default()
-};
+let mut request = PopgenRequest::default();
+request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+request.populations = Populations::File("pops.txt".into());
 let budget = reed::ThreadBudget::default();
 let ctx = reed::RunContext::idle(&budget);
 let report = reed::run_popgen(Some("in.vcf.gz".as_ref()), &request, &ctx)?;
@@ -80,14 +78,12 @@ let tsv = reed::render_tsv(&report.windows, &request.kinds, false);
 The population mapping does not have to touch disk:
 
 ```rust
-let request = PopgenRequest {
-    kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-    populations: Populations::Assignment(vec![
-        ("sample1".into(), "popA".into()),
-        ("sample2".into(), "popB".into()),
-    ]),
-    ..PopgenRequest::default()
-};
+let mut request = PopgenRequest::default();
+request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+request.populations = Populations::Assignment(vec![
+    ("sample1".into(), "popA".into()),
+    ("sample2".into(), "popB".into()),
+]);
 ```
 
 `StatKind` variants cover every CLI statistic (`Pi`, `Dxy`, `Fst`, `WattersonTheta`, `TajimaD`, `Pbs`, the f-statistic family, `Sfs`, the LD family); requests the CLI cannot spell (per-bp statistics, a `Regions` grid) fail in `to_args()` rendering but work when called directly.
@@ -97,14 +93,12 @@ let request = PopgenRequest {
 ```rust
 use reed::{ConvertRequest, ConvertTarget, PhyloFormats, PhyloOptions};
 
-let request = ConvertRequest {
-    targets: vec![ConvertTarget::Phylo {
-        formats: PhyloFormats { phylip: true, fasta: true, nexus: false },
-        options: PhyloOptions::default(),
-    }],
-    prefix: "matrices".into(),
-    ..ConvertRequest::default()
-};
+let mut request = ConvertRequest::default();
+request.targets = vec![ConvertTarget::Phylo {
+    formats: PhyloFormats { phylip: true, fasta: true, nexus: false },
+    options: PhyloOptions::default(),
+}];
+request.prefix = "matrices".into();
 let budget = reed::ThreadBudget::default();
 let ctx = reed::RunContext::idle(&budget);
 let report = reed::run_convert(Some("in.vcf.gz".as_ref()), &request, &ctx)?;
