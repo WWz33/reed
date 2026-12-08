@@ -2,18 +2,39 @@
 title: 库调用
 ---
 
-`reed` crate（`crates/reed`）是公开 API，命令行是它的一层封装。
+`reed` 门面是库入口；`reed-cli` 安装命令行二进制。两者使用同一套类型化请求模型。
 
 ```toml
 [dependencies]
-reed = { path = "crates/reed" }
+reed = "0.7"
 ```
 
-稳定性承诺只在 crate 根；`crates/` 下层的 crate 是内部实现，类型与签名随时可能变。错误用 `reed::Error` 表示，`Error::kind()` 分类，`Display`/`source()` 读消息。
+发布面覆盖 `reed` crate 根与 `prelude`，以及 8 个支持包的公开 API。9 个发布 crate
+统一使用 `0.7.x` lockstep，并遵循 semver。`#[doc(hidden)] reed::frontend` 是前端
+逃生门，位于稳定承诺之外。错误用 `reed::Error` 表示，通过
+`is_usage()`/`is_runtime()`/`is_io()` 分类，`Display`/`source()` 读消息。
 
 ## 稳定性
 
-根模块条目与 `run_*` 入口遵循 semver（0.x：破坏性变更走 minor）；`#[doc(hidden)] reed::frontend` 与 `crates/` 下的其余 crate 均为内部实现。见 `docs/spec/api-contract.md`。
+根模块条目、`run_*` 入口、`prelude` 与支持包 API 遵循 semver（0.x：破坏性变更走
+minor）。`#[doc(hidden)] reed::frontend` 是唯一位于承诺之外的模块。见
+`docs/spec/api-contract.md` §2、§8–§20。
+
+## 最小依赖构建
+
+`reed` 与 `reed-reduce` 默认使用无第三方数值依赖的回退后端。最小库构建不需要 faer：
+
+```bash
+cargo add reed
+```
+
+需要纯 Rust 的 faer 特征值求解器时显式开启：
+
+```bash
+cargo add reed --features faer-backend
+```
+
+`reed-cli` 默认启用 `faer-backend`。feature 只影响性能与二进制体积；同一输入产生相同的输出字节。
 
 ## 入口函数
 

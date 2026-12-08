@@ -2,11 +2,18 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-reed 是用 Rust 写的群体遗传学命令行工具。它读 VCF/BCF，按窗口或全基因组计算 π、dxy、Fst、θ、Tajima's D、PBS、SFS、f 统计量与 LD 衰减；也做硬过滤、LD 剪枝、QC 报告、PCA/DAPC、个体间矩阵、格式转换与索引。
+reed 是用 Rust 写的群体遗传学工具。它读 VCF/BCF，按窗口或全基因组计算 π、dxy、Fst、θ、Tajima's D、PBS、SFS、f 统计量与 LD 衰减；也做硬过滤、LD 剪枝、QC 报告、PCA/DAPC、个体间矩阵、格式转换与索引。
+
+reed 有两个入口：
+
+- **库入口**：`reed` 门面 crate（`cargo add reed`）提供类型化请求、`run_*` 驱动、报告与单一错误类型。已发布 API 与稳定性承诺见 [`docs/spec/api-contract.md`](docs/spec/api-contract.md)。
+- **命令行入口**：`reed-cli` 安装 `reed` 二进制；下面的示例都用它。
 
 ## 安装
 
 需要 Rust 1.91 或更高版本。
+
+### 命令行
 
 ```bash
 git clone https://github.com/WWz33/reed.git
@@ -15,7 +22,29 @@ cargo install --locked --path crates/reed-cli
 ~/.cargo/bin/reed --version
 ```
 
-默认安装位置为 `~/.cargo/bin/reed`。把 `~/.cargo/bin` 加入 PATH 即可直接运行 `reed`。
+默认安装位置为 `~/.cargo/bin/reed`。把 `~/.cargo/bin` 加入 PATH 即可直接运行 `reed`。CLI 构建默认启用纯 Rust 的 `faer` 后端。
+
+### 库
+
+```bash
+cargo add reed
+```
+
+门面再导出请求类型、`run_*` 入口、报告与 `reed::Error`；`use reed::prelude::*;` 可一次导入。
+
+### 最小依赖构建
+
+`reed` 与 `reed-reduce` 默认使用无第三方数值依赖的回退后端。关闭 `faer-backend` 时，`reed-reduce` 使用回退特征值求解器，`reed` 保持最小依赖集：
+
+```bash
+# 最小库构建：不含 faer
+cargo add reed
+
+# 显式启用纯 Rust 的 faer 特征值后端
+cargo add reed --features faer-backend
+```
+
+feature 只影响性能与二进制体积；同一输入下输出字节一致。完整 feature 政策见 [`docs/spec/api-contract.md`](docs/spec/api-contract.md) §4 与 §11。
 
 ## 快速开始
 
@@ -49,6 +78,8 @@ reed distance clean.vcf.gz --type 1-ibs --tree nj --bootstrap 100 -o tree
 ```bash
 cd docsite && npm install && npm run dev
 ```
+
+公共 API 契约（含 9 个 crate 的 lockstep、feature 默认、错误与 panic 政策）见 [`docs/spec/api-contract.md`](docs/spec/api-contract.md)；0.7 决策记录见 [`docs/spec/v0.7-decisions.md`](docs/spec/v0.7-decisions.md)。
 
 ## 引用
 
