@@ -184,7 +184,13 @@ impl From<Pos1> for Pos0 {
 }
 
 /// Converts a 0-based position to the 1-based convention.
+///
+/// # Panics
+///
+/// Panics when the position is `u64::MAX`, which has no 1-based
+/// representation in `u64`; see [`Pos0::to_pos1`].
 impl From<Pos0> for Pos1 {
+    #[track_caller]
     fn from(pos0: Pos0) -> Self {
         pos0.to_pos1()
     }
@@ -322,6 +328,15 @@ mod tests {
     #[should_panic(expected = "cannot convert the POS 0 telomere sentinel to 0-based")]
     fn pos1_zero_to_pos0_panics() {
         let _ = Pos1::new(0).to_pos0();
+    }
+
+    /// F-02: the mirrored `From<Pos0>` conversion now routes through the
+    /// checked `to_pos1`, so its overflow panic carries the same
+    /// `#[track_caller]` and `# Panics` contract as the `From<Pos1>` direction.
+    #[test]
+    #[should_panic(expected = "cannot convert u64::MAX to a 1-based position")]
+    fn pos0_max_to_pos1_panics_through_from() {
+        let _ = Pos1::from(Pos0::new(u64::MAX));
     }
 
     #[test]
