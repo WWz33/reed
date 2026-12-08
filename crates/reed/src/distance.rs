@@ -495,7 +495,6 @@ fn write_table_to<W: std::io::Write>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::error::ErrorKind;
 
     #[test]
     fn graph_failures_split_into_usage_and_runtime() {
@@ -505,7 +504,7 @@ mod tests {
             GraphError::NotSquare { rows: 2, cols: 3 },
         ];
         for err in usage {
-            assert_eq!(graph_error(err.clone()).kind(), ErrorKind::Usage, "{err}");
+            assert!(graph_error(err.clone()).is_usage(), "{err}");
         }
         let runtime = [
             GraphError::NonFiniteDistance { row: 0, col: 1 },
@@ -515,7 +514,7 @@ mod tests {
             GraphError::TreeTooDeep { depth: 10_001 },
         ];
         for err in runtime {
-            assert_eq!(graph_error(err.clone()).kind(), ErrorKind::Runtime, "{err}");
+            assert!(graph_error(err.clone()).is_runtime(), "{err}");
         }
     }
 
@@ -528,6 +527,6 @@ mod tests {
             ..DistanceRequest::default()
         };
         let err = validate(&request).expect_err("format must be rejected");
-        assert_eq!(err.kind(), ErrorKind::Usage);
+        assert!(err.is_usage());
     }
 }

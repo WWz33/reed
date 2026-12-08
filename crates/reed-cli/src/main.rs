@@ -20,10 +20,7 @@ fn main() {
         // cli.md §9: usage errors exit 2 (the operator can fix the command
         // line), runtime failures exit 1. clap's own usage errors exit 2
         // inside `Cli::parse` and never reach this point.
-        let code = match err.kind() {
-            reed::ErrorKind::Usage => 2,
-            reed::ErrorKind::Runtime => 1,
-        };
+        let code = if err.is_usage() { 2 } else { 1 };
         std::process::exit(code);
     }
 }

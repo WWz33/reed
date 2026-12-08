@@ -6,6 +6,7 @@ use std::fmt;
 /// Unified error type. Construction-time validation reports [`FilterError::Spec`];
 /// runtime failures report Io/Format/Decode.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum FilterError {
     /// An I/O failure while reading or writing.
     Io(std::io::Error),

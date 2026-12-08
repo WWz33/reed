@@ -40,13 +40,14 @@ fn _drivers_and_reports_are_at_the_root(
 ) {
 }
 
-// ---- A11-5: `Error` is sealed; classification goes through `kind()` ----
-fn _error_is_classified_not_matched(e: &reed::Error) -> reed::ErrorKind {
+// ---- A11-5: `Error` is sealed; classification goes through predicates ----
+fn _error_is_classified_not_matched(e: &reed::Error) -> (bool, bool, bool) {
     // No `match e { reed::Error::Io(..) => .. }` is possible: the variants
-    // are private. `Display` + `kind()` + `source()` are the surface.
+    // are private. `Display` + `is_usage()`/`is_runtime()`/`is_io()` +
+    // `source()` are the surface.
     let _ = e.to_string();
     let _ = std::error::Error::source(e);
-    e.kind()
+    (e.is_usage(), e.is_runtime(), e.is_io())
 }
 
 /// A BGZF fixture writer using only the facade's re-exported helpers.
@@ -173,7 +174,7 @@ fn to_args_errors_instead_of_panicking_on_unrenderable_kinds() {
     let err = request
         .to_args(&names)
         .expect_err("default_kinds carries per-bp and SFS kinds: no flag spelling");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
 
     // The windowed form still renders.
     let windowed = {
@@ -194,13 +195,13 @@ fn to_args_errors_instead_of_panicking_on_unrenderable_kinds() {
 #[test]
 fn facade_errors_converge_on_reed_error() {
     let levels = reed::Levels::parse("nope").expect_err("invariant: unknown level");
-    assert_eq!(levels.kind(), reed::ErrorKind::Usage);
+    assert!(levels.is_usage());
     let af = reed::spec::AfKind::parse("nope").expect_err("invariant: unknown af type");
     let as_reed: reed::Error = af.into();
-    assert_eq!(as_reed.kind(), reed::ErrorKind::Usage);
+    assert!(as_reed.is_usage());
     let gt = reed::spec::GtClassRule::parse("nope").expect_err("invariant: unknown class");
     let as_reed: reed::Error = gt.into();
-    assert_eq!(as_reed.kind(), reed::ErrorKind::Usage);
+    assert!(as_reed.is_usage());
 }
 
 /// A11-7: a summary-only request is not "empty".
@@ -306,7 +307,7 @@ fn run_filter_opened_drives_an_opened_input() {
     spec.targets.indexed.push("chr1:1-100".to_string());
     let err = reed::run_filter_opened(opened, &spec, &opts, &ctx)
         .expect_err("a region spec cannot be applied by the opened entry");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
 }
 
 /// P1-5: the bootstrap path lives in the facade, not only in the CLI. Drive

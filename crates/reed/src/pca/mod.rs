@@ -767,7 +767,7 @@ mod tests {
         let Err(e) = run_pca(Some(&input), &request, &crate::RunContext::idle(&budget)) else {
             panic!("an out-of-domain GT allele must fail the run (doc_v25 V25-01)")
         };
-        assert_eq!(e.kind(), crate::ErrorKind::Runtime, "{e}");
+        assert!(e.is_runtime(), "{e}");
         assert!(
             e.to_string().contains("exceeds ALT count 1"),
             "unexpected error: {e}"
@@ -860,7 +860,7 @@ mod tests {
                 report.solver
             ),
             Err(e) => {
-                assert_eq!(e.kind(), crate::ErrorKind::Usage, "{e}");
+                assert!(e.is_usage(), "{e}");
                 let msg = e.to_string();
                 assert!(
                     msg.contains("--solver dense"),
@@ -899,7 +899,7 @@ mod tests {
                 report.solver
             ),
             Err(e) => {
-                assert_eq!(e.kind(), crate::ErrorKind::Usage, "{e}");
+                assert!(e.is_usage(), "{e}");
                 assert!(
                     e.to_string().contains("--memory"),
                     "advice must offer raising the memory budget: {e}"
@@ -938,7 +938,7 @@ mod tests {
                 report.n_sites
             ),
             Err(e) => {
-                assert_eq!(e.kind(), crate::ErrorKind::Usage, "{e}");
+                assert!(e.is_usage(), "{e}");
                 let msg = e.to_string();
                 assert!(
                     msg.contains("--indep-pairwise"),

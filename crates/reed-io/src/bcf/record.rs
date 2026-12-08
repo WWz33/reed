@@ -112,6 +112,8 @@ pub struct BcfRecordRef<'a> {
 #[must_use]
 pub fn malformed(reason: &'static str) -> IoError {
     IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: Locus {
             contig_name: "<bcf>".into(),
             pos1: 0,

@@ -511,11 +511,7 @@ mod tests {
             LdaError::ConstantWithinGroups { column: 3 },
         ] {
             let label = format!("{err:?}");
-            assert_eq!(
-                map_lda_err(err).kind(),
-                crate::ErrorKind::Runtime,
-                "{label}"
-            );
+            assert!(map_lda_err(err).is_runtime(), "{label}");
         }
         for err in [
             LdaError::NoObservations,
@@ -524,7 +520,7 @@ mod tests {
             LdaError::EmptyGroup { group: 0 },
         ] {
             let label = format!("{err:?}");
-            assert_eq!(map_lda_err(err).kind(), crate::ErrorKind::Usage, "{label}");
+            assert!(map_lda_err(err).is_usage(), "{label}");
         }
     }
 
@@ -540,15 +536,8 @@ mod tests {
             LdaError::ConstantWithinGroups { column: 3 },
         ] {
             let label = format!("{err:?}");
-            assert_eq!(
-                map_xval_err(XvalError::Lda(err)).kind(),
-                crate::ErrorKind::Runtime,
-                "{label}"
-            );
+            assert!(map_xval_err(XvalError::Lda(err)).is_runtime(), "{label}");
         }
-        assert_eq!(
-            map_xval_err(XvalError::NoRepetitions).kind(),
-            crate::ErrorKind::Usage
-        );
+        assert!(map_xval_err(XvalError::NoRepetitions).is_usage());
     }
 }
