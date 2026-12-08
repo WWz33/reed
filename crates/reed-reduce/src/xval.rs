@@ -183,7 +183,7 @@ pub fn run(
     candidates: &[usize],
     config: &XvalConfig,
 ) -> Result<XvalReport, XvalError> {
-    let n = scores.rows;
+    let n = scores.rows();
     let ng = levels.len();
     if n < 2 || ng < 2 {
         return Err(XvalError::TooFewSamples);
@@ -241,7 +241,7 @@ pub fn run(
     let mut best_mean_n_pca = best_n_pca;
 
     for &n_pca in candidates {
-        let k = n_pca.min(scores.cols);
+        let k = n_pca.min(scores.cols());
         if k == 0 {
             continue;
         }
@@ -378,7 +378,7 @@ fn evaluate(
     if valid.is_empty() {
         return Ok(1.0);
     }
-    let p = scores.cols;
+    let p = scores.cols();
     let mut x_train = Mat::zeros(train.len(), p);
     let mut g_train = Vec::with_capacity(train.len());
     for (row, &i) in train.iter().enumerate() {

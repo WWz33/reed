@@ -138,6 +138,8 @@ pub use crate::stats::{
 };
 /// Dense row-major matrix, shared with `reed-reduce` and `reed-graph`.
 pub use reed_core::linalg::Mat;
+/// Shape mismatch reported by the checked [`Mat`] constructor.
+pub use reed_core::linalg::MatShapeError;
 pub use reed_engine::abort::{Abort, AbortHandle, AbortSignal, abort_for};
 pub use reed_engine::budget::{MemBudget, ThreadBudget};
 // The convert command's request surface (doc_v13 §8): the typed targets, the

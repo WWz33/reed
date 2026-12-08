@@ -36,6 +36,7 @@ pub use genotype::{
 pub use grid::{BinId, BpWindow, RegionSet, SitesWindow, WindowGrid};
 pub use group::{Group, GroupFileOptions, GroupTable};
 pub use id::{ChunkId, ContigId, GroupId, RecordOrdinal, SampleId, TagId};
+pub use linalg::{Mat, MatShapeError};
 pub use rng::Rng;
 pub use sample::{SampleMask, SampleTable};
 pub use site::{SiteFlags, SiteKey, VariantClass};

@@ -932,9 +932,9 @@ fn m1_genotype_matrix_is_format_independent() {
     )
     .expect("BCF input must parse like VCF (doc_v21 M1)");
     assert_eq!(ids_vcf, ids_bcf);
-    assert_eq!(from_vcf.rows, from_bcf.rows);
-    assert_eq!(from_vcf.cols, from_bcf.cols);
-    let bits = |m: &reed::Mat| -> Vec<u64> { m.data.iter().map(|v| v.to_bits()).collect() };
+    assert_eq!(from_vcf.rows(), from_bcf.rows());
+    assert_eq!(from_vcf.cols(), from_bcf.cols());
+    let bits = |m: &reed::Mat| -> Vec<u64> { m.data().iter().map(|v| v.to_bits()).collect() };
     assert_eq!(
         bits(&from_vcf),
         bits(&from_bcf),

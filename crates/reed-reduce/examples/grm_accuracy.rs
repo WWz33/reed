@@ -94,8 +94,8 @@ fn simulate(n_per: usize, n_snp: usize, seed: u64, spec: Spectrum) -> (Mat, Vec<
 
 /// Silhouette on three known groups, using the embedding's Euclidean metric.
 fn silhouette(coords: &Mat, labels: &[usize]) -> f64 {
-    let n = coords.rows;
-    let dim = coords.cols;
+    let n = coords.rows();
+    let dim = coords.cols();
     if dim == 0 || n < 4 {
         return 0.0;
     }
@@ -149,8 +149,8 @@ fn silhouette(coords: &Mat, labels: &[usize]) -> f64 {
 
 /// Fraction of the 10 nearest neighbours sharing the sample's label.
 fn knn_acc(coords: &Mat, labels: &[usize], k: usize) -> f64 {
-    let n = coords.rows;
-    let dim = coords.cols;
+    let n = coords.rows();
+    let dim = coords.cols();
     let mut hits = 0usize;
     let mut total = 0usize;
     for i in 0..n {
@@ -221,9 +221,9 @@ fn main() {
             let d_grm = grm_distances(&grm);
             // Squared distances for t-SNE and LLE.
             let sq = |d: &Mat| {
-                let mut out = Mat::zeros(d.rows, d.cols);
-                for i in 0..d.rows {
-                    for j in 0..d.cols {
+                let mut out = Mat::zeros(d.rows(), d.cols());
+                for i in 0..d.rows() {
+                    for j in 0..d.cols() {
                         let v = d.get(i, j);
                         out.set(i, j, v * v);
                     }

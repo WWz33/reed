@@ -60,7 +60,7 @@ fn geno_blobs(n_per: usize, n_snp: usize) -> Mat {
 fn centroids(m: &Mat, n_per: usize) -> Vec<Vec<f64>> {
     (0..3)
         .map(|g| {
-            (0..m.cols)
+            (0..m.cols())
                 .map(|d| {
                     (g * n_per..(g + 1) * n_per)
                         .map(|i| m.get(i, d))
@@ -78,7 +78,7 @@ fn within_spread(m: &Mat, n_per: usize) -> f64 {
     for g in 0..3 {
         for i in g * n_per..(g + 1) * n_per {
             let mut acc = 0.0;
-            for d in 0..m.cols {
+            for d in 0..m.cols() {
                 acc += (m.get(i, d) - cent[g][d]).powi(2);
             }
             s += acc;
@@ -93,7 +93,7 @@ fn min_separation(m: &Mat, n_per: usize) -> f64 {
     for a in 0..3 {
         for b in (a + 1)..3 {
             let mut s = 0.0;
-            for d in 0..m.cols {
+            for d in 0..m.cols() {
                 s += (cent[a][d] - cent[b][d]).powi(2);
             }
             best = best.min(s.sqrt());
@@ -107,7 +107,7 @@ fn report(name: &str, m: &Mat, n_per: usize) {
     let s = min_separation(m, n_per);
     println!(
         "{name:<22} dims={} within={:.4} min_sep={:.4} ratio={:.2}",
-        m.cols,
+        m.cols(),
         w,
         s,
         s / w.max(1e-12)
@@ -119,7 +119,8 @@ fn main() {
     let x = geno_blobs(n_per, 400);
     println!(
         "fixture: {} samples, {} SNPs, 3 groups of {n_per}",
-        x.rows, x.cols
+        x.rows(),
+        x.cols()
     );
 
     // --- PCA family -------------------------------------------------------
@@ -156,7 +157,7 @@ fn main() {
         ..Default::default()
     };
     let fg = fuzzy_simplicial_set(&x, &cfg);
-    let nnz = fg.weights.data.iter().filter(|v| **v > 0.0).count();
+    let nnz = fg.weights.data().iter().filter(|v| **v > 0.0).count();
     println!("umap fuzzy graph: {} non-zeros", nnz);
     report("umap", &umap(&x, &cfg), n_per);
 
@@ -173,8 +174,8 @@ fn main() {
     let recon = w.matmul(&h);
     let mut err = 0.0;
     let mut base = 0.0;
-    for i in 0..x.rows {
-        for j in 0..x.cols {
+    for i in 0..x.rows() {
+        for j in 0..x.cols() {
             err += (x.get(i, j) - recon.get(i, j)).powi(2);
             base += x.get(i, j).powi(2);
         }

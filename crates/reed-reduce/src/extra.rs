@@ -67,7 +67,7 @@ impl std::error::Error for TsneError {}
 /// perplexity of 30 on `n <= 31` samples returned a pure-noise embedding
 /// instead of an error.
 pub fn tsne(x: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
-    let n = x.rows;
+    let n = x.rows();
     let mut d2 = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
@@ -87,7 +87,7 @@ pub fn tsne(x: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
 ///
 /// [`TsneError`]; see [`tsne`].
 pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
-    let n = d2.rows;
+    let n = d2.rows();
 
     // doc_v20 S29: reject perplexities no beta can realize before running
     // the search. The binary search targets the entropy ln(perplexity), but
@@ -200,7 +200,7 @@ pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneErr
         }
     }
     if total > 0.0 {
-        for v in pj.data.iter_mut() {
+        for v in pj.as_mut_slice().iter_mut() {
             *v = (*v / total).max(1e-12);
         }
     }
@@ -274,8 +274,8 @@ pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneErr
 /// softmax denominator produces). Verified against a central finite
 /// difference of the cost in `r8_tsne_gradient_matches_the_kl_cost`.
 fn tsne_grad(pj: &Mat, q: &Mat, sum_q: f64, y: &Mat) -> Mat {
-    let n = y.rows;
-    let dim = y.cols;
+    let n = y.rows();
+    let dim = y.cols();
     let mut grad = Mat::zeros(n, dim);
     for i in 0..n {
         for j in 0..n {
@@ -298,8 +298,8 @@ fn tsne_grad(pj: &Mat, q: &Mat, sum_q: f64, y: &Mat) -> Mat {
 /// a central finite difference of this function.
 #[cfg(test)]
 fn tsne_kl_cost(pj: &Mat, y: &Mat) -> f64 {
-    let n = y.rows;
-    let dim = y.cols;
+    let n = y.rows();
+    let dim = y.cols();
     let mut w = Mat::zeros(n, n);
     let mut sum_q = 0.0f64;
     for i in 0..n {
@@ -360,8 +360,8 @@ impl Default for TsneConfig {
 
 /// Non-negative matrix factorization, `X ~ W H`, multiplicative updates.
 pub fn nmf(x: &Mat, rank: usize, n_iter: usize, seed: u64) -> (Mat, Mat) {
-    let n = x.rows;
-    let m = x.cols;
+    let n = x.rows();
+    let m = x.cols();
     let mut rng = Rng::from_seed(seed);
     let mut w = Mat::from_fn(n, rank, |_, _| rng.next_f64() * 0.1 + 1e-6);
     let mut h = Mat::from_fn(rank, m, |_, _| rng.next_f64() * 0.1 + 1e-6);
@@ -444,8 +444,8 @@ pub fn lle(x: &Mat, k: usize, n_components: usize) -> Mat {
 ///
 /// [`LleError`] when `x.rows > LLE_MAX_SAMPLES`.
 pub fn try_lle(x: &Mat, k: usize, n_components: usize) -> Result<Mat, LleError> {
-    check_lle_size(x.rows)?;
-    let n = x.rows;
+    check_lle_size(x.rows())?;
+    let n = x.rows();
     let mut d2 = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
@@ -476,9 +476,9 @@ pub fn try_lle_from_sq_distances(
     k: usize,
     n_components: usize,
 ) -> Result<Mat, LleError> {
-    check_lle_size(features.rows)?;
+    check_lle_size(features.rows())?;
     let x = features;
-    let n = x.rows;
+    let n = x.rows();
     // Neighbours from the supplied distances.
     let mut nbrs = vec![vec![0usize; k]; n];
     for i in 0..n {
@@ -502,7 +502,7 @@ pub fn try_lle_from_sq_distances(
         for a in 0..k {
             for b in 0..k {
                 let mut s = 0.0;
-                for d in 0..x.cols {
+                for d in 0..x.cols() {
                     s +=
                         (x.get(i, d) - x.get(nbrs[i][a], d)) * (x.get(i, d) - x.get(nbrs[i][b], d));
                 }
@@ -561,7 +561,7 @@ pub fn try_lle_from_sq_distances(
 
 /// Solve a symmetric positive-definite system with Gaussian elimination.
 fn solve_sym(a: &Mat, b: &[f64]) -> Vec<f64> {
-    let n = a.rows;
+    let n = a.rows();
     let mut m = a.clone();
     let mut x = b.to_vec();
     for col in 0..n {
@@ -610,8 +610,8 @@ fn solve_sym(a: &Mat, b: &[f64]) -> Vec<f64> {
 
 /// Probabilistic PCA by EM; missing entries (NaN) are skipped in the E step.
 pub fn ppca(x: &Mat, n_components: usize, n_iter: usize, seed: u64) -> Mat {
-    let n = x.rows;
-    let m = x.cols;
+    let n = x.rows();
+    let m = x.cols();
 
     // Column means over observed entries.
     let mut mean = vec![0.0f64; m];
@@ -769,7 +769,7 @@ mod tests {
     }
 
     fn separation(coords: &Mat, n_per: usize) -> f64 {
-        let dim = coords.cols;
+        let dim = coords.cols();
         let mut cent = vec![vec![0.0f64; dim]; 3];
         for g in 0..3 {
             for i in g * n_per..(g + 1) * n_per {
@@ -868,7 +868,7 @@ mod tests {
             ..Default::default()
         };
         let y = tsne(&x, &cfg).expect("perplexity below the ceiling");
-        for v in y.data.iter() {
+        for v in y.data().iter() {
             assert!(v.is_finite(), "coordinate {v} not finite");
         }
         let d01 = (y.get(0, 0) - y.get(1, 0)).abs();
@@ -905,7 +905,7 @@ mod tests {
             ..Default::default()
         };
         let y = tsne(&x, &cfg).expect("converging perplexity");
-        let sum_abs: f64 = y.data.iter().map(|v| v.abs()).sum();
+        let sum_abs: f64 = y.data().iter().map(|v| v.abs()).sum();
         assert!(
             (sum_abs - 2.264348394311807e3).abs() < 1e-6,
             "converged embedding changed: sum|y| = {sum_abs:e}"
@@ -928,7 +928,7 @@ mod tests {
         d2.set(1, 2, f64::NAN);
         d2.set(2, 1, f64::NAN);
         let y = lle_from_sq_distances(&x, &d2, 2, 2);
-        for v in y.data.iter() {
+        for v in y.data().iter() {
             assert!(v.is_finite(), "coordinate {v} not finite");
         }
     }
@@ -955,10 +955,10 @@ mod tests {
             },
         )
         .expect("genotype-scale fixture");
-        for v in y.data.iter() {
+        for v in y.data().iter() {
             assert!(v.is_finite(), "coordinate {v} not finite");
         }
-        let sum_abs: f64 = y.data.iter().map(|v| v.abs()).sum();
+        let sum_abs: f64 = y.data().iter().map(|v| v.abs()).sum();
         assert!(
             sum_abs > 1e-2,
             "embedding collapsed to the initialization scale (pure repulsion): sum|y| = {sum_abs:e}"
@@ -1021,7 +1021,7 @@ mod tests {
                 }
             }
         }
-        for v in pj.data.iter_mut() {
+        for v in pj.as_mut_slice().iter_mut() {
             *v /= total;
         }
         // Kernel and normalizer, exactly as the optimizer builds them.
@@ -1079,7 +1079,7 @@ mod tests {
             "relative reconstruction error {}",
             err / base
         );
-        for v in w.data.iter().chain(h.data.iter()) {
+        for v in w.data().iter().chain(h.data().iter()) {
             assert!(*v >= 0.0);
         }
     }
@@ -1096,8 +1096,8 @@ mod tests {
     fn ppca_handles_missing_values() {
         let mut x = blobs(10);
         // Punch holes in 20% of the entries.
-        for i in 0..x.rows {
-            for j in 0..x.cols {
+        for i in 0..x.rows() {
+            for j in 0..x.cols() {
                 if (i * 7 + j * 13) % 5 == 0 {
                     x.set(i, j, f64::NAN);
                 }
@@ -1121,7 +1121,7 @@ mod tests {
         // matrix, so the tiny feature width keeps this cheap).
         let ok = Mat::zeros(LLE_MAX_SAMPLES, 1);
         assert_eq!(
-            check_lle_size(ok.rows),
+            check_lle_size(ok.rows()),
             Ok(()),
             "the documented maximum is inclusive"
         );
