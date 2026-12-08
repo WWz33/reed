@@ -97,6 +97,7 @@ impl OrderedOutput {
     /// temporary — the `create(p).adopting(a)` shape that made `finish`
     /// publish `a` while `p` never appeared (doc_v30 R11).
     #[must_use]
+    #[track_caller]
     pub fn adopting(mut self, atomic: AtomicFile) -> Self {
         assert!(
             self.atomic.is_none(),

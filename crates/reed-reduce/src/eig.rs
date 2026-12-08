@@ -51,6 +51,11 @@ impl SymEig {
 
 /// Eigendecomposition of a real symmetric matrix (only the lower triangle of
 /// `a` is read). Returns eigenvalues ascending and orthonormal eigenvectors.
+///
+/// # Panics
+///
+/// Panics when `a` is not square (`a.rows != a.cols`).
+#[track_caller]
 pub fn sym_eig(a: &Mat) -> SymEig {
     let n = a.rows;
     assert_eq!(n, a.cols, "sym_eig needs a square matrix");
@@ -491,6 +496,11 @@ fn inverse_iteration(diag: &[f64], off: &[f64], mu: f64, iters: usize, seed: usi
 /// so the O(n^3) eigenvector accumulation of the dense QL path is avoided.
 ///
 /// Returns eigenvalues descending and eigenvectors as columns (n x k).
+///
+/// # Panics
+///
+/// Panics when `a` is not square (`a.rows != a.cols`).
+#[track_caller]
 pub fn sym_eig_top_k(a: &Mat, k: usize) -> (Vec<f64>, Mat) {
     let n = a.rows;
     assert_eq!(n, a.cols, "sym_eig_top_k needs a square matrix");

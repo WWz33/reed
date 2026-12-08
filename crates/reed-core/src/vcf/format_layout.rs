@@ -331,6 +331,7 @@ impl FormatLayoutCache {
     /// Panics for a handle whose generation has been replaced (stale id), or
     /// one this cache never returned.
     #[must_use]
+    #[track_caller]
     pub fn get(&self, id: LayoutId) -> &Layout {
         let layouts = if id.epoch == self.current.epoch {
             &self.current.layouts

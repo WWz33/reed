@@ -514,6 +514,7 @@ impl StatAcc {
     /// request are never merged across requests). This used to be a
     /// `debug_assert!` whose release fall-through silently dropped the
     /// data (doc_v23 V23-28).
+    #[track_caller]
     pub fn merge(&mut self, other: &Self) {
         assert_eq!(
             std::mem::discriminant(self),

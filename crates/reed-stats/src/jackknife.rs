@@ -406,16 +406,19 @@ impl BpBlockJackknife {
     /// Panics for a shared-grid statistic until `jackknife_shared` supplies
     /// the caller's joined positions.
     #[must_use]
+    #[track_caller]
     pub fn jackknife(&self) -> Option<(f64, f64, usize)> {
         self.jackknife_impl(None)
     }
 
     /// Ratio-of-sums jackknife over the caller's joined shared grid.
     #[must_use]
+    #[track_caller]
     pub fn jackknife_shared(&self, grid: &Self) -> Option<(f64, f64, usize)> {
         self.jackknife_impl(Some(grid))
     }
 
+    #[track_caller]
     fn jackknife_impl(&self, grid: Option<&Self>) -> Option<(f64, f64, usize)> {
         assert!(
             self.shared.is_none() || grid.is_some(),
@@ -452,16 +455,19 @@ impl BpBlockJackknife {
     /// Panics for a shared-grid statistic until `jackknife_sum_shared`
     /// receives the caller's joined grid.
     #[must_use]
+    #[track_caller]
     pub fn jackknife_sum(&self) -> Option<(f64, f64, usize)> {
         self.jackknife_sum_impl(None)
     }
 
     /// Sum-scale jackknife over the caller's joined shared grid.
     #[must_use]
+    #[track_caller]
     pub fn jackknife_sum_shared(&self, grid: &Self) -> Option<(f64, f64, usize)> {
         self.jackknife_sum_impl(Some(grid))
     }
 
+    #[track_caller]
     fn jackknife_sum_impl(&self, grid: Option<&Self>) -> Option<(f64, f64, usize)> {
         assert!(
             self.shared.is_none() || grid.is_some(),

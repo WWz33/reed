@@ -51,6 +51,7 @@ pub fn is_empty_member(block: &[u8]) -> bool {
 /// Panics when `block` is shorter than the 8-byte footer (a caller
 /// invariant: `block` always comes from [`parse_block_size`]).
 #[must_use]
+#[track_caller]
 pub fn block_inflated_size(block: &[u8]) -> u32 {
     let n = block.len();
     u32::from_le_bytes([block[n - 4], block[n - 3], block[n - 2], block[n - 1]])

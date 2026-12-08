@@ -432,8 +432,17 @@ fn check_lle_size(n: usize) -> Result<(), LleError> {
     Ok(())
 }
 
-/// LLE on feature vectors; panics for `n > LLE_MAX_SAMPLES` (precondition
-/// documented at [`LLE_MAX_SAMPLES`]). Use [`try_lle`] to handle it.
+/// LLE on feature vectors.
+///
+/// # Panics
+///
+/// Panics when `x.rows > LLE_MAX_SAMPLES` (`LLE_MAX_SAMPLES = 5,000`): the
+/// algorithm materializes an `n × n` distance matrix and an `n × n` M matrix
+/// and runs an `O(n³)` eigendecomposition. Use [`try_lle`] to handle the
+/// condition as [`LleError`] instead.
+///
+/// The panic message is `invariant: LLE is documented for n <= LLE_MAX_SAMPLES`.
+#[track_caller]
 pub fn lle(x: &Mat, k: usize, n_components: usize) -> Mat {
     try_lle(x, k, n_components).expect("invariant: LLE is documented for n <= LLE_MAX_SAMPLES")
 }
@@ -460,6 +469,15 @@ pub fn try_lle(x: &Mat, k: usize, n_components: usize) -> Result<Mat, LleError> 
 /// `features` is still needed for the local Gram matrix (the reconstruction
 /// weights are defined in the feature space). Pass the standardized genotype
 /// matrix with GRM distances to get relatedness-aware neighbourhoods.
+///
+/// # Panics
+///
+/// Panics when `features.rows > LLE_MAX_SAMPLES` (`LLE_MAX_SAMPLES =
+/// 5,000`). Use [`try_lle_from_sq_distances`] to handle the condition as
+/// [`LleError`] instead.
+///
+/// The panic message is `invariant: LLE is documented for n <= LLE_MAX_SAMPLES`.
+#[track_caller]
 pub fn lle_from_sq_distances(features: &Mat, d2: &Mat, k: usize, n_components: usize) -> Mat {
     try_lle_from_sq_distances(features, d2, k, n_components)
         .expect("invariant: LLE is documented for n <= LLE_MAX_SAMPLES")
@@ -1125,5 +1143,20 @@ mod tests {
             Ok(()),
             "the documented maximum is inclusive"
         );
+    }
+
+    #[test]
+    #[should_panic(expected = "invariant: LLE is documented for n <= LLE_MAX_SAMPLES")]
+    fn lle_panics_above_max_samples() {
+        let x = Mat::zeros(LLE_MAX_SAMPLES + 1, 1);
+        let _ = lle(&x, 1, 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "invariant: LLE is documented for n <= LLE_MAX_SAMPLES")]
+    fn lle_from_sq_distances_panics_above_max_samples() {
+        let features = Mat::zeros(LLE_MAX_SAMPLES + 1, 1);
+        let d2 = Mat::zeros(1, 1);
+        let _ = lle_from_sq_distances(&features, &d2, 1, 1);
     }
 }

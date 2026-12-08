@@ -126,6 +126,7 @@ impl SampleMask {
     /// Panics when `i` is past the mask's length (the caller invariant the
     /// type exists to enforce).
     #[must_use]
+    #[track_caller]
     pub fn get(&self, i: usize) -> bool {
         self.bits.get(i)
     }
