@@ -49,6 +49,8 @@ fn malformed_line(line: &[u8], reason: impl Into<String>) -> EngineError {
         .and_then(|t| t.parse().ok())
         .unwrap_or(0);
     EngineError::from(IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: Locus {
             contig_name: String::from_utf8_lossy(chrom).into_owned(),
             pos1,

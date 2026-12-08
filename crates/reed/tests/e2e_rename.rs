@@ -232,7 +232,7 @@ fn validation_rejects_bad_input() {
             &reed::RunContext::idle(&budget(1)),
         )
         .expect_err("must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage, "{spec:?}");
+        assert!(err.is_usage(), "{spec:?}");
     }
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -760,7 +760,7 @@ fn update_name_validates_its_keys() {
         &reed::RunContext::idle(&budget(1)),
     )
     .expect_err("an unknown --update-name key must fail");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage);
+    assert!(err.is_usage());
     assert!(err.to_string().contains("nosuchid"), "{err}");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -797,7 +797,7 @@ fn r11_set_id_conflicts_with_update_name() {
         &reed::RunContext::idle(&budget(1)),
     )
     .expect_err("--set-id must refuse --update-name instead of dropping it");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
     let text = err.to_string();
     assert!(text.contains("--set-id"), "names the flag: {text}");
     assert!(text.contains("--update-name"), "names the conflict: {text}");
@@ -862,7 +862,7 @@ fn r11_set_missing_var_ids_keeps_update_name_reachable() {
         &reed::RunContext::idle(&budget(1)),
     )
     .expect_err("the typo check must stay armed");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage);
+    assert!(err.is_usage());
     assert!(err.to_string().contains("nosuchid"), "{err}");
     let _ = std::fs::remove_dir_all(&d);
 }

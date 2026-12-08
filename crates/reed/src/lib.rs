@@ -115,7 +115,7 @@ pub use crate::dapc::{
 };
 /// The individual-by-individual matrix family (doc_v30 P1-5).
 pub use crate::distance::{DistanceReport, DistanceRequest, run_distance, run_distance_opened};
-pub use crate::error::{Error, ErrorKind};
+pub use crate::error::Error;
 pub use crate::filter::{FilterOptions, WriteIndex, run_filter, run_filter_opened};
 pub use crate::index::{IndexOutcome, run_index};
 pub use crate::input::{

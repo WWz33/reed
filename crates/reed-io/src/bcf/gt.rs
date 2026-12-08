@@ -203,6 +203,8 @@ impl GtTable {
                     break;
                 }
                 return Err(IoError::MalformedRecord {
+                    byte_offset: None,
+                    line_no: None,
                     locus: locus.error_locus(),
                     reason: "BCF GT element is negative".to_string(),
                 });
@@ -214,6 +216,8 @@ impl GtTable {
             let allele = usize::from((b >> 1) - 1);
             if allele >= n_allele {
                 return Err(IoError::MalformedRecord {
+                    byte_offset: None,
+                    line_no: None,
                     locus: locus.error_locus(),
                     reason: format!(
                         "GT allele index {allele} exceeds ALT count {}",
@@ -263,6 +267,8 @@ impl GtTable {
     ) -> Result<GtCode, IoError> {
         if !matches!(ty, value_type::INT8 | value_type::INT16 | value_type::INT32) {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: locus.error_locus(),
                 reason: "BCF GT field is not integer-typed".to_string(),
             });
@@ -271,6 +277,8 @@ impl GtTable {
         text.clear();
         // `ty` was just checked above, so the renderer cannot reject it.
         fmt_gt(text, ty, count, data, vcf44).map_err(|reason| IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: locus.error_locus(),
             reason: reason.to_string(),
         })?;
@@ -387,6 +395,8 @@ pub fn gt_raw_alleles(
     pos1: u64,
 ) -> Result<([Option<u16>; 2], usize), IoError> {
     let malformed_at = |reason: &str| IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: Locus {
             contig_name: String::from_utf8_lossy(contig_name).into_owned(),
             pos1,
@@ -533,6 +543,8 @@ fn decode_record_gt_impl(
             "sample column count disagrees with the header"
         };
         return Err(IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: Locus {
                 contig_name: String::from_utf8_lossy(contig_name).into_owned(),
                 pos1,

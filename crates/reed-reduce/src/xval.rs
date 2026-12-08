@@ -28,7 +28,8 @@ use crate::lda::{self, Lda, LdaError};
 use reed_core::linalg::Mat;
 
 /// Errors from cross-validation.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum XvalError {
     /// Fewer than two samples, or fewer than two groups.
     TooFewSamples,
@@ -729,10 +730,10 @@ mod tests {
             ..Default::default()
         };
         let err = run(&x, &[0, 0, 2], &levels(2), &[1], &cfg).unwrap_err();
-        assert_eq!(
+        assert!(matches!(
             err,
             XvalError::Lda(LdaError::GroupIndexOutOfRange { index: 2, ng: 2 })
-        );
+        ));
     }
 
     #[test]
@@ -743,10 +744,10 @@ mod tests {
                 training_set: bad,
                 ..Default::default()
             };
-            assert_eq!(
+            assert!(matches!(
                 run(&x, &g, &levels(3), &[1], &cfg).unwrap_err(),
                 XvalError::BadTrainingFraction
-            );
+            ));
         }
     }
 
@@ -755,10 +756,10 @@ mod tests {
         let (x, _) = separated();
         let g = vec![0u32; 30];
         let cfg = XvalConfig::default();
-        assert_eq!(
+        assert!(matches!(
             run(&x, &g, &levels(1), &[1], &cfg).unwrap_err(),
             XvalError::TooFewSamples
-        );
+        ));
     }
 
     #[test]

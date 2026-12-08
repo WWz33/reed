@@ -24,7 +24,8 @@
 use reed_core::linalg::Mat;
 
 /// Errors from fitting or applying an LDA.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum LdaError {
     /// The feature matrix had no rows or no columns.
     NoObservations,
@@ -577,7 +578,7 @@ mod tests {
         let x = Mat::from_fn(6, 2, |i, j| if j == 1 { 7.0 } else { i as f64 });
         let g = vec![0, 0, 0, 1, 1, 1];
         let err = fit(&x, &g, &levels(2), 1e-30).unwrap_err();
-        assert_eq!(err, LdaError::ConstantWithinGroups { column: 1 });
+        assert!(matches!(err, LdaError::ConstantWithinGroups { column: 1 }));
     }
 
     #[test]
@@ -585,7 +586,7 @@ mod tests {
         let x = Mat::from_fn(4, 1, |i, _| i as f64);
         let g = vec![0, 0, 0, 0];
         let err = fit(&x, &g, &levels(2), 1e-30).unwrap_err();
-        assert_eq!(err, LdaError::EmptyGroup { group: 1 });
+        assert!(matches!(err, LdaError::EmptyGroup { group: 1 }));
     }
 
     #[test]
@@ -593,7 +594,7 @@ mod tests {
         let x = Mat::from_fn(4, 1, |i, _| i as f64);
         let g = vec![0, 0, 0, 0];
         let err = fit(&x, &g, &levels(1), 1e-30).unwrap_err();
-        assert_eq!(err, LdaError::TooFewGroups(1));
+        assert!(matches!(err, LdaError::TooFewGroups(1)));
     }
 
     #[test]
@@ -601,7 +602,10 @@ mod tests {
         let x = Mat::from_fn(4, 1, |i, _| i as f64);
         let g = vec![0, 0, 0, 2];
         let err = fit(&x, &g, &levels(2), 1e-30).unwrap_err();
-        assert_eq!(err, LdaError::GroupIndexOutOfRange { index: 2, ng: 2 });
+        assert!(matches!(
+            err,
+            LdaError::GroupIndexOutOfRange { index: 2, ng: 2 }
+        ));
     }
 
     #[test]
@@ -640,7 +644,7 @@ mod tests {
     fn zero_dimen_is_rejected() {
         let (x, g) = two_group_fixture();
         let m = fit(&x, &g, &levels(2), 1e-30).unwrap();
-        assert_eq!(m.project(&x, 0).unwrap_err(), LdaError::ZeroDimen);
+        assert!(matches!(m.project(&x, 0).unwrap_err(), LdaError::ZeroDimen));
     }
 
     #[test]
@@ -649,13 +653,13 @@ mod tests {
         let m = fit(&x, &g, &levels(2), 1e-30).unwrap();
         let bad = Mat::zeros(8, 3);
         let err = m.project(&bad, 1).unwrap_err();
-        assert_eq!(
+        assert!(matches!(
             err,
             LdaError::FeatureCountMismatch {
                 expected: 2,
                 got: 3
             }
-        );
+        ));
     }
 
     #[test]

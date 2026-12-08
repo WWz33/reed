@@ -48,6 +48,18 @@ impl fmt::Display for Needed {
     }
 }
 
+/// Renders the optional stream-position suffix of [`IoError::MalformedRecord`].
+fn stream_position(byte_offset: Option<u64>, line_no: Option<u64>) -> String {
+    match (byte_offset, line_no) {
+        (Some(byte_offset), Some(line_no)) => {
+            format!(" (byte offset {byte_offset}, line {line_no})")
+        }
+        (Some(byte_offset), None) => format!(" (byte offset {byte_offset})"),
+        (None, Some(line_no)) => format!(" (line {line_no})"),
+        (None, None) => String::new(),
+    }
+}
+
 /// Errors from the reed-io transport layer.
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
@@ -97,10 +109,14 @@ pub enum IoError {
         source: libdeflater::DecompressionError,
     },
     /// A record line is malformed.
-    #[error("malformed record at {locus}: {reason}")]
+    #[error("malformed record at {locus}{}: {reason}", stream_position(*byte_offset, *line_no))]
     MalformedRecord {
         /// Where the failure was noticed.
         locus: Locus,
+        /// Byte offset of the record in the input stream, when known.
+        byte_offset: Option<u64>,
+        /// 1-based line number of the record in the input stream, when known.
+        line_no: Option<u64>,
         /// What is wrong.
         reason: String,
     },
@@ -163,5 +179,38 @@ mod tests {
             source.downcast_ref::<libdeflater::DecompressionError>(),
             Some(libdeflater::DecompressionError::BadData)
         ));
+    }
+
+    #[test]
+    fn malformed_record_display_carries_locus_and_stream_position() {
+        let err = IoError::MalformedRecord {
+            locus: Locus {
+                contig_name: "chr1".into(),
+                pos1: 42,
+            },
+            byte_offset: Some(1024),
+            line_no: Some(7),
+            reason: "POS contains a non-digit".into(),
+        };
+        let text = err.to_string();
+        assert!(text.contains("chr1:42"), "{text}");
+        assert!(text.contains("byte offset 1024"), "{text}");
+        assert!(text.contains("line 7"), "{text}");
+        assert!(text.contains("POS contains a non-digit"), "{text}");
+
+        // Without a stream position the semantic locus still renders.
+        let err = IoError::MalformedRecord {
+            locus: Locus {
+                contig_name: "chr2".into(),
+                pos1: 3,
+            },
+            byte_offset: None,
+            line_no: None,
+            reason: "x".into(),
+        };
+        let text = err.to_string();
+        assert!(text.contains("chr2:3"), "{text}");
+        assert!(!text.contains("byte offset"), "{text}");
+        assert!(!text.contains("line "), "{text}");
     }
 }

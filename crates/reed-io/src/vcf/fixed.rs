@@ -24,6 +24,8 @@ pub fn parse_pos1(text: &[u8], contig_name: &[u8]) -> Result<u64, IoError> {
         "POS contains a non-digit"
     };
     Err(IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: crate::Locus {
             contig_name: String::from_utf8_lossy(contig_name).into_owned(),
             pos1: 0,
@@ -44,6 +46,8 @@ pub fn parse_pos1(text: &[u8], contig_name: &[u8]) -> Result<u64, IoError> {
 pub fn parse_qual(text: &[u8], locus: (&[u8], u64)) -> Result<Option<f32>, IoError> {
     use reed_core::vcf::fixed::QualValue;
     let err = |reason: &'static str| IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: crate::Locus {
             contig_name: String::from_utf8_lossy(locus.0).into_owned(),
             pos1: locus.1,
@@ -77,6 +81,19 @@ mod tests {
         assert!(parse_pos1(b"", CHROM).is_err());
         assert!(parse_pos1(b"12x", CHROM).is_err());
         assert!(parse_pos1(b"12345678901234567890", CHROM).is_err());
+    }
+
+    /// A real malformed-record path: the fixed-column POS parser attaches
+    /// the semantic locus (`contig:pos`) and leaves the stream position
+    /// absent rather than fabricating one.
+    #[test]
+    fn malformed_pos_reports_its_locus() {
+        let err = parse_pos1(b"12x", CHROM).expect_err("a non-digit POS is malformed");
+        assert!(matches!(err, IoError::MalformedRecord { .. }));
+        let text = err.to_string();
+        assert!(text.contains("chr1:0"), "{text}");
+        assert!(text.contains("non-digit"), "{text}");
+        assert!(!text.contains("byte offset"), "{text}");
     }
 
     #[test]

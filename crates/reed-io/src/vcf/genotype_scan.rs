@@ -15,7 +15,7 @@ use reed_core::sample::KeepMask;
 
 use crate::error::{IoError, Locus};
 use crate::vcf::format_layout::{FormatLayoutCache, IntSpec};
-use crate::vcf::line::{LineRef, SampleColumnsError};
+use crate::vcf::line::LineRef;
 use crate::vcf::site::SiteView;
 
 /// Sentinel for a missing integer sample value: real DP/GQ values never
@@ -193,19 +193,12 @@ impl GenotypeScanner {
         line.sample_spans(*n_samples, spans)
             .map_err(|err| IoError::MalformedRecord {
                 locus: site.locus(),
+                byte_offset: None,
+                line_no: None,
                 // Name the counts: the old message dropped the
                 // `found`/`expected` both variants carry, which is the one
                 // detail a mismatched record needs (doc_v23 V23-29).
-                reason: match err {
-                    SampleColumnsError::TooFew { found, expected } => format!(
-                        "sample column count disagrees with the header \
-                         (found {found}, expected {expected})"
-                    ),
-                    SampleColumnsError::TooMany { found, expected } => format!(
-                        "more sample columns than the header declares \
-                         (first non-empty extra column at {found}, expected {expected})"
-                    ),
-                },
+                reason: err.to_string(),
             })?;
 
         let layout_ix = layouts.intern(line.format_text());
@@ -379,6 +372,8 @@ fn decode_gt<S: LocusSource>(
             && (s0 == reed_core::genotype::STATE_ALT || s1 == reed_core::genotype::STATE_ALT)
         {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.error_locus(),
                 reason: "GT allele index 1 exceeds ALT count 0".to_string(),
             });
@@ -408,6 +403,8 @@ fn decode_gt<S: LocusSource>(
                     reason,
                 },
                 other => IoError::MalformedRecord {
+                    byte_offset: None,
+                    line_no: None,
                     locus: site.error_locus(),
                     reason: reason_str(&other).to_string(),
                 },
@@ -467,6 +464,8 @@ fn decode_gt<S: LocusSource>(
         },
         reed_core::CoreError::Unimplemented(reason) => IoError::UnsupportedInput(reason),
         other => IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: site.error_locus(),
             reason: reason_str(&other).to_string(),
         },
@@ -507,6 +506,8 @@ fn parse_allele<S: LocusSource>(
     }
     if token.is_empty() || token.len() > 5 {
         return Err(IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: site.error_locus(),
             reason: "GT allele index is empty or too long".to_string(),
         });
@@ -515,6 +516,8 @@ fn parse_allele<S: LocusSource>(
     for &b in token {
         if !b.is_ascii_digit() {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.error_locus(),
                 reason: "GT allele contains a non-digit".to_string(),
             });
@@ -524,12 +527,16 @@ fn parse_allele<S: LocusSource>(
             .checked_mul(10)
             .and_then(|v| v.checked_add(u16::from(b - b'0')))
             .ok_or(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.error_locus(),
                 reason: "GT allele index exceeds u16".to_string(),
             })?;
     }
     if u32::from(value) > n_alt {
         return Err(IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: site.error_locus(),
             reason: format!("GT allele index {value} exceeds ALT count {n_alt}"),
         });

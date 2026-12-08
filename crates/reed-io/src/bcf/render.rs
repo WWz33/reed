@@ -291,6 +291,8 @@ pub fn render_site_line(
 /// when the error actually carries it).
 fn bad(locus: impl LocusSource, reason: &'static str) -> IoError {
     IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: locus.error_locus(),
         reason: reason.to_string(),
     }

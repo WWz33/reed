@@ -901,7 +901,7 @@ fn v29_10_library_validation_and_target_only_to_args() {
     let empty = ConvertRequest::default()
         .validate()
         .expect_err("an empty target set is a usage error");
-    assert_eq!(empty.kind(), reed::ErrorKind::Usage, "{empty}");
+    assert!(empty.is_usage(), "{empty}");
 
     let sfs = |projection| ConvertTarget::Sfs {
         request: SfsRequest {
@@ -959,7 +959,7 @@ fn v29_10_library_validation_and_target_only_to_args() {
         ..ConvertRequest::default()
     };
     let msa_err = msa.validate().expect_err("an empty --collapse-suffix");
-    assert_eq!(msa_err.kind(), reed::ErrorKind::Usage, "{msa_err}");
+    assert!(msa_err.is_usage(), "{msa_err}");
 
     let args = ConvertRequest {
         targets: vec![ConvertTarget::Phylo {
@@ -1065,7 +1065,7 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0
     };
     let err = run_convert(Some(&input), &request, &reed::RunContext::idle(&budget()))
         .expect_err("an output naming the input must be refused");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
     assert!(err.to_string().contains("would overwrite"), "{err}");
     assert_eq!(
         std::fs::read(&input).expect("invariant: input"),
@@ -1113,7 +1113,7 @@ chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/1
     };
     let err = run_convert(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
         .expect_err("two regions writing one FASTA must be refused");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
     assert!(err.to_string().contains("two outputs would write"), "{err}");
     assert!(
         !dir.join("out_chr1_2-6.fasta").exists(),
@@ -1159,11 +1159,11 @@ chr1\t2\t.\tA\tG\t50\tPASS\t.\tGT\t0/1
     };
 
     let zero = run("chr1:0-10");
-    assert_eq!(zero.kind(), reed::ErrorKind::Usage, "{zero}");
+    assert!(zero.is_usage(), "{zero}");
     assert!(zero.to_string().contains("1-based"), "{zero}");
 
     let inverted = run("chr1:10-2");
-    assert_eq!(inverted.kind(), reed::ErrorKind::Usage, "{inverted}");
+    assert!(inverted.is_usage(), "{inverted}");
     assert!(
         inverted.to_string().contains("start above its end"),
         "{inverted}"
@@ -1196,7 +1196,7 @@ fn v29_03_hapmap_to_vcf_refuses_output_eq_input() {
     };
     let err = run_convert(Some(&hmp), &request, &reed::RunContext::idle(&budget()))
         .expect_err("the VCF output must not replace the hapmap input");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
     assert!(err.to_string().contains("would overwrite"), "{err}");
     assert_eq!(
         std::fs::read(&hmp).expect("invariant: hapmap"),
@@ -1764,7 +1764,7 @@ chr1\t8\t.\tT\tC\t50\tPASS\t.\tGT\t1/1\t0/1\t0/0
         &reed::RunContext::idle(&budget()),
     )
     .expect_err("collapsing onto a duplicate name must fail");
-    assert_eq!(failed.kind(), reed::ErrorKind::Usage, "{failed}");
+    assert!(failed.is_usage(), "{failed}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -2037,7 +2037,7 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t1/1
         &reed::RunContext::idle(&budget()),
     )
     .expect_err("a duplicate FASTA contig name must be refused");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
     assert!(
         err.to_string().contains("duplicate FASTA record name"),
         "{err}"

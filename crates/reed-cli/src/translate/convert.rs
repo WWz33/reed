@@ -434,7 +434,7 @@ mod tests {
     #[test]
     fn r4_empty_output_type_is_a_usage_error() {
         let err = parse_vcf_output_type("").expect_err("the empty -O must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+        assert!(err.is_usage(), "{err}");
         assert!(err.to_string().contains("invalid -O ''"), "{err}");
     }
 }

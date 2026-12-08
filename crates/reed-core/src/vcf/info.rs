@@ -170,7 +170,8 @@ fn admit_tag(
 }
 
 /// Why an INFO column fails validation (review item 2).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub enum InfoColumnError {
     /// A tag repeats.
     Duplicate(DuplicateInfoKey),
@@ -180,6 +181,23 @@ pub enum InfoColumnError {
         limit: usize,
     },
 }
+
+impl std::fmt::Display for InfoColumnError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Duplicate(key) => write!(
+                f,
+                "duplicate INFO tag at byte {} (length {})",
+                key.key_start, key.key_len
+            ),
+            Self::TooManyTags { limit } => {
+                write!(f, "more INFO tags than the {limit}-tag ceiling")
+            }
+        }
+    }
+}
+
+impl std::error::Error for InfoColumnError {}
 
 impl From<DuplicateInfoKey> for InfoColumnError {
     fn from(err: DuplicateInfoKey) -> Self {
@@ -335,21 +353,19 @@ mod tests {
         // One past it: rejected with the histogram-free error.
         let mut over = at.clone();
         over.push_str(";EXTRA=1");
-        assert_eq!(
+        assert!(matches!(
             validate_info(over.as_bytes()),
-            Err(InfoColumnError::TooManyTags {
-                limit: MAX_INFO_TAGS
-            })
-        );
+            Err(InfoColumnError::TooManyTags { limit }) if limit == MAX_INFO_TAGS
+        ));
 
         // The index enforces the same rule, so a caller cannot build a table
         // the classifier would have rejected.
         let mut idx = InfoIndex::default();
-        assert_eq!(
-            idx.build(over.as_bytes()),
-            Err(InfoColumnError::TooManyTags {
-                limit: MAX_INFO_TAGS
-            }),
+        assert!(
+            matches!(
+                idx.build(over.as_bytes()),
+                Err(InfoColumnError::TooManyTags { limit }) if limit == MAX_INFO_TAGS
+            ),
             "the index must not accept a record the classifier rejects"
         );
         assert_eq!(

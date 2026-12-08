@@ -162,7 +162,7 @@ mod tests {
     fn r4_empty_output_type_is_a_usage_error() {
         let err = run_rename_cli(cli_from(&["-O".to_string(), String::new()]))
             .expect_err("the empty -O must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+        assert!(err.is_usage(), "{err}");
         assert!(err.to_string().contains("invalid -O ''"), "{err}");
     }
 }

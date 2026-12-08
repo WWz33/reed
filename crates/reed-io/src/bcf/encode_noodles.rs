@@ -85,6 +85,8 @@ impl BcfEncoder {
         reader
             .read_record(&mut record)
             .map_err(|e| IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: Locus {
                     contig_name: "<bcf-encode>".into(),
                     pos1: 0,
@@ -98,6 +100,8 @@ impl BcfEncoder {
                 let mut owned = vcf::variant::RecordBuf::default();
                 reader.read_record_buf(header, &mut owned).map_err(|e| {
                     IoError::MalformedRecord {
+                        byte_offset: None,
+                        line_no: None,
                         locus: Locus {
                             contig_name: "<bcf-encode>".into(),
                             pos1: 0,

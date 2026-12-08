@@ -17,7 +17,8 @@ use reed_core::linalg::{Mat, dist2};
 use reed_core::rng::Rng;
 
 /// Errors from t-SNE.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum TsneError {
     /// The perplexity was below 1.0: a probability distribution's Shannon
     /// entropy is non-negative, so `perplexity = exp(H) >= 1` and no beta can
@@ -401,7 +402,8 @@ pub fn nmf(x: &Mat, rank: usize, n_iter: usize, seed: u64) -> (Mat, Mat) {
 pub const LLE_MAX_SAMPLES: usize = 5_000;
 
 /// Why LLE refused the input.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct LleError {
     /// Samples supplied.
     pub n: usize,
@@ -816,12 +818,12 @@ mod tests {
                 n_iter: 20,
                 ..Default::default()
             };
-            assert_eq!(
-                tsne(&x, &cfg),
-                Err(TsneError::PerplexityTooLarge {
-                    perplexity: bad,
-                    n: 4
-                }),
+            assert!(
+                matches!(
+                    tsne(&x, &cfg),
+                    Err(TsneError::PerplexityTooLarge { perplexity, n })
+                        if perplexity == bad && n == 4
+                ),
                 "perplexity {bad} with n = 4 must be rejected"
             );
         }
@@ -831,10 +833,10 @@ mod tests {
             n_iter: 20,
             ..Default::default()
         };
-        assert_eq!(
+        assert!(matches!(
             tsne(&x, &cfg),
-            Err(TsneError::PerplexityBelowOne { perplexity: 0.5 })
-        );
+            Err(TsneError::PerplexityBelowOne { perplexity }) if perplexity == 0.5
+        ));
         // Just below the ceiling stays accepted (max entropy ln 3).
         let cfg = TsneConfig {
             perplexity: 2.9,
@@ -1120,9 +1122,8 @@ mod tests {
         // The boundary itself is accepted (checked before the distance
         // matrix, so the tiny feature width keeps this cheap).
         let ok = Mat::zeros(LLE_MAX_SAMPLES, 1);
-        assert_eq!(
-            check_lle_size(ok.rows),
-            Ok(()),
+        assert!(
+            check_lle_size(ok.rows).is_ok(),
             "the documented maximum is inclusive"
         );
     }

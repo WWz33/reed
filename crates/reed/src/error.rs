@@ -5,8 +5,9 @@
 //!
 //! The variants are sealed (doc_v11 N5): the payload types belong to the
 //! lower crates, so exposing them would freeze those crates into the
-//! facade's stability promise. Callers classify with [`Error::kind`] and
-//! read with `Display`/`source`.
+//! facade's stability promise. Callers classify with [`Error::is_usage`],
+//! [`Error::is_runtime`] and [`Error::is_io`], and read with `Display`/
+//! `source`.
 
 use reed_core::error::CoreError;
 use reed_engine::error::EngineError;
@@ -39,8 +40,11 @@ enum ErrorInner {
 }
 
 /// The exit-code class of an [`Error`] (cli.md §9: 2 = usage, 1 = runtime).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ErrorKind {
+///
+/// Private: callers ask the predicates below, so adding a class later cannot
+/// break downstream matches.
+#[derive(Clone, Copy, Debug)]
+enum ErrorKind {
     /// Exit 2: the command line or input declaration is at fault.
     Usage,
     /// Exit 1: the run failed for reasons the command line cannot fix.
@@ -61,32 +65,69 @@ impl Error {
         Self(Box::new(ErrorInner::Foreign(Box::new(err))))
     }
 
+    /// Whether the command line or input declaration can fix this failure
+    /// (exit 2). Request-construction failures are usage: the `run_*`
+    /// validation stages throw [`Error::usage`] there, and the model-layer
+    /// `CoreError` variants are all request-shaped, so both are usage. A
+    /// filter spec that fails construction (bad expression, bad mask, bad
+    /// JSON) is usage too; a spec carrying a transport or per-record decode
+    /// error is not.
+    #[must_use]
+    pub fn is_usage(&self) -> bool {
+        matches!(self.kind(), ErrorKind::Usage)
+    }
+
+    /// Whether the failure is runtime (exit 1): I/O, decode with its
+    /// `contig:pos`, the engine stages, and backend errors the facade does
+    /// not re-wrap. The data decided the outcome, so replaying the command
+    /// line cannot fix it.
+    #[must_use]
+    pub fn is_runtime(&self) -> bool {
+        matches!(self.kind(), ErrorKind::Runtime)
+    }
+
+    /// Whether the failure came from the transport/input layer: a typed
+    /// [`IoError`], a filter spec carrying `IoError`/decode context, or an
+    /// engine error carrying `IoError`/a typed input error. Orthogonal to
+    /// [`Self::is_usage`]: a missing input capability is both input-shaped
+    /// and usage-classed.
+    #[must_use]
+    pub fn is_io(&self) -> bool {
+        match &*self.0 {
+            ErrorInner::Io(_) => true,
+            ErrorInner::Spec(e) => matches!(e, FilterError::Io(_) | FilterError::Decode { .. }),
+            ErrorInner::Engine(e) => matches!(e, EngineError::Io(_) | EngineError::Input(_)),
+            ErrorInner::Core(_) | ErrorInner::Usage(_) | ErrorInner::Foreign(_) => false,
+        }
+    }
+
     /// The exit-code class (cli.md §9). Request-construction failures are
     /// usage: the `run_*` validation stages throw `Error::usage` there, and
     /// the model-layer `CoreError` variants are all request-shaped, so both
     /// are `Usage`. Runtime failures (I/O, decode with its `contig:pos`, the
     /// engine stages) are not — a `Spec` carrying a transport or per-record
     /// decode error rides the runtime class with them.
-    #[must_use]
-    pub fn kind(&self) -> ErrorKind {
+    fn kind(&self) -> ErrorKind {
         match &*self.0 {
             ErrorInner::Usage(_)
             | ErrorInner::Core(_)
-            | ErrorInner::Spec(
+            // A capability the input lacks is a command-line choice the
+            // operator can fix (doc_v30 R06), not a data failure.
+            | ErrorInner::Io(IoError::Capability { .. })
+            | ErrorInner::Engine(EngineError::Usage(_)) => ErrorKind::Usage,
+            ErrorInner::Spec(e) => match e {
                 FilterError::Spec(_)
                 | FilterError::Core(_)
                 | FilterError::Json { .. }
                 | FilterError::Format(_)
-                | FilterError::Usage(_),
-            )
-            | ErrorInner::Engine(EngineError::Usage(_))
-            // A capability the input lacks is a command-line choice the
-            // operator can fix (doc_v30 R06), not a data failure.
-            | ErrorInner::Io(IoError::Capability { .. }) => ErrorKind::Usage,
-            ErrorInner::Io(_)
-            | ErrorInner::Spec(FilterError::Io(_) | FilterError::Decode { .. })
-            | ErrorInner::Engine(_)
-            | ErrorInner::Foreign(_) => ErrorKind::Runtime,
+                | FilterError::Usage(_) => ErrorKind::Usage,
+                // Unknown future filter variants default to runtime (exit 1);
+                // a new usage-shaped variant must be added above explicitly.
+                _ => ErrorKind::Runtime,
+            },
+            ErrorInner::Io(_) | ErrorInner::Engine(_) | ErrorInner::Foreign(_) => {
+                ErrorKind::Runtime
+            }
         }
     }
 }
@@ -155,52 +196,80 @@ mod tests {
 
     #[test]
     fn usage_and_spec_are_usage_the_rest_runtime() {
-        assert_eq!(Error::usage("x").kind(), ErrorKind::Usage);
-        assert_eq!(
+        assert!(Error::usage("x").is_usage());
+        assert!(!Error::usage("x").is_runtime());
+        assert!(
             Error::from(CoreError::UnknownSample {
                 sample_name: "s".into()
             })
-            .kind(),
-            ErrorKind::Usage
+            .is_usage()
         );
-        assert_eq!(
-            Error::from(FilterError::Spec("s".into())).kind(),
-            ErrorKind::Usage
-        );
+        assert!(Error::from(FilterError::Spec("s".into())).is_usage());
         // doc_v30 R06: a missing input capability is fixable on the command
         // line, so it rides the usage class with the other request errors.
-        assert_eq!(
+        assert!(
             Error::from(IoError::Capability {
                 needed: reed_io::Needed::Index,
                 fix: "build one",
             })
-            .kind(),
-            ErrorKind::Usage
+            .is_usage()
         );
-        assert_eq!(
-            Error::from(FilterError::Usage("needs an index".into())).kind(),
-            ErrorKind::Usage
-        );
-        assert_eq!(Error::from(EngineError::Aborted).kind(), ErrorKind::Runtime);
-        assert_eq!(
-            Error::from(FilterError::Io(std::io::Error::other("x"))).kind(),
-            ErrorKind::Runtime,
+        assert!(Error::from(FilterError::Usage("needs an index".into())).is_usage());
+        assert!(Error::from(EngineError::Aborted).is_runtime());
+        assert!(
+            Error::from(FilterError::Io(std::io::Error::other("x"))).is_runtime(),
             "a transport failure is runtime, not a usage error"
         );
-        assert_eq!(
+        assert!(
             Error::from(FilterError::Decode {
                 contig: "chr1".into(),
                 pos: 7,
                 msg: "x".into()
             })
-            .kind(),
-            ErrorKind::Runtime,
+            .is_runtime(),
             "decode carries contig:pos and exits 1 (cli.md §9)"
         );
-        assert_eq!(
-            Error::from(std::io::Error::other("x")).kind(),
-            ErrorKind::Runtime
+        assert!(Error::from(std::io::Error::other("x")).is_runtime());
+    }
+
+    #[test]
+    fn io_predicate_covers_transport_paths() {
+        let io = || std::io::Error::new(std::io::ErrorKind::PermissionDenied, "denied");
+        assert!(Error::from(io()).is_io());
+        assert!(
+            Error::from(FilterError::Io(io())).is_io(),
+            "a filter-wrapped transport failure stays I/O"
         );
+        assert!(
+            Error::from(FilterError::Decode {
+                contig: "chr1".into(),
+                pos: 7,
+                msg: "x".into()
+            })
+            .is_io()
+        );
+        assert!(
+            Error::from(IoError::Capability {
+                needed: reed_io::Needed::Seek,
+                fix: "use a file",
+            })
+            .is_io(),
+            "a missing capability is input-shaped even though it exits 2"
+        );
+        let engine_input = EngineError::Input(IoError::Message("transport".into()));
+        assert!(Error::from(engine_input).is_io());
+        assert!(
+            Error::from(EngineError::Io(io())).is_io(),
+            "an engine-wrapped std::io::Error stays I/O"
+        );
+        assert!(!Error::usage("x").is_io());
+        assert!(
+            !Error::from(CoreError::UnknownSample {
+                sample_name: "s".into()
+            })
+            .is_io()
+        );
+        assert!(!Error::from(EngineError::Aborted).is_io());
     }
 
     /// The variants are sealed: the payload types stay nameable by the

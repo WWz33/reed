@@ -338,7 +338,7 @@ mod tests {
         };
         assert_eq!(moved_flag(&stats), Some("--pi"));
         let err = run_stats_cli(stats).expect_err("moved flags must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage);
+        assert!(err.is_usage());
         assert!(err.to_string().contains("reed popg"), "{err}");
         assert!(err.to_string().contains("--pi"), "{err}");
 
@@ -361,7 +361,7 @@ mod tests {
             panic!("stats subcommand");
         };
         let err = run_stats_cli(stats).expect_err("bare stats must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage);
+        assert!(err.is_usage());
         assert!(err.to_string().contains("--freq"), "{err}");
     }
 
@@ -391,7 +391,7 @@ mod tests {
             "p",
         ]);
         let err = run_stats_cli(stats).expect_err("--pop alone is a silent no-op");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage);
+        assert!(err.is_usage());
         assert!(err.to_string().contains("--freq"), "{err}");
 
         let stats = parse(&[
@@ -407,7 +407,7 @@ mod tests {
         // The input does not exist, so the run fails at open time — after
         // the --pop checks, proving the stratified route accepted it.
         let err = run_stats_cli(stats).expect_err("no such input");
-        assert_ne!(err.kind(), reed::ErrorKind::Usage, "{err}");
+        assert!(!err.is_usage(), "{err}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
