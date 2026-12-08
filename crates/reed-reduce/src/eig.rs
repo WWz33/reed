@@ -57,8 +57,8 @@ impl SymEig {
 /// Panics when `a` is not square (`a.rows != a.cols`).
 #[track_caller]
 pub fn sym_eig(a: &Mat) -> SymEig {
-    let n = a.rows;
-    assert_eq!(n, a.cols, "sym_eig needs a square matrix");
+    let n = a.rows();
+    assert_eq!(n, a.cols(), "sym_eig needs a square matrix");
     if n == 0 {
         return SymEig {
             values: Vec::new(),
@@ -281,7 +281,7 @@ fn tql2_with_limit(n: usize, v: &mut Mat, d: &mut [f64], e: &mut [f64], max_iter
             d[k] = d[i];
             d[i] = p;
             for j in 0..n {
-                v.data.swap(j * n + i, j * n + k);
+                v.as_mut_slice().swap(j * n + i, j * n + k);
             }
         }
     }
@@ -292,7 +292,7 @@ fn tql2_with_limit(n: usize, v: &mut Mat, d: &mut [f64], e: &mut [f64], max_iter
 /// returns `(q, diag, off)` with `q * T * q' = a` and `T` tridiagonal
 /// (`off[i]` is the element `(i+1, i)`).
 fn tridiagonalize(a: &Mat) -> (Mat, Vec<f64>, Vec<f64>) {
-    let n = a.rows;
+    let n = a.rows();
     let mut m = a.clone();
     for i in 0..n {
         for j in 0..i {
@@ -502,8 +502,8 @@ fn inverse_iteration(diag: &[f64], off: &[f64], mu: f64, iters: usize, seed: usi
 /// Panics when `a` is not square (`a.rows != a.cols`).
 #[track_caller]
 pub fn sym_eig_top_k(a: &Mat, k: usize) -> (Vec<f64>, Mat) {
-    let n = a.rows;
-    assert_eq!(n, a.cols, "sym_eig_top_k needs a square matrix");
+    let n = a.rows();
+    assert_eq!(n, a.cols(), "sym_eig_top_k needs a square matrix");
     let k = k.min(n);
     if k == 0 {
         return (Vec::new(), Mat::zeros(n, 0));
@@ -602,9 +602,9 @@ mod tests {
     use super::*;
 
     fn residual(a: &Mat, vals: &[f64], vecs: &Mat) -> f64 {
-        let n = a.rows;
+        let n = a.rows();
         let mut worst: f64 = 0.0;
-        for c in 0..vecs.cols {
+        for c in 0..vecs.cols() {
             let v: Vec<f64> = (0..n).map(|i| vecs.get(i, c)).collect();
             let av = a.matvec(&v);
             let mut num = 0.0;

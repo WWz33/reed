@@ -64,7 +64,7 @@ fn geno(n_per: usize, n_snp: usize, seed: u64) -> Mat {
 }
 
 fn separation(m: &Mat, n_per: usize) -> f64 {
-    let dim = m.cols;
+    let dim = m.cols();
     if dim == 0 {
         return 0.0;
     }
@@ -118,7 +118,8 @@ fn main() {
     let x = geno(n_per, n_snp, 0x243F6A8885A308D3);
     println!(
         "fixture: {} samples x {} SNPs, 3 groups of {n_per}",
-        x.rows, x.cols
+        x.rows(),
+        x.cols()
     );
     println!("backend: {}", reed_reduce::COMPILED_BACKEND.name());
     println!();
@@ -151,7 +152,7 @@ fn main() {
     };
     let t = Instant::now();
     let s = lanczos_top_k(&st.w, &cfg);
-    let scores = Mat::from_fn(s.vectors.rows, s.vectors.cols, |i, c| {
+    let scores = Mat::from_fn(s.vectors.rows(), s.vectors.cols(), |i, c| {
         s.vectors.get(i, c) * s.values[c].max(0.0).sqrt()
     });
     report(
@@ -288,8 +289,8 @@ fn main() {
     let recon = wm.matmul(&hm);
     let mut err = 0.0;
     let mut base = 0.0;
-    for i in 0..x.rows {
-        for j in 0..x.cols {
+    for i in 0..x.rows() {
+        for j in 0..x.cols() {
             err += (x.get(i, j) - recon.get(i, j)).powi(2);
             base += x.get(i, j).powi(2);
         }
@@ -310,7 +311,7 @@ fn main() {
     };
     let t = Instant::now();
     report("umap", &umap(&x, &cfg), n_per, t.elapsed().as_secs_f64());
-    let perplexity = (x.rows as f64 / 8.0).clamp(5.0, 50.0);
+    let perplexity = (x.rows() as f64 / 8.0).clamp(5.0, 50.0);
     let tc = TsneConfig {
         perplexity,
         n_iter: 500,

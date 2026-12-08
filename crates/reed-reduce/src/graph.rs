@@ -29,7 +29,7 @@ pub struct Embedding {
 
 /// Pairwise Euclidean distance matrix (n x n).
 pub fn pairwise_distances(x: &Mat) -> Mat {
-    let n = x.rows;
+    let n = x.rows();
     let mut d = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..i {
@@ -46,7 +46,7 @@ pub fn pairwise_distances(x: &Mat) -> Mat {
 /// `B = -0.5 * J D^2 J` with `J = I - 11'/n`; the top eigenvectors of `B`
 /// scaled by `sqrt(lambda)` are the principal coordinates.
 pub fn pcoa(d: &Mat, k: usize) -> Embedding {
-    let n = d.rows;
+    let n = d.rows();
     let mut b = Mat::zeros(n, n);
     // Row means of D^2, then double centring.
     let mut row_mean = vec![0.0f64; n];
@@ -82,7 +82,7 @@ pub fn pcoa(d: &Mat, k: usize) -> Embedding {
 
 /// Kernel PCA. `kind` selects the kernel; `gamma` is the RBF width parameter.
 pub fn kernel_pca(x: &Mat, k: usize, kind: Kernel, gamma: f64) -> Embedding {
-    let n = x.rows;
+    let n = x.rows();
     let gamma = if gamma > 0.0 { gamma } else { auto_gamma(x) };
     let mut kk = Mat::zeros(n, n);
     for i in 0..n {
@@ -152,7 +152,7 @@ pub fn kernel_scale(value: f64) -> f64 {
 
 /// Double-centres a square kernel matrix in place.
 pub fn centre_kernel(k: &mut Mat) {
-    let n = k.rows;
+    let n = k.rows();
     let mut row_mean = vec![0.0f64; n];
     for i in 0..n {
         row_mean[i] = (0..n).map(|j| k.get(i, j)).sum::<f64>() / n as f64;
@@ -183,7 +183,7 @@ pub enum Kernel {
 /// the typical distance) changes: the Gaussian then either collapses to the
 /// identity or saturates. All graph/kernel entry points default to this.
 pub fn auto_gamma(x: &Mat) -> f64 {
-    let n = x.rows;
+    let n = x.rows();
     let mut ds = Vec::new();
     // Sample up to ~2000 pairs to keep this O(1) in n.
     let step = (n / 45).max(1);
@@ -214,7 +214,7 @@ pub fn auto_gamma(x: &Mat) -> f64 {
 /// the width from the data (`auto_gamma`).
 pub fn knn_graph(x: &Mat, k: usize, gamma: f64) -> Mat {
     let gamma = if gamma > 0.0 { gamma } else { auto_gamma(x) };
-    let n = x.rows;
+    let n = x.rows();
     let mut w = Mat::zeros(n, n);
     for i in 0..n {
         let mut d: Vec<(f64, usize)> = (0..n)
@@ -243,7 +243,7 @@ pub fn knn_graph(x: &Mat, k: usize, gamma: f64) -> Mat {
 /// Laplacian eigenmaps: eigenvectors of the smallest non-zero eigenvalues of
 /// the normalized Laplacian `L_sym = I - D^-1/2 W D^-1/2`.
 pub fn laplacian_eigenmaps(w: &Mat, k: usize) -> Embedding {
-    let n = w.rows;
+    let n = w.rows();
     let mut deg = vec![0.0f64; n];
     for i in 0..n {
         deg[i] = (0..n).map(|j| w.get(i, j)).sum();
@@ -291,7 +291,7 @@ pub fn laplacian_eigenmaps(w: &Mat, k: usize) -> Embedding {
 /// Diffusion map: the first `k` non-trivial eigenvectors of the random-walk
 /// operator `P = D^-1 W`, with coordinates scaled by the eigenvalues.
 pub fn diffusion_map(w: &Mat, k: usize, alpha: f64) -> Embedding {
-    let n = w.rows;
+    let n = w.rows();
     // Density normalization: W <- D^-alpha W D^-alpha.
     let mut deg = vec![0.0f64; n];
     for i in 0..n {
@@ -368,7 +368,7 @@ pub fn diffusion_map(w: &Mat, k: usize, alpha: f64) -> Embedding {
 
 /// Isomap: geodesic distances from a kNN graph, then classical MDS.
 pub fn isomap(x: &Mat, k: usize, n_components: usize) -> Embedding {
-    let n = x.rows;
+    let n = x.rows();
     let mut d = pairwise_distances(x);
     // Restrict to the kNN graph, then Floyd-Warshall for shortest paths.
     let mut inf = 0.0f64;
@@ -500,7 +500,7 @@ mod tests {
     /// Between-centroid distance relative to within-group spread, using both
     /// embedding coordinates (rotation-invariant inside the subspace).
     fn separation_2d(coords: &Mat, n_per: usize) -> bool {
-        let dim = coords.cols.min(2);
+        let dim = coords.cols().min(2);
         let mut centroids = vec![vec![0.0f64; dim]; 3];
         for g in 0..3 {
             for i in g * n_per..(g + 1) * n_per {
@@ -536,7 +536,7 @@ mod tests {
     /// Rotation-invariant separation using all available coordinates (up to
     /// three), for degenerate spectra where the leading directions mix.
     fn separation_3d(coords: &Mat, n_per: usize) -> bool {
-        let dim = coords.cols;
+        let dim = coords.cols();
         let mut centroids = vec![vec![0.0f64; dim]; 3];
         for g in 0..3 {
             for i in g * n_per..(g + 1) * n_per {
@@ -577,7 +577,7 @@ mod tests {
         let pts = [[0.0, 0.0], [1.0, 0.0], [5.0, 0.0], [f64::NAN, f64::NAN]];
         let x = Mat::from_fn(4, 2, |i, j| pts[i][j]);
         let w = knn_graph(&x, 2, 0.0);
-        for v in w.data.iter() {
+        for v in w.data().iter() {
             assert!(v.is_finite(), "weight {v} not finite");
         }
         // Ordered correctly: the nearer finite neighbour (d^2 = 1) gets a
@@ -599,8 +599,8 @@ mod tests {
         // Reaching the embedding at all is the regression: the old code
         // panicked inside the kNN-order sort.
         let e = isomap(&x, 2, 2);
-        assert_eq!(e.coords.rows, 4);
-        assert_eq!(e.coords.cols, 2);
+        assert_eq!(e.coords.rows(), 4);
+        assert_eq!(e.coords.cols(), 2);
     }
 
     #[test]
@@ -656,7 +656,7 @@ mod tests {
         let n_per = 12;
         // The bridge points sit between clusters, so only the cluster rows are
         // checked (they are the first 3*n_per rows).
-        let coords = Mat::from_fn(3 * n_per, iso.coords.cols, |i, j| iso.coords.get(i, j));
+        let coords = Mat::from_fn(3 * n_per, iso.coords.cols(), |i, j| iso.coords.get(i, j));
         assert!(cluster_separation(&coords, n_per), "isomap failed");
     }
 
@@ -666,8 +666,8 @@ mod tests {
         let x = Mat::from_fn(20, 3, |i, j| ((i * 7 + j * 13) % 17) as f64);
         let d = pairwise_distances(&x);
         let p = pcoa(&d, 2);
-        assert_eq!(p.coords.rows, 20);
-        assert_eq!(p.coords.cols, 2);
+        assert_eq!(p.coords.rows(), 20);
+        assert_eq!(p.coords.cols(), 2);
     }
 
     /// doc_v23 V23-18: a negative kernel eigenvalue is clamped to 0, not

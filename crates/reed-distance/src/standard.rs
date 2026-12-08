@@ -74,7 +74,7 @@ pub struct Standardized {
 impl Standardized {
     /// Number of samples.
     pub fn n_samples(&self) -> usize {
-        self.w.rows
+        self.w.rows()
     }
 
     /// Whether sample `i` was called at site `j`.
@@ -106,8 +106,8 @@ impl Standardized {
 /// flashpca there and follows plink2. For fixed-REF columns the two coincide
 /// (the mean is already 0); doc_v16 §3.1 records the history.
 pub fn standardize(x: &Mat, stand: Stand) -> Standardized {
-    let n = x.rows;
-    let m = x.cols;
+    let n = x.rows();
+    let m = x.cols();
     let mut w = Mat::zeros(n, m);
     let mut mean = vec![0.0; m];
     let mut sd = vec![0.0; m];

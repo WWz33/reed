@@ -23,7 +23,7 @@ use reed_core::linalg::Mat;
 
 /// Distance matrix induced by a GRM: `d_ij^2 = a_ii + a_jj - 2 a_ij`.
 pub fn grm_distances(grm: &Grm) -> Mat {
-    let n = grm.a.rows;
+    let n = grm.a.rows();
     let mut d = Mat::zeros(n, n);
     for i in 0..n {
         let aii = grm.a.get(i, i);
@@ -39,7 +39,7 @@ pub fn grm_distances(grm: &Grm) -> Mat {
 
 /// Similarity matrix induced by a GRM: `s_ij = a_ij / sqrt(a_ii a_jj)`.
 pub fn grm_similarity(grm: &Grm) -> Mat {
-    let n = grm.a.rows;
+    let n = grm.a.rows();
     let mut s = Mat::zeros(n, n);
     for i in 0..n {
         let di = grm.a.get(i, i).max(1e-12);
@@ -65,7 +65,7 @@ pub fn grm_kernel_pca(grm: &Grm, k: usize) -> Embedding {
     crate::graph::centre_kernel(&mut s);
     let e = crate::backend::sym_eig(&s, crate::backend::Parallel::Serial);
     let (vals, vecs) = e.top_k(k);
-    let n = s.rows;
+    let n = s.rows();
     let mut coords = Mat::zeros(n, k);
     for c in 0..k {
         let scale = crate::graph::kernel_scale(vals[c]);
@@ -116,9 +116,9 @@ pub fn grm_tsne(
     cfg: &crate::extra::TsneConfig,
 ) -> Result<reed_core::linalg::Mat, crate::extra::TsneError> {
     let d = grm_distances(grm);
-    let mut d2 = reed_core::linalg::Mat::zeros(d.rows, d.cols);
-    for i in 0..d.rows {
-        for j in 0..d.cols {
+    let mut d2 = reed_core::linalg::Mat::zeros(d.rows(), d.cols());
+    for i in 0..d.rows() {
+        for j in 0..d.cols() {
             let v = d.get(i, j);
             d2.set(i, j, v * v);
         }
@@ -141,9 +141,9 @@ pub fn grm_lle(
     n_components: usize,
 ) -> reed_core::linalg::Mat {
     let d = grm_distances(grm);
-    let mut d2 = reed_core::linalg::Mat::zeros(d.rows, d.cols);
-    for i in 0..d.rows {
-        for j in 0..d.cols {
+    let mut d2 = reed_core::linalg::Mat::zeros(d.rows(), d.cols());
+    for i in 0..d.rows() {
+        for j in 0..d.cols() {
             let v = d.get(i, j);
             d2.set(i, j, v * v);
         }
@@ -153,7 +153,7 @@ pub fn grm_lle(
 
 /// Build a Gaussian-weighted kNN graph from a distance matrix.
 fn knn_from_distances(d: &Mat, k: usize) -> Mat {
-    let n = d.rows;
+    let n = d.rows();
     let mut w = Mat::zeros(n, n);
     // Per-point kernel width: the distance to the k-th neighbour. A single
     // global width fails when the GRM distances have a narrow range (then the
@@ -192,7 +192,7 @@ fn knn_from_distances(d: &Mat, k: usize) -> Mat {
 
 /// Isomap from a precomputed distance matrix (geodesics on the kNN graph).
 fn isomap_from_distances(d_in: &Mat, k: usize, n_components: usize) -> Embedding {
-    let n = d_in.rows;
+    let n = d_in.rows();
     let mut d = d_in.clone();
     let mut inf = 0.0f64;
     for i in 0..n {
@@ -267,7 +267,7 @@ pub fn grm_kernel(grm: &Grm, k: usize, kind: Kernel) -> Embedding {
             // For non-linear kernels we need features; the GRM distances are
             // the feature-space metric, so use them directly.
             let d = grm_distances(grm);
-            let n = d.rows;
+            let n = d.rows();
             let mut kk = Mat::zeros(n, n);
             for i in 0..n {
                 for j in 0..n {
@@ -331,7 +331,7 @@ mod tests {
     }
 
     fn ratio(m: &Mat, n_per: usize) -> f64 {
-        let dim = m.cols;
+        let dim = m.cols();
         let mut cent = vec![vec![0.0f64; dim]; 3];
         for g in 0..3 {
             for i in g * n_per..(g + 1) * n_per {
@@ -370,9 +370,9 @@ mod tests {
         let st = standardize_binom2(&x);
         let g = Grm::mean_impute(&st.w);
         let d = grm_distances(&g);
-        for i in 0..d.rows {
+        for i in 0..d.rows() {
             assert!(d.get(i, i).abs() < 1e-9, "diagonal not zero");
-            for j in 0..d.cols {
+            for j in 0..d.cols() {
                 assert!((d.get(i, j) - d.get(j, i)).abs() < 1e-12);
                 assert!(d.get(i, j) >= 0.0);
             }
@@ -448,9 +448,9 @@ mod tests {
             ("umap", grm_umap(&g, &umap_cfg)),
         ];
         for (name, m) in stoch {
-            assert_eq!(m.rows, st.w.rows, "{name}: wrong sample count");
-            assert!(m.cols >= 2, "{name}: need at least 2 components");
-            let spread = m.data.iter().copied().fold(0.0f64, |a, v| a.max(v.abs()));
+            assert_eq!(m.rows(), st.w.rows(), "{name}: wrong sample count");
+            assert!(m.cols() >= 2, "{name}: need at least 2 components");
+            let spread = m.data().iter().copied().fold(0.0f64, |a, v| a.max(v.abs()));
             assert!(
                 spread.is_finite() && spread > 1e-6,
                 "{name}: degenerate output"
@@ -463,7 +463,7 @@ mod tests {
         // Passing the same geometry explicitly must reproduce the
         // feature-based call bit for bit.
         let x = geno();
-        let n = x.rows;
+        let n = x.rows();
         let mut d = Mat::zeros(n, n);
         for i in 0..n {
             for j in 0..n {
@@ -479,8 +479,8 @@ mod tests {
         let a = crate::umap::umap(&x, &cfg);
         let b = crate::umap::umap_from_distances(&d, &cfg);
         let mut worst: f64 = 0.0;
-        for i in 0..a.rows {
-            for j in 0..a.cols {
+        for i in 0..a.rows() {
+            for j in 0..a.cols() {
                 worst = worst.max((a.get(i, j) - b.get(i, j)).abs());
             }
         }
@@ -496,8 +496,8 @@ mod tests {
         let st = standardize_binom2(&x);
         let g1 = Grm::mean_impute(&st.w);
         let g2 = Grm::pairwise(&x);
-        for i in 0..g1.a.rows {
-            for j in 0..g1.a.cols {
+        for i in 0..g1.a.rows() {
+            for j in 0..g1.a.cols() {
                 let diff = (g1.a.get(i, j) - g2.a.get(i, j)).abs();
                 assert!(diff < 1e-10, "entry ({i},{j}) differs by {diff}");
             }
@@ -525,11 +525,11 @@ mod tests {
         assert!(d.get(3, 0).is_nan(), "fixture must carry a NaN distance");
         // Old code panicked inside both sorts.
         let w = knn_from_distances(&d, 2);
-        for v in w.data.iter() {
+        for v in w.data().iter() {
             assert!(v.is_finite(), "weight {v} not finite");
         }
         let e = isomap_from_distances(&d, 2, 2);
-        assert_eq!(e.coords.rows, 4);
+        assert_eq!(e.coords.rows(), 4);
     }
 
     /// The GRM path itself stays NaN-free: `grm_distances` clamps the
@@ -552,7 +552,7 @@ mod tests {
             m: 1,
         };
         let d = grm_distances(&g);
-        for v in d.data.iter() {
+        for v in d.data().iter() {
             assert!(v.is_finite(), "distance {v} not finite");
         }
     }

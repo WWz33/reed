@@ -139,8 +139,8 @@ pub struct LdaProjection {
 /// See [`LdaError`]. A feature that is constant within every group is an
 /// error (as in `MASS::lda`), not a silently dropped column.
 pub fn fit(x: &Mat, groups: &[u32], levels: &[String], tol: f64) -> Result<Lda, LdaError> {
-    let n = x.rows;
-    let p = x.cols;
+    let n = x.rows();
+    let p = x.cols();
     let ng = levels.len();
     if n == 0 || p == 0 {
         return Err(LdaError::NoObservations);
@@ -285,11 +285,11 @@ impl Lda {
     /// `ZeroDimen` for `dimen == 0`; `FeatureCountMismatch` when `x` has the
     /// wrong number of columns.
     pub fn project(&self, x: &Mat, dimen: usize) -> Result<LdaProjection, LdaError> {
-        let p = self.means.cols;
-        if x.cols != p {
+        let p = self.means.cols();
+        if x.cols() != p {
             return Err(LdaError::FeatureCountMismatch {
                 expected: p,
-                got: x.cols,
+                got: x.cols(),
             });
         }
         if dimen == 0 {
@@ -300,7 +300,7 @@ impl Lda {
             return Err(LdaError::ZeroDimen);
         }
         let ng = self.prior.len();
-        let n = x.rows;
+        let n = x.rows();
 
         // Centring point: the prior-weighted mean of the class means.
         let mut centre = vec![0.0f64; p];
@@ -386,9 +386,9 @@ impl Lda {
 /// second stage (`tol * d[0]` in `MASS::lda`).
 fn d_b_first(a: &Mat) -> f64 {
     let mut best = 0.0f64;
-    for j in 0..a.cols {
+    for j in 0..a.cols() {
         let mut s = 0.0;
-        for i in 0..a.rows {
+        for i in 0..a.rows() {
             let v = a.get(i, j);
             s += v * v;
         }
@@ -409,8 +409,8 @@ fn d_b_first(a: &Mat) -> f64 {
 /// The sign of each returned vector is fixed so that its largest-magnitude
 /// component is positive; see the module docs.
 fn svd_right(a: &Mat, tol: f64) -> (Vec<f64>, Mat) {
-    let n = a.rows;
-    let p = a.cols;
+    let n = a.rows();
+    let p = a.cols();
     let mut b = a.clone();
     let mut v = Mat::zeros(p, p);
     for i in 0..p {
@@ -541,7 +541,7 @@ mod tests {
         let (x, g) = two_group_fixture();
         let m = fit(&x, &g, &levels(2), 1e-30).unwrap();
         assert_eq!(m.rank(), 1);
-        assert_eq!(m.scaling.cols, 1);
+        assert_eq!(m.scaling.cols(), 1);
         // The first feature separates the groups; the second does not.
         assert!(m.scaling.get(0, 0).abs() > m.scaling.get(1, 0).abs());
     }
@@ -566,7 +566,7 @@ mod tests {
         let (x, g) = two_group_fixture();
         let m = fit(&x, &g, &levels(2), 1e-30).unwrap();
         let p = m.project(&x, 1).unwrap();
-        for i in 0..x.rows {
+        for i in 0..x.rows() {
             let s: f64 = (0..2).map(|c| p.posterior.get(i, c)).sum();
             assert!((s - 1.0).abs() < 1e-12, "row {i} sums to {s}");
         }
@@ -633,7 +633,7 @@ mod tests {
         let (x, g) = two_group_fixture();
         let m = fit(&x, &g, &levels(2), 1e-30).unwrap();
         let p = m.project(&x, 5).unwrap();
-        assert_eq!(p.coords.cols, 1);
+        assert_eq!(p.coords.cols(), 1);
     }
 
     #[test]
@@ -667,6 +667,6 @@ mod tests {
         assert!((d[0] - 3.0).abs() < 1e-12);
         assert!((d[1] - 2.0).abs() < 1e-12);
         assert!((d[2] - 1.0).abs() < 1e-12);
-        assert_eq!(v.rows, 3);
+        assert_eq!(v.rows(), 3);
     }
 }
