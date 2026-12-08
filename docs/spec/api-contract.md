@@ -217,7 +217,10 @@
   `Pos0::new(u64)`、`Pos1::new(u64)`、`Interval0::new(start, end)` 与
   `Interval1::new(start, end)`，后者拒绝逆序区间（`start > end`）。
 - `Pos1(0)` 是合法的 htslib 端粒哨兵（`POS 0`），可以构造并有文档说明；
-  `to_pos0_checked(Pos1(0))` 返回 `None`，`from_pos1_checked` 使用同一规则。
+  `Pos1::to_pos0_checked()` 对 `Pos1(0)` 返回 `None`。反向的 `Pos0 -> Pos1` 由
+  `From<Pos0> for Pos1`/`Pos0::to_pos1` 承担，在 `u64::MAX` 时 panic，已有
+  `#[track_caller]` 与 `# Panics` 契约。0.7 不另设 `from_pos1_checked` 别名，
+  checked 语义由 `Pos1::to_pos0_checked` 承担。
 - 内部已证明不变量成立的路径使用显式哨兵构造器；公开路径使用 checked 构造器。
 - `Mat` 字段私有，形状由类型自身校验；长度不匹配返回错误，构造器与访问器文档化。
 - F-05 与 F-16 的受检构造器返回的公开错误类型为 `reed::MatShapeError` 与
