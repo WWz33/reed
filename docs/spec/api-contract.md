@@ -211,6 +211,9 @@
   `to_pos0_checked(Pos1(0))` 返回 `None`，`from_pos1_checked` 使用同一规则。
 - 内部已证明不变量成立的路径使用显式哨兵构造器；公开路径使用 checked 构造器。
 - `Mat` 字段私有，形状由类型自身校验；长度不匹配返回错误，构造器与访问器文档化。
+- F-05 与 F-16 的受检构造器返回的公开错误类型为 `reed::MatShapeError` 与
+  `reed::IntervalError`：两者均为 `#[non_exhaustive]`、无 `PartialEq`/`Eq`、已从
+  `reed` 根导出，满足 nameability。
 
 ## 16. `LayoutId` 失效与 `CACHE_LIMIT` 轮换（F-18）
 

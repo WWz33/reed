@@ -81,6 +81,8 @@ clippy 0、`cargo fmt --check` 与 `ci/check-doc-drift.sh` 通过。
 
 ### Added
 
+- **公开错误类型**：受检构造器返回的 `MatShapeError` 与 `IntervalError` 从
+  `reed` 根导出；两者均为 `#[non_exhaustive]` 且无 `PartialEq`/`Eq`。
 - **解析诊断字段**：`IoError::MalformedRecord` 落地可选 `byte_offset`/`line_no` 与
   `Display`；`MalformedLine` 补齐 `Display`/`Error`；生产解析入口的流位置接线延后到
   0.8，`Locus` 字段保持原样。

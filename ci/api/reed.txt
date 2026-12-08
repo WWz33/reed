@@ -706,8 +706,6 @@ pub reed::prelude::FilterOptions::report_json: core::option::Option<std::path::P
 pub reed::prelude::FilterOptions::timing: core::option::Option<std::path::PathBuf>
 pub reed::prelude::FilterOptions::tmp_dir: core::option::Option<std::path::PathBuf>
 pub reed::prelude::FilterOptions::write_index: reed_io::write::index::WriteIndex
-impl reed::FilterOptions
-pub fn reed::FilterOptions::set_strategy_name(&mut self, &str) -> core::result::Result<(), reed::Error>
 impl core::clone::Clone for reed::FilterOptions
 pub fn reed::FilterOptions::clone(&self) -> reed::FilterOptions
 impl core::default::Default for reed::FilterOptions
@@ -1946,8 +1944,6 @@ pub reed::FilterOptions::report_json: core::option::Option<std::path::PathBuf>
 pub reed::FilterOptions::timing: core::option::Option<std::path::PathBuf>
 pub reed::FilterOptions::tmp_dir: core::option::Option<std::path::PathBuf>
 pub reed::FilterOptions::write_index: reed_io::write::index::WriteIndex
-impl reed::FilterOptions
-pub fn reed::FilterOptions::set_strategy_name(&mut self, &str) -> core::result::Result<(), reed::Error>
 impl core::clone::Clone for reed::FilterOptions
 pub fn reed::FilterOptions::clone(&self) -> reed::FilterOptions
 impl core::default::Default for reed::FilterOptions

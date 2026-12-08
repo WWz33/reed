@@ -205,15 +205,16 @@ pub use reed_io::header::{HeaderFacts, InfoDefinition, InfoNumber, InfoType, Vcf
 /// (doc_v30 T03).
 ///
 /// The internal strategy enum and the atomic-output primitive no longer live
-/// here (v0.7 F-04): the CLI selects a strategy through
-/// [`FilterOptions::set_strategy_name`](crate::FilterOptions::set_strategy_name)
-/// and writes through its own atomic helper.
+/// here (v0.7 F-04): the CLI selects a strategy through the hidden
+/// [`set_strategy_name`](crate::frontend::set_strategy_name) helper and
+/// writes through its own atomic helper.
 ///
 /// `#[doc(hidden)]`: not part of the documented surface and not covered by
 /// the semver promise (ADR `api-contract` §2). External callers should use
 /// the `run_*` entry points and the request/report types at the root.
 #[doc(hidden)]
 pub mod frontend {
+    pub use crate::filter::set_strategy_name;
     pub use crate::input::PendingInput;
     pub use crate::stats::writers::fstats::write_fstats;
     pub use crate::stats::writers::histogram::{

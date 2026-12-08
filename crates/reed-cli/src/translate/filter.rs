@@ -467,7 +467,7 @@ pub(crate) fn run_filter_cli(cli: FilterCli) -> Result<(), reed::Error> {
     // v0.7 F-04: the strategy enum stays internal; the facade accepts the
     // stable name (single_pass|two_pass_reparse|sketch_then_emit).
     if let Some(name) = strategy.as_deref() {
-        opts.set_strategy_name(name)?;
+        reed::frontend::set_strategy_name(&mut opts, name)?;
     }
     tracing::debug!(threads = budget.threads, strategy = ?strategy, "reed filter starting");
     let report = reed::run_filter(input_file.as_deref(), &spec, &opts, &ctx)?;

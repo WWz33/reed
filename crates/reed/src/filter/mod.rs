@@ -30,7 +30,7 @@ use reed_engine::pipeline::{OrderedSink, run};
 use reed_filter::FilterError;
 use reed_filter::funnel::{FilterReport, FunnelPartial};
 // Internal use point (v0.7 F-04): the facade drives the deprecated strategy
-// hook; callers should use [`FilterOptions::set_strategy_name`] instead.
+// hook; callers should use the hidden `set_strategy_name` helper instead.
 #[allow(deprecated)]
 use reed_filter::plan::{ExecStrategy, HeadRule};
 use reed_filter::spec::{FilterSpec, SampleList};
@@ -70,14 +70,14 @@ pub struct FilterOptions {
     /// the report either way). Hidden from the docs (doc_v11 N10).
     ///
     /// Deprecated in 0.7 (v0.7 F-04): the type is an internal `reed-filter`
-    /// hook, not a designed API. Use [`FilterOptions::set_strategy_name`], or
-    /// let the driver choose. The field stays for one major so existing
-    /// struct literals keep building; removal is planned for 0.8.
+    /// hook, not a designed API. Use [`set_strategy_name`], or let the driver
+    /// choose. The field stays for one major so existing struct literals keep
+    /// building; removal is planned for 0.8.
     #[allow(deprecated)]
     #[doc(hidden)]
     #[deprecated(
         since = "0.7.0",
-        note = "internal strategy hook; use FilterOptions::set_strategy_name"
+        note = "internal strategy hook; use the hidden strategy-name helper"
     )]
     pub strategy: Option<ExecStrategy>,
     /// The `##reed_command` line (captured argv).
@@ -138,30 +138,29 @@ impl Default for FilterOptions {
     }
 }
 
+/// Selects the test-only execution-strategy override by its stable name:
+/// `single_pass`, `two_pass_reparse` or `sketch_then_emit`.
+///
+/// This is the facade's name-based seam over `reed-filter`'s internal
+/// strategy hook (v0.7 F-04): the enum itself is hidden and deprecated, so
+/// the CLI and other in-repo callers never name it. Passing an unknown name
+/// does not change the options.
+///
+/// # Errors
+///
+/// Returns a usage-classed [`crate::Error`] for a name outside the three variants.
+#[doc(hidden)]
 #[allow(deprecated)]
-impl FilterOptions {
-    /// Selects the test-only execution-strategy override by its stable name:
-    /// `single_pass`, `two_pass_reparse` or `sketch_then_emit`.
-    ///
-    /// This is the facade's name-based seam over `reed-filter`'s internal
-    /// strategy hook (v0.7 F-04): the enum itself is hidden and deprecated, so
-    /// the CLI and other in-repo callers never name it. Passing an unknown name
-    /// does not change the options.
-    ///
-    /// # Errors
-    ///
-    /// Returns a usage-classed [`crate::Error`] for a name outside the three variants.
-    pub fn set_strategy_name(&mut self, name: &str) -> Result<(), crate::Error> {
-        self.strategy = Some(match name {
-            "single_pass" => ExecStrategy::SinglePass,
-            "two_pass_reparse" => ExecStrategy::TwoPassReparse,
-            "sketch_then_emit" => ExecStrategy::SketchThenEmit,
-            other => {
-                return Err(crate::Error::usage(format!("unknown strategy {other:?}")));
-            }
-        });
-        Ok(())
-    }
+pub fn set_strategy_name(opts: &mut FilterOptions, name: &str) -> Result<(), crate::Error> {
+    opts.strategy = Some(match name {
+        "single_pass" => ExecStrategy::SinglePass,
+        "two_pass_reparse" => ExecStrategy::TwoPassReparse,
+        "sketch_then_emit" => ExecStrategy::SketchThenEmit,
+        other => {
+            return Err(crate::Error::usage(format!("unknown strategy {other:?}")));
+        }
+    });
+    Ok(())
 }
 
 /// Pass1's source: the still-unconsumed first open (single-pass runs), else
