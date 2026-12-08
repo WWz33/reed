@@ -190,7 +190,7 @@ pub use crate::stats::writers::windows::render_tsv;
 pub use reed_filter::spec;
 
 // Front-end re-exports (08 §6.2): the parallel budgets, the region type and
-pub use reed_core::coord::{Interval0, Pos0};
+pub use reed_core::coord::{Interval0, IntervalError, Pos0};
 pub use reed_core::grid::{ContigRegions, WindowGrid};
 /// The header's declared tag table (doc_v14 §3.3: `--hist` resolves its
 /// `INFO/`/`FMT/` requests against it before the first record).

@@ -438,7 +438,7 @@ impl NativeScratch {
             .contig(header.chrom)
             .ok_or_else(|| EngineError::job("BCF contig index is not in the dictionary"))?;
         // doc_v30 R03: the telomere sentinel is decoded in one place.
-        let pos1 = header.pos1().map_err(EngineError::from)?.0;
+        let pos1 = header.pos1().map_err(EngineError::from)?.value();
         self.counters = PolicyCounters::default();
         // One descriptor walk serves the GT lookup and the typed columns
         // (doc_v28 V28-16).

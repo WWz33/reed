@@ -320,7 +320,7 @@ impl ChunkJob for BcfIndexJob {
                 ),
                 pos1: reed_io::bcf::pos1_from_pos0(pos0)
                     .map_err(EngineError::from)?
-                    .0,
+                    .value(),
                 ref_len: u32::try_from(rlen).unwrap_or(1).max(1),
                 voff: map.voff(chunk_start, q).raw(),
             });
@@ -365,7 +365,7 @@ fn entry_at(head: &[u8], text: &[u8], voff: u64) -> Result<RecordStart, EngineEr
         ),
         pos1: reed_io::bcf::pos1_from_pos0(pos0)
             .map_err(EngineError::from)?
-            .0,
+            .value(),
         ref_len: u32::try_from(rlen).unwrap_or(1).max(1),
         voff,
     })

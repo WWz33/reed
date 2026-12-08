@@ -402,11 +402,12 @@ impl FormatTable {
 /// [`IoError::MalformedRecord`] for `pos0 < -1`.
 pub fn pos1_from_pos0(pos0: i32) -> Result<Pos1, IoError> {
     if pos0 == -1 {
-        return Ok(Pos1(0));
+        // Telomere sentinel: htslib prints `POS 0` for `pos0 == -1`.
+        return Ok(Pos1::new(0));
     }
     let pos0 = u64::try_from(pos0)
         .map_err(|_| malformed("BCF position is below the telomere sentinel (-1)"))?;
-    Ok(Pos0(pos0).to_pos1())
+    Ok(Pos0::new(pos0).to_pos1())
 }
 
 /// The inverse of [`pos1_from_pos0`]: VCF `POS` → BCF `pos0`.
@@ -689,9 +690,9 @@ mod tests {
     /// doc_v30 R03: the telomere sentinel is decoded in exactly one place.
     #[test]
     fn telomere_sentinel_is_the_only_pos0_conversion() {
-        assert_eq!(pos1_from_pos0(-1).expect("telomere"), Pos1(0));
-        assert_eq!(pos1_from_pos0(0).expect("first base"), Pos1(1));
-        assert_eq!(pos1_from_pos0(19).expect("ordinary"), Pos1(20));
+        assert_eq!(pos1_from_pos0(-1).expect("telomere"), Pos1::new(0));
+        assert_eq!(pos1_from_pos0(0).expect("first base"), Pos1::new(1));
+        assert_eq!(pos1_from_pos0(19).expect("ordinary"), Pos1::new(20));
         for below in [-2, -5, i32::MIN] {
             let err = pos1_from_pos0(below).expect_err("below the sentinel");
             assert!(err.to_string().contains("telomere sentinel"), "{err}");
@@ -709,7 +710,7 @@ mod tests {
         assert_eq!(pos0_from_pos1(i32::MAX as u64 + 2), None);
         for pos0 in [-1, 0, 19, i32::MAX] {
             let pos1 = pos1_from_pos0(pos0).expect("in range");
-            assert_eq!(pos0_from_pos1(pos1.0), Some(pos0));
+            assert_eq!(pos0_from_pos1(pos1.value()), Some(pos0));
         }
     }
 
@@ -725,7 +726,7 @@ mod tests {
         shared.extend_from_slice(&(1_u32 << 16).to_le_bytes()); // 1 allele, 0 INFO
         shared.extend_from_slice(&0_u32.to_le_bytes()); // 0 FORMAT, 0 samples
         let (header, _) = SharedHeader::parse(&shared).expect("invariant: header");
-        assert_eq!(header.pos1().expect("telomere"), Pos1(0));
+        assert_eq!(header.pos1().expect("telomere"), Pos1::new(0));
     }
 
     #[test]
