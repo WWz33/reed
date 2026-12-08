@@ -807,7 +807,8 @@ fn parse_bed(path: &str) -> Result<reed::ContigRegions, String> {
             ));
         }
         let contig = chrom.trim().as_bytes().to_vec();
-        let interval = reed::Interval0::new(reed::Pos0(start), reed::Pos0(end));
+        let interval = reed::Interval0::new(reed::Pos0::new(start), reed::Pos0::new(end))
+            .map_err(|err| format!("{path}:{}: {err}", line_no + 1))?;
         match entries.iter_mut().find(|(name, _)| *name == contig) {
             Some((_, intervals)) => intervals.push(interval),
             None => entries.push((contig, vec![interval])),

@@ -249,8 +249,8 @@ impl FormatLayoutCache {
     /// Interns `format` and returns the layout handle.
     ///
     /// The handle is valid while its generation is resident (current or
-    /// previous); after two further rotations [`Self::get`] panics rather
-    /// than returning another entry.
+    /// previous). Once that generation has been rotated out, [`Self::get`]
+    /// returns `None`; use [`LayoutId::is_current`] to test validity.
     pub fn intern(&mut self, format: &[u8]) -> LayoutId {
         // The seed sentinel is `(empty, None)`: an empty FORMAT column must
         // not match it (doc_v20 R2) — it interns as a GT-less layout.
@@ -324,23 +324,44 @@ impl FormatLayoutCache {
         id
     }
 
-    /// The interned layout.
+    /// The interned layout, or `None` when `id` belongs to a generation that
+    /// has been rotated out (a stale handle) or was never returned by this
+    /// cache.
     ///
-    /// # Panics
-    ///
-    /// Panics for a handle whose generation has been replaced (stale id), or
-    /// one this cache never returned.
+    /// Staleness is a detected state, not a panic: a caller may hold a handle
+    /// across an arbitrarily long input stream, and more than
+    /// `2 * CACHE_LIMIT` distinct FORMAT strings can invalidate it.
     #[must_use]
     #[track_caller]
-    pub fn get(&self, id: LayoutId) -> &Layout {
+    pub fn get(&self, id: LayoutId) -> Option<&Layout> {
         let layouts = if id.epoch == self.current.epoch {
             &self.current.layouts
         } else if id.epoch == self.previous.epoch {
             &self.previous.layouts
         } else {
-            unreachable!("invariant: stale layout id from a replaced generation");
+            return None;
         };
-        &layouts[id.index as usize]
+        layouts.get(id.index as usize)
+    }
+
+    /// Whether `id` still resolves in this cache (current or previous
+    /// generation).
+    #[must_use]
+    pub fn is_current(&self, id: LayoutId) -> bool {
+        self.get(id).is_some()
+    }
+}
+
+impl LayoutId {
+    /// Whether this handle still resolves in `cache` (current or previous
+    /// generation).
+    ///
+    /// Equivalent to `cache.get(*self).is_some()`, available on the handle so
+    /// callers holding only a `LayoutId` can test it without naming the
+    /// cache method.
+    #[must_use]
+    pub fn is_current(&self, cache: &FormatLayoutCache) -> bool {
+        cache.get(*self).is_some()
     }
 }
 
@@ -355,7 +376,7 @@ mod tests {
             &[],
         );
         let ix = cache.intern(b"GT:DP:GQ:PL");
-        let layout = cache.get(ix);
+        let layout = cache.get(ix).expect("invariant: just interned");
         assert_eq!(layout.gt_index, Some(0));
         assert_eq!(
             layout.ints,
@@ -379,7 +400,7 @@ mod tests {
     fn absent_keys_are_none_and_do_not_extend_last_needed() {
         let mut cache = FormatLayoutCache::new_with_specs(&[IntSpec::scalar(b"DP")], &[b"AB"]);
         let ix = cache.intern(b"GT:AB");
-        let layout = cache.get(ix);
+        let layout = cache.get(ix).expect("invariant: just interned");
         assert_eq!(layout.gt_index, Some(0));
         assert_eq!(layout.ints[0].index, None);
         assert_eq!(layout.float_indices, vec![Some(1)]);
@@ -392,14 +413,14 @@ mod tests {
         // The primary key is absent: the AD subfield (index 2) is still
         // split because the fallback is read.
         let ix = cache.intern(b"GT:PL:AD");
-        let layout = cache.get(ix);
+        let layout = cache.get(ix).expect("invariant: just interned");
         assert_eq!(layout.ints[0].index, None);
         assert_eq!(layout.ints[0].fallback_index, Some(2));
         assert_eq!(layout.last_needed, 3);
         // A record carrying DP resolves the primary only; the fallback stays
         // visible for the (never taken) branch but is not needed.
         let ix = cache.intern(b"GT:DP:AD");
-        let layout = cache.get(ix);
+        let layout = cache.get(ix).expect("invariant: just interned");
         assert_eq!(layout.ints[0].index, Some(1));
         assert_eq!(layout.ints[0].fallback_index, Some(2));
         assert_eq!(layout.last_needed, 3);
@@ -409,10 +430,19 @@ mod tests {
     fn layout_without_plan_keys_stops_early() {
         let mut cache = FormatLayoutCache::new_with_specs(&[], &[]);
         let ix = cache.intern(b"GT:DP:GQ");
-        assert_eq!(cache.get(ix).last_needed, 1);
+        assert_eq!(
+            cache.get(ix).expect("invariant: just interned").last_needed,
+            1
+        );
         let ix = cache.intern(b"DP:GQ");
-        assert_eq!(cache.get(ix).gt_index, None);
-        assert_eq!(cache.get(ix).last_needed, 0);
+        assert_eq!(
+            cache.get(ix).expect("invariant: just interned").gt_index,
+            None
+        );
+        assert_eq!(
+            cache.get(ix).expect("invariant: just interned").last_needed,
+            0
+        );
     }
 
     /// V22-R2-1: key positions are unbounded. A `u8` conversion used to
@@ -435,7 +465,7 @@ mod tests {
             &[b"AB"],
         );
         let ix = cache.intern(format.as_bytes());
-        let layout = cache.get(ix);
+        let layout = cache.get(ix).expect("invariant: just interned");
         assert_eq!(layout.ints[0].index, None, "DP is absent");
         assert_eq!(layout.ints[1].index, None, "primary is absent");
         assert_eq!(
@@ -465,9 +495,15 @@ mod tests {
         // Every old id is still readable, and the byte lookup hits too.
         for (key, id) in keys.iter().zip(&ids) {
             assert_eq!(cache.intern(key), *id, "previous-generation hit");
-            assert_eq!(cache.get(*id).gt_index, Some(0));
+            assert_eq!(
+                cache.get(*id).expect("invariant: resident id").gt_index,
+                Some(0)
+            );
         }
-        assert_eq!(cache.get(extra).gt_index, Some(0));
+        assert_eq!(
+            cache.get(extra).expect("invariant: just interned").gt_index,
+            Some(0)
+        );
     }
 
     /// The structure is bounded: many more distinct FORMAT strings than two
@@ -505,23 +541,31 @@ mod tests {
         assert_eq!(gt_subfield(b"30", None), None);
     }
 
-    /// doc_v24 V24-06: ids from a dropped generation are loudly stale, not
-    /// silently aliased to a newer layout at the same index.
+    /// doc_v24 V24-06 / F-18: ids from a dropped generation return `None`
+    /// (a stale handle is detected state), never panic and never alias a
+    /// newer layout at the same index.
     #[test]
-    #[should_panic(expected = "stale layout id")]
     fn stale_ids_do_not_alias_a_new_generation() {
         let mut cache = FormatLayoutCache::new_with_specs(&[], &[]);
         let old = cache.intern(b"GT:FIRST");
-        // Rotation 1: generation 0 becomes previous.
+        assert!(old.is_current(&cache));
+        assert!(cache.is_current(old));
+        // Rotation 1: generation 0 becomes previous, still resident.
         for i in 0..CACHE_LIMIT {
             let key = format!("GT:A{i}");
             cache.intern(key.as_bytes());
         }
+        assert!(
+            old.is_current(&cache),
+            "previous generation is still served"
+        );
         // Rotation 2: generation 0 is dropped.
         for i in 0..CACHE_LIMIT {
             let key = format!("GT:B{i}");
             cache.intern(key.as_bytes());
         }
-        let _ = cache.get(old);
+        assert!(cache.get(old).is_none(), "stale id must not panic");
+        assert!(!old.is_current(&cache));
+        assert!(!cache.is_current(old));
     }
 }

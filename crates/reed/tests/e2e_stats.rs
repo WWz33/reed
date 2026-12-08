@@ -680,9 +680,12 @@ chr1\t13\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/0\t0/1\t1/1
             reed::ContigRegions::new([(
                 b"chr1".to_vec(),
                 vec![
-                    reed::Interval0::new(reed::Pos0(0), reed::Pos0(5)),
-                    reed::Interval0::new(reed::Pos0(5), reed::Pos0(10)),
-                    reed::Interval0::new(reed::Pos0(9), reed::Pos0(13)),
+                    reed::Interval0::new(reed::Pos0::new(0), reed::Pos0::new(5))
+                        .expect("invariant: ordered test interval"),
+                    reed::Interval0::new(reed::Pos0::new(5), reed::Pos0::new(10))
+                        .expect("invariant: ordered test interval"),
+                    reed::Interval0::new(reed::Pos0::new(9), reed::Pos0::new(13))
+                        .expect("invariant: ordered test interval"),
                 ],
             )])
             .expect("invariant: bed intervals"),
@@ -1288,13 +1291,15 @@ chr1\t120\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0
             b"chr1".to_vec(),
             vec![
                 reed_core::coord::Interval0::new(
-                    reed_core::coord::Pos0(0),
-                    reed_core::coord::Pos0(100),
-                ),
+                    reed_core::coord::Pos0::new(0),
+                    reed_core::coord::Pos0::new(100),
+                )
+                .expect("invariant: ordered test interval"),
                 reed_core::coord::Interval0::new(
-                    reed_core::coord::Pos0(50),
-                    reed_core::coord::Pos0(150),
-                ),
+                    reed_core::coord::Pos0::new(50),
+                    reed_core::coord::Pos0::new(150),
+                )
+                .expect("invariant: ordered test interval"),
             ],
         )])
         .expect("invariant: regions"),
@@ -1388,9 +1393,10 @@ fn bed_accumulators_merge_once_across_chunks_and_workers() {
             (0..100_u64)
                 .map(|i| {
                     reed_core::coord::Interval0::new(
-                        reed_core::coord::Pos0(i * 400),
-                        reed_core::coord::Pos0((i + 1) * 400),
+                        reed_core::coord::Pos0::new(i * 400),
+                        reed_core::coord::Pos0::new((i + 1) * 400),
                     )
+                    .expect("invariant: ordered test interval")
                 })
                 .collect(),
         )])

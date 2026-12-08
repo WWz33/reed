@@ -209,8 +209,14 @@ impl GenotypeScanner {
             })?;
 
         let layout_ix = layouts.intern(line.format_text());
-        let gt_index = layouts.get(layout_ix).gt_index;
-        let last_needed = layouts.get(layout_ix).last_needed;
+        // The id was produced by `intern` immediately above and cannot be
+        // stale here; `get` still returns `Option` so external holders of
+        // old handles see `None` instead of a panic (F-18).
+        let layout = layouts
+            .get(layout_ix)
+            .expect("invariant: layout id just interned");
+        let gt_index = layout.gt_index;
+        let last_needed = layout.last_needed;
 
         // `sample_spans` already fixed the structural contract: exactly
         // `n_samples` fields, every field past them empty (V22-R16).
@@ -256,12 +262,7 @@ impl GenotypeScanner {
                 alleles.extend_from_slice(token);
             }
 
-            for (int_layout, column) in layouts
-                .get(layout_ix)
-                .ints
-                .iter()
-                .zip(int_columns.iter_mut())
-            {
+            for (int_layout, column) in layout.ints.iter().zip(int_columns.iter_mut()) {
                 // A record carrying the primary key never falls back, even
                 // when a sample's value is missing (bcftools
                 // `calc_sample_depth`).
@@ -277,12 +278,7 @@ impl GenotypeScanner {
                 };
                 column.push(value);
             }
-            for (key, column) in layouts
-                .get(layout_ix)
-                .float_indices
-                .iter()
-                .zip(float_columns.iter_mut())
-            {
+            for (key, column) in layout.float_indices.iter().zip(float_columns.iter_mut()) {
                 column.push(
                     key.and_then(|ki| subfields.get(ki))
                         .map_or(f32::NAN, |range| parse_float(&field[range.clone()])),

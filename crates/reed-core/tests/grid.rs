@@ -25,16 +25,16 @@ proptest! {
 
         // Windows are ordered, within the contig, and contain both endpoints.
         for pair in windows.windows(2) {
-            prop_assert!(pair[0].interval.start < pair[1].interval.start);
+            prop_assert!(pair[0].interval.start() < pair[1].interval.start());
         }
         // With step <= size the windows cover the whole touched span; with
         // step > size a position may legitimately fall in a gap (legacy
         // behaviour: gap sites belong to no window).
         if step <= size {
-            prop_assert!(windows.first().unwrap().interval.contains(Pos0(first_pos0)));
-            prop_assert!(windows.last().unwrap().interval.contains(Pos0(last_pos0)));
+            prop_assert!(windows.first().unwrap().interval.contains(Pos0::new(first_pos0)));
+            prop_assert!(windows.last().unwrap().interval.contains(Pos0::new(last_pos0)));
         } else {
-            prop_assert!(windows.first().unwrap().interval.start.0 <= first_pos0);
+            prop_assert!(windows.first().unwrap().interval.start().value() <= first_pos0);
         }
 
         // With a non-overlapping grid (step >= size) every position maps to
@@ -65,7 +65,7 @@ fn legacy_anchoring_is_preserved_end_to_end() {
     let windows = grid.bp_windows(3_700, 9_900, 10_000).unwrap();
     let spans: Vec<(u64, u64)> = windows
         .iter()
-        .map(|w| (w.interval.start.0, w.interval.end.0))
+        .map(|w| (w.interval.start().value(), w.interval.end().value()))
         .collect();
     assert_eq!(
         spans,

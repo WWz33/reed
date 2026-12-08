@@ -135,7 +135,8 @@ impl WindowGrid {
             let end = (start + size).min(contig_len);
             windows.push(BpWindow {
                 index,
-                interval: Interval0::new(Pos0(start), Pos0(end)),
+                interval: Interval0::new(Pos0::new(start), Pos0::new(end))
+                    .expect("invariant: window start <= end"),
                 // The anchor is a multiple of `step`, hence of `width`.
                 bins: BinId(start / width)..BinId(end.div_ceil(width)),
             });
@@ -211,25 +212,33 @@ impl RegionSet {
     /// Builds a region set; empty or reversed intervals are rejected.
     pub fn new(intervals: Vec<Interval0>) -> Result<Self, CoreError> {
         for interval in &intervals {
-            if interval.end <= interval.start {
+            if interval.end() <= interval.start() {
                 return Err(CoreError::InvalidInterval {
-                    start0: interval.start.0,
-                    end0: interval.end.0,
+                    start0: interval.start().value(),
+                    end0: interval.end().value(),
                 });
             }
         }
         let mut sorted: Vec<(usize, Interval0)> = intervals.iter().copied().enumerate().collect();
-        sorted.sort_by_key(|(_, interval)| (interval.start, interval.end));
+        sorted.sort_by_key(|(_, interval)| (interval.start(), interval.end()));
         let mut merged: Vec<Interval0> = Vec::with_capacity(sorted.len());
         let mut ordered: Vec<usize> = Vec::with_capacity(sorted.len());
         let mut max_end: Vec<u64> = Vec::with_capacity(sorted.len());
         for (idx, interval) in sorted {
             ordered.push(idx);
-            max_end.push(max_end.last().copied().unwrap_or(0).max(interval.end.0));
+            max_end.push(
+                max_end
+                    .last()
+                    .copied()
+                    .unwrap_or(0)
+                    .max(interval.end().value()),
+            );
             if let Some(last) = merged.last_mut()
-                && interval.start <= last.end
+                && interval.start() <= last.end()
             {
-                last.end = Pos0(last.end.0.max(interval.end.0));
+                let end = Pos0::new(last.end().value().max(interval.end().value()));
+                *last = Interval0::new(last.start(), end)
+                    .expect("invariant: merged end extends the existing start");
             } else {
                 merged.push(interval);
             }
@@ -268,7 +277,7 @@ impl RegionSet {
         // not O(n) per probe (doc_v27 V27-31).
         let mut i = self
             .ordered
-            .partition_point(|&idx| self.intervals[idx].start.0 <= pos0);
+            .partition_point(|&idx| self.intervals[idx].start().value() <= pos0);
         let mut out = Vec::new();
         while i > 0 {
             i -= 1;
@@ -277,7 +286,7 @@ impl RegionSet {
             }
             let idx = self.ordered[i];
             let interval = &self.intervals[idx];
-            if interval.start.0 <= pos0 && pos0 < interval.end.0 {
+            if interval.start().value() <= pos0 && pos0 < interval.end().value() {
                 out.push(idx);
             }
         }
@@ -291,8 +300,8 @@ impl RegionSet {
         self.merged
             .iter()
             .map(|region| {
-                let start = region.start.0.max(span.start.0);
-                let end = region.end.0.min(span.end.0);
+                let start = region.start().value().max(span.start().value());
+                let end = region.end().value().min(span.end().value());
                 end.saturating_sub(start)
             })
             .sum()
@@ -331,12 +340,12 @@ mod tests {
         };
         // First site at 150 anchors the grid at 100.
         let windows = grid.bp_windows(150, 450, 1000).unwrap();
-        let starts: Vec<u64> = windows.iter().map(|w| w.interval.start.0).collect();
+        let starts: Vec<u64> = windows.iter().map(|w| w.interval.start().value()).collect();
         assert_eq!(starts, [100, 200, 300, 400]);
-        assert!(windows.iter().all(|w| w.interval.end.0 <= 1000));
+        assert!(windows.iter().all(|w| w.interval.end().value() <= 1000));
         // Every position falls in exactly one window.
-        assert!(windows.iter().any(|w| w.interval.contains(Pos0(150))));
-        assert!(windows.iter().any(|w| w.interval.contains(Pos0(450))));
+        assert!(windows.iter().any(|w| w.interval.contains(Pos0::new(150))));
+        assert!(windows.iter().any(|w| w.interval.contains(Pos0::new(450))));
         // Bins partition positions exactly.
         let width = grid.bin_width_bp().unwrap();
         assert_eq!(width, 100);
@@ -351,7 +360,10 @@ mod tests {
         assert_eq!(grid.bin_width_bp(), Some(50));
         let windows = grid.bp_windows(10, 200, 1000).unwrap();
         // Anchor 0: windows [0,100), [50,150), [100,200) — site 10 in window 0.
-        assert_eq!(windows[0].interval, Interval0::new(Pos0(0), Pos0(100)));
+        assert_eq!(
+            windows[0].interval,
+            Interval0::new(Pos0::new(0), Pos0::new(100)).expect("invariant: ordered interval")
+        );
         assert_eq!(windows[0].bins, BinId(0)..BinId(2));
         assert_eq!(windows[1].bins, BinId(1)..BinId(3));
     }
@@ -364,7 +376,10 @@ mod tests {
         };
         let windows = grid.bp_windows(0, 950, 960).unwrap();
         let last = windows.last().unwrap();
-        assert_eq!(last.interval, Interval0::new(Pos0(900), Pos0(960)));
+        assert_eq!(
+            last.interval,
+            Interval0::new(Pos0::new(900), Pos0::new(960)).expect("invariant: ordered interval")
+        );
         assert_eq!(last.bins, BinId(9)..BinId(10));
     }
 
@@ -384,16 +399,31 @@ mod tests {
     #[test]
     fn regions_validate_and_count_accessible_bp() {
         let set = RegionSet::new(vec![
-            Interval0::new(Pos0(100), Pos0(200)),
-            Interval0::new(Pos0(150), Pos0(250)),
-            Interval0::new(Pos0(300), Pos0(400)),
+            Interval0::new(Pos0::new(100), Pos0::new(200)).expect("invariant: ordered interval"),
+            Interval0::new(Pos0::new(150), Pos0::new(250)).expect("invariant: ordered interval"),
+            Interval0::new(Pos0::new(300), Pos0::new(400)).expect("invariant: ordered interval"),
         ])
         .unwrap();
         assert_eq!(set.windows().len(), 3);
         // Overlap merges: covered = [100,250) + [300,400).
-        assert_eq!(set.accessible_bp(Interval0::new(Pos0(0), Pos0(1000))), 250);
-        assert_eq!(set.accessible_bp(Interval0::new(Pos0(0), Pos0(150))), 50);
-        assert!(RegionSet::new(vec![Interval0::new(Pos0(5), Pos0(5))]).is_err());
+        assert_eq!(
+            set.accessible_bp(
+                Interval0::new(Pos0::new(0), Pos0::new(1000)).expect("invariant: ordered interval")
+            ),
+            250
+        );
+        assert_eq!(
+            set.accessible_bp(
+                Interval0::new(Pos0::new(0), Pos0::new(150)).expect("invariant: ordered interval")
+            ),
+            50
+        );
+        assert!(
+            RegionSet::new(vec![
+                Interval0::new(Pos0::new(5), Pos0::new(5)).expect("invariant: ordered interval")
+            ])
+            .is_err()
+        );
     }
 
     /// Linear-scan `stab` reference (doc_v20 R14): the pre-fix
@@ -408,7 +438,7 @@ mod tests {
         set.windows()
             .iter()
             .enumerate()
-            .filter(|(_, iv)| iv.start.0 <= pos0 && pos0 < iv.end.0)
+            .filter(|(_, iv)| iv.start().value() <= pos0 && pos0 < iv.end().value())
             .map(|(idx, _)| idx)
             .collect()
     }
@@ -419,31 +449,39 @@ mod tests {
             // Empty set: every probe is empty, no panic.
             vec![],
             // Single interval.
-            vec![Interval0::new(Pos0(100), Pos0(200))],
+            vec![
+                Interval0::new(Pos0::new(100), Pos0::new(200))
+                    .expect("invariant: ordered interval"),
+            ],
             // Overlapping pair, unsorted input.
             vec![
-                Interval0::new(Pos0(50), Pos0(150)),
-                Interval0::new(Pos0(100), Pos0(120)),
+                Interval0::new(Pos0::new(50), Pos0::new(150)).expect("invariant: ordered interval"),
+                Interval0::new(Pos0::new(100), Pos0::new(120))
+                    .expect("invariant: ordered interval"),
             ],
             // Nested + duplicated spans + shared boundaries, unsorted.
             vec![
-                Interval0::new(Pos0(10), Pos0(30)),
-                Interval0::new(Pos0(15), Pos0(25)),
-                Interval0::new(Pos0(10), Pos0(30)),
-                Interval0::new(Pos0(0), Pos0(10)),
+                Interval0::new(Pos0::new(10), Pos0::new(30)).expect("invariant: ordered interval"),
+                Interval0::new(Pos0::new(15), Pos0::new(25)).expect("invariant: ordered interval"),
+                Interval0::new(Pos0::new(10), Pos0::new(30)).expect("invariant: ordered interval"),
+                Interval0::new(Pos0::new(0), Pos0::new(10)).expect("invariant: ordered interval"),
             ],
             // Adjacent (touching) intervals coalesce into one merged span;
             // a probe at the seam must hit only the right-hand region.
             vec![
-                Interval0::new(Pos0(10), Pos0(20)),
-                Interval0::new(Pos0(20), Pos0(30)),
-                Interval0::new(Pos0(30), Pos0(40)),
+                Interval0::new(Pos0::new(10), Pos0::new(20)).expect("invariant: ordered interval"),
+                Interval0::new(Pos0::new(20), Pos0::new(30)).expect("invariant: ordered interval"),
+                Interval0::new(Pos0::new(30), Pos0::new(40)).expect("invariant: ordered interval"),
             ],
             // One long span overlapping many short ones: a single merged
             // span with several members.
             (0..8)
-                .map(|i| Interval0::new(Pos0(100 + i * 10), Pos0(105 + i * 10)))
-                .chain([Interval0::new(Pos0(90), Pos0(200))])
+                .map(|i| {
+                    Interval0::new(Pos0::new(100 + i * 10), Pos0::new(105 + i * 10))
+                        .expect("invariant: ordered interval")
+                })
+                .chain([Interval0::new(Pos0::new(90), Pos0::new(200))
+                    .expect("invariant: ordered interval")])
                 .collect(),
         ];
         for intervals in sets {
@@ -453,11 +491,11 @@ mod tests {
             let mut probes: Vec<u64> = vec![0, u64::MAX];
             for iv in set.windows() {
                 probes.extend_from_slice(&[
-                    iv.start.0.saturating_sub(1),
-                    iv.start.0,
-                    iv.end.0 - 1,
-                    iv.end.0,
-                    iv.end.0.saturating_add(1),
+                    iv.start().value().saturating_sub(1),
+                    iv.start().value(),
+                    iv.end().value() - 1,
+                    iv.end().value(),
+                    iv.end().value().saturating_add(1),
                 ]);
             }
             probes.sort_unstable();
@@ -481,7 +519,10 @@ mod tests {
     #[test]
     fn r14_stab_large_bed_fast() {
         let intervals: Vec<Interval0> = (0..200_000_u64)
-            .map(|i| Interval0::new(Pos0(i * 10), Pos0(i * 10 + 5)))
+            .map(|i| {
+                Interval0::new(Pos0::new(i * 10), Pos0::new(i * 10 + 5))
+                    .expect("invariant: ordered interval")
+            })
             .collect();
         let set = RegionSet::new(intervals).unwrap();
         // One exact probe pins the binary search mid-array: span i covers
@@ -525,10 +566,10 @@ mod stabbing_index_tests {
     #[test]
     fn adjacent_and_nested_regions_stab_in_input_order() {
         let set = RegionSet::new(vec![
-            Interval0::new(Pos0(0), Pos0(100)),
-            Interval0::new(Pos0(100), Pos0(200)),
-            Interval0::new(Pos0(50), Pos0(150)),
-            Interval0::new(Pos0(200), Pos0(300)),
+            Interval0::new(Pos0::new(0), Pos0::new(100)).expect("invariant: ordered interval"),
+            Interval0::new(Pos0::new(100), Pos0::new(200)).expect("invariant: ordered interval"),
+            Interval0::new(Pos0::new(50), Pos0::new(150)).expect("invariant: ordered interval"),
+            Interval0::new(Pos0::new(200), Pos0::new(300)).expect("invariant: ordered interval"),
         ])
         .expect("invariant: valid intervals");
         assert_eq!(set.stab(50), vec![0, 2]);
@@ -541,7 +582,10 @@ mod stabbing_index_tests {
     #[test]
     fn adjacent_stabbing_does_not_scan_all_regions() {
         let intervals = (0..10_000_u64)
-            .map(|i| Interval0::new(Pos0(i * 100), Pos0((i + 1) * 100)))
+            .map(|i| {
+                Interval0::new(Pos0::new(i * 100), Pos0::new((i + 1) * 100))
+                    .expect("invariant: ordered interval")
+            })
             .collect();
         let set = RegionSet::new(intervals).expect("invariant: valid intervals");
         let start = std::time::Instant::now();
