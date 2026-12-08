@@ -2,18 +2,45 @@
 title: Library use
 ---
 
-The `reed` crate (`crates/reed`) is the public API; the command line is a wrapper around it.
+The `reed` facade is the library entry; `reed-cli` installs the command-line
+binary. Both use the same typed request model.
 
 ```toml
 [dependencies]
-reed = { path = "crates/reed" }
+reed = "0.7"
 ```
 
-The stability promise covers the crate root only; crates below `crates/` are internal implementation whose types and signatures may change. Errors are `reed::Error`, classified by `Error::kind()`, with the message read through `Display`/`source()`.
+The published surface covers the `reed` crate root and `prelude`, together with
+the public APIs of the eight support packages. All nine release crates share the
+`0.7.x` lockstep and follow semver. `#[doc(hidden)] reed::frontend` is the
+front-end escape hatch and stays outside the promise. Errors are `reed::Error`,
+classified by `is_usage()`/`is_runtime()`/`is_io()`, with the message read
+through `Display`/`source()`.
 
 ## Stability
 
-The root items and `run_*` entry points follow semver (0.x: breaking changes need a minor bump); `#[doc(hidden)] reed::frontend` and every crate under `crates/` are internal. See `docs/spec/api-contract.md`.
+The root items, `run_*` entry points, the `prelude` and the support-package APIs
+follow semver (`0.x`: breaking changes need a minor bump). `#[doc(hidden)]
+reed::frontend` is the only module outside the promise. See
+`docs/spec/api-contract.md` §2, §8–§20.
+
+## Minimal-dependency builds
+
+`reed` and `reed-reduce` default to the dependency-free fallback. A minimal
+library build needs no faer:
+
+```bash
+cargo add reed
+```
+
+Enable the pure-Rust faer eigensolver when performance matters:
+
+```bash
+cargo add reed --features faer-backend
+```
+
+`reed-cli` enables `faer-backend` by default. The feature changes performance
+and binary size only; the same input produces identical output bytes.
 
 ## Entry points
 

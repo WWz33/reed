@@ -2,12 +2,19 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-reed is a population-genetics command-line tool written in Rust. It reads VCF/BCF and computes π, dxy, Fst, θ, Tajima's D, PBS, SFS, f-statistics and LD decay by window or genome-wide. It also does hard filtering, LD pruning, QC reports, PCA/DAPC, between-individual matrices, format conversion and indexing.
+reed is a population-genetics toolkit written in Rust. It reads VCF/BCF and computes π, dxy, Fst, θ, Tajima's D, PBS, SFS, f-statistics and LD decay by window or genome-wide. It also does hard filtering, LD pruning, QC reports, PCA/DAPC, between-individual matrices, format conversion and indexing.
+
+reed has two entry points:
+
+- **Library**: the `reed` facade crate (`cargo add reed`) exposes typed requests, `run_*` drivers, reports and one error type. The published API and its stability promise are in [`docs/spec/api-contract.md`](docs/spec/api-contract.md).
+- **Command line**: `reed-cli` installs the `reed` binary; the examples below use it.
 
 ## Installation
 
 Requires Rust 1.91 or newer. The `--threads` option accepts 1–1024 workers;
 zero and values above 1024 are rejected as usage errors.
+
+### Command line
 
 ```bash
 git clone https://github.com/WWz33/reed.git
@@ -17,7 +24,35 @@ cargo install --locked --path crates/reed-cli
 ```
 
 The default installation path is `~/.cargo/bin/reed`. Add `~/.cargo/bin` to your
-PATH to run `reed` directly.
+PATH to run `reed` directly. The CLI build enables the pure-Rust `faer` backend
+by default.
+
+### Library
+
+```bash
+cargo add reed
+```
+
+The facade re-exports the request types, `run_*` entry points, reports and
+`reed::Error`; `use reed::prelude::*;` brings them into scope.
+
+### Minimal-dependency builds
+
+`reed` and `reed-reduce` default to the dependency-free backends. Without the
+`faer-backend` feature, `reed-reduce` uses the fallback eigensolver and `reed`
+stays at its minimal dependency set:
+
+```bash
+# minimal library build: no faer
+cargo add reed
+
+# opt in to the pure-Rust faer eigensolver
+cargo add reed --features faer-backend
+```
+
+The feature affects performance and binary size only; output bytes are identical
+for the same input. See [`docs/spec/api-contract.md`](docs/spec/api-contract.md)
+§4 and §11 for the full feature policy.
 
 ## Quick start
 
@@ -51,6 +86,11 @@ The full manual is in [`docsite/`](docsite/): installation, one page per command
 ```bash
 cd docsite && npm install && npm run dev
 ```
+
+The public API contract, including the lockstep support packages, feature
+defaults, error and panic policies, is in
+[`docs/spec/api-contract.md`](docs/spec/api-contract.md). The 0.7 decision record
+is in [`docs/spec/v0.7-decisions.md`](docs/spec/v0.7-decisions.md).
 
 ## Citation
 
