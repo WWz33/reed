@@ -261,7 +261,8 @@ fn isomap_from_distances(d_in: &Mat, k: usize, n_components: usize) -> Embedding
             // `NaN < inf` is false as well, so this also catches NaN rows
             // from missing genotypes (doc_v23 V23-08); a plain `>= inf`
             // check let them reach the eigensolver.
-            if !(d.get(i, j) < inf) {
+            let v = d.get(i, j);
+            if v.is_nan() || v >= inf {
                 d.set(i, j, max_fin);
             }
         }
