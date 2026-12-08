@@ -28,13 +28,13 @@ impl WriteIndex {
     ///
     /// # Errors
     ///
-    /// [`IoError::Io`] on an unknown flavor name.
+    /// [`IoError::Message`] on an unknown flavor name.
     pub fn parse(value: Option<&str>) -> Result<Self, IoError> {
         match value {
             None => Ok(Self::None),
             Some("") | Some("csi") => Ok(Self::Csi),
             Some("tbi") => Ok(Self::Tbi),
-            Some(other) => Err(IoError::Io(format!(
+            Some(other) => Err(IoError::Message(format!(
                 "unknown index flavor {other:?} (expected csi or tbi)"
             ))),
         }
@@ -153,8 +153,8 @@ impl Indexer {
     ///
     /// # Errors
     ///
-    /// [`IoError::Io`] for out-of-range positions, an undeclared contig id,
-    /// or an over-long TBI coordinate.
+    /// [`IoError::Message`] for out-of-range positions, an undeclared contig
+    /// id, or an over-long TBI coordinate.
     pub fn add(
         &mut self,
         name: &[u8],
@@ -174,18 +174,18 @@ impl Indexer {
         let start = usize::try_from(pos1)
             .ok()
             .and_then(|p| CorePosition::try_from(p).ok())
-            .ok_or_else(|| IoError::Io(format!("index position {pos1} out of range")))?;
+            .ok_or_else(|| IoError::Message(format!("index position {pos1} out of range")))?;
         let end_pos1 = pos1.saturating_add(u64::from(ref_len.saturating_sub(1)));
         let end = usize::try_from(end_pos1)
             .ok()
             .and_then(|p| CorePosition::try_from(p).ok())
-            .ok_or_else(|| IoError::Io(format!("index end {end_pos1} out of range")))?;
+            .ok_or_else(|| IoError::Message(format!("index end {end_pos1} out of range")))?;
         match self {
             Self::Csi { per_contig, .. } => {
                 let tid = usize::try_from(contig.get()).expect("invariant: contig id fits usize");
                 let n_ref = per_contig.len();
                 let slot = per_contig.get_mut(tid).ok_or_else(|| {
-                    IoError::Io(format!(
+                    IoError::Message(format!(
                         "record references contig id {tid} beyond the index's {n_ref} references"
                     ))
                 })?;
@@ -198,11 +198,11 @@ impl Indexer {
                 });
                 indexer
                     .add_record(Some((0, start, end, true)), chunk)
-                    .map_err(|e| IoError::Io(format!("index add_record: {e}")))
+                    .map_err(|e| IoError::Message(format!("index add_record: {e}")))
             }
             Self::Tbi(indexer) => {
                 if end_pos1 > TBI_MAX_POS1 {
-                    return Err(IoError::Io(format!(
+                    return Err(IoError::Message(format!(
                         "{end_pos1}: TBI coordinates are limited to {TBI_MAX_POS1}; use --write-index=csi"
                     )));
                 }
@@ -211,7 +211,7 @@ impl Indexer {
                 let name = String::from_utf8_lossy(name);
                 indexer
                     .add_record(&name, start, end, chunk)
-                    .map_err(|e| IoError::Io(format!("index add_record: {e}")))
+                    .map_err(IoError::from)
             }
         }
     }
@@ -246,7 +246,7 @@ impl Indexer {
                             let mut built = indexer.build(1).reference_sequences().to_vec();
                             debug_assert_eq!(built.len(), 1, "one indexer per contig");
                             built.pop().ok_or_else(|| {
-                                IoError::Io(format!(
+                                IoError::Message(format!(
                                     "index builder returned no reference sequence for contig {tid}"
                                 ))
                             })?
@@ -271,18 +271,18 @@ impl Indexer {
                 let mut out = Vec::new();
                 noodles::csi::io::Writer::new(&mut out)
                     .write_index(&index)
-                    .map_err(|e| IoError::Io(e.to_string()))?;
+                    .map_err(IoError::from)?;
                 out
             }
             Self::Tbi(indexer) => {
                 let mut out = Vec::new();
                 noodles::tabix::io::Writer::new(&mut out)
                     .write_index(&indexer.build())
-                    .map_err(|e| IoError::Io(e.to_string()))?;
+                    .map_err(IoError::from)?;
                 out
             }
         };
-        crate::write::atomic::write_atomic(path, bytes).map_err(|e| IoError::Io(e.to_string()))
+        crate::write::atomic::write_atomic(path, bytes).map_err(IoError::from)
     }
 }
 

@@ -65,7 +65,17 @@ impl std::fmt::Display for XvalError {
     }
 }
 
-impl std::error::Error for XvalError {}
+impl std::error::Error for XvalError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Lda(e) => Some(e),
+            Self::TooFewSamples
+            | Self::NoSplittableGroup
+            | Self::BadTrainingFraction
+            | Self::NoRepetitions => None,
+        }
+    }
+}
 
 /// Which accuracy to report per repetition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -760,6 +770,17 @@ mod tests {
         // sqrt(mean((s-1)^2)) = sqrt((0 + 0.25 + 0.25 + 0)/4) = sqrt(0.125)
         let want = 0.125f64.sqrt();
         assert!((c.error_from_perfect() - want).abs() < 1e-12);
+    }
+
+    #[test]
+    fn lda_error_is_reachable_through_source() {
+        let err = XvalError::Lda(LdaError::NoObservations);
+        let source =
+            std::error::Error::source(&err).expect("XvalError::Lda must expose its typed source");
+        assert!(matches!(
+            source.downcast_ref::<LdaError>(),
+            Some(LdaError::NoObservations)
+        ));
     }
 
     #[test]

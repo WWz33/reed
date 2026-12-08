@@ -275,7 +275,7 @@ fn deflate_batch(
     let mut base = 0_u32;
     for chunk in bytes.chunks(BGZF_BLOCK_SIZE) {
         let len = u32::try_from(chunk.len())
-            .map_err(|_| IoError::Io("block exceeds u32::MAX bytes".into()))?;
+            .map_err(|_| IoError::Message("block exceeds u32::MAX bytes".into()))?;
         let mut compressed = Vec::with_capacity(chunk.len() / 2 + 64);
         let started = std::time::Instant::now();
         deflater.deflate_block(chunk, &mut compressed)?;

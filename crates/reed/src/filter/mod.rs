@@ -137,12 +137,18 @@ fn open_pass1(
 }
 
 fn io_err(e: reed_io::error::IoError) -> FilterError {
-    // A missing capability is a command-line problem (doc_v30 R06); the
-    // facade's `Error::kind` maps `FilterError::Usage` to exit 2.
-    if matches!(e, reed_io::error::IoError::Capability { .. }) {
-        FilterError::Usage(e.to_string())
-    } else {
-        FilterError::Io(std::io::Error::other(e.to_string()))
+    match e {
+        // A missing capability is a command-line problem (doc_v30 R06); the
+        // facade's `Error::kind` maps `FilterError::Usage` to exit 2.
+        capability @ reed_io::error::IoError::Capability { .. } => {
+            FilterError::Usage(capability.to_string())
+        }
+        // Keep the original OS error (and its `io::ErrorKind`) as the direct
+        // payload instead of re-wrapping its text.
+        reed_io::error::IoError::Io(inner) => FilterError::Io(inner),
+        // Other transport failures keep their typed `IoError` as the source
+        // of a boxed `io::Error`, so `Locus` and the inner chain survive.
+        other => FilterError::Io(std::io::Error::other(other)),
     }
 }
 
@@ -152,7 +158,7 @@ fn job_err(e: reed_io::error::IoError) -> EngineError {
 }
 
 fn ferr(err: EngineError) -> FilterError {
-    FilterError::Io(std::io::Error::other(err.to_string()))
+    FilterError::Io(std::io::Error::other(err))
 }
 
 /// The output sink both pass1 strategies use (doc_v25 08 §3 ②).
@@ -1037,8 +1043,10 @@ fn run_filter_from_first(
             .map_err(FilterError::from)?;
     }
     if let Some(path) = &opts.report_json {
-        let json = serde_json::to_string_pretty(&report)
-            .map_err(|e| FilterError::Spec(format!("report serialization: {e}")))?;
+        let json = serde_json::to_string_pretty(&report).map_err(|e| FilterError::Json {
+            context: "report serialization",
+            source: e,
+        })?;
         reed_io::write::atomic::write_atomic(path, json).map_err(FilterError::from)?;
     }
     Ok(report)
@@ -1054,8 +1062,7 @@ fn build_keep(
     // The keep mask's one length check (doc_v25 V25-07b): the filter used
     // to accept a short mask here and only the mid-stage width assert saw
     // it.
-    let keep = reed_core::sample::KeepMask::try_new(n, keep)
-        .map_err(|e| FilterError::Spec(e.to_string()))?;
+    let keep = reed_core::sample::KeepMask::try_new(n, keep).map_err(FilterError::Core)?;
     let ids: Vec<u32> = keep
         .iter()
         .enumerate()
@@ -1067,7 +1074,7 @@ fn build_keep(
     } else {
         Some(
             SampleMask::from_ids(n, ids.iter().copied().map(reed_core::SampleId))
-                .map_err(|e| FilterError::Spec(e.to_string()))?,
+                .map_err(FilterError::Core)?,
         )
     };
     Ok((Arc::from(keep.as_slice()), mask))

@@ -461,7 +461,7 @@ impl IndexQuery for FileIndex {
             Self::Csi(index) => index.query(tid, interval),
             Self::Tbi(index) => index.query(tid, interval),
         }
-        .map_err(|e| IoError::Io(e.to_string()))?;
+        .map_err(IoError::from)?;
         Ok(chunks
             .iter()
             .map(|c| (c.start().into(), c.end().into()))

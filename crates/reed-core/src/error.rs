@@ -1,7 +1,7 @@
 //! Error type for the reed-core model and math modules.
 
 /// Errors from constructing or using reed-core model types.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum CoreError {
     /// A mask or table length does not match the sample count it must cover.
@@ -59,6 +59,9 @@ pub enum CoreError {
     GroupFile {
         /// What went wrong and where.
         message: String,
+        /// The underlying I/O failure, when the caller was reading a file.
+        #[source]
+        source: Option<std::io::Error>,
     },
     /// Positions must be strictly ascending within a contig.
     #[error("positions must be strictly ascending: {prev_pos0} followed by {pos0}")]

@@ -81,12 +81,12 @@ impl BlockWriter {
     ///
     /// # Errors
     ///
-    /// [`IoError::Io`] when the deflate level is invalid.
+    /// [`IoError::UnsupportedInput`] when the deflate level is invalid.
     pub fn new(level: u8, compressed: bool) -> Result<Self, IoError> {
         Ok(Self {
             compressed,
             deflater: if compressed {
-                Some(Deflater::new(i32::from(level)).map_err(|e| IoError::Io(e.to_string()))?)
+                Some(Deflater::new(i32::from(level))?)
             } else {
                 None
             },
@@ -110,7 +110,7 @@ impl BlockWriter {
             return Ok(());
         }
         let offset = u32::try_from(self.pending.len())
-            .map_err(|_| IoError::Io("pending block exceeds u32::MAX bytes".into()))?;
+            .map_err(|_| IoError::Message("pending block exceeds u32::MAX bytes".into()))?;
         self.records.push(IndexRecord {
             key,
             offset_in_block: offset,
@@ -148,12 +148,11 @@ impl BlockWriter {
             return Ok(());
         };
         let cut = self.pending.len().min(BGZF_BLOCK_SIZE);
-        let cut32 = u32::try_from(cut).map_err(|_| IoError::Io("block cut exceeds u32".into()))?;
+        let cut32 =
+            u32::try_from(cut).map_err(|_| IoError::Message("block cut exceeds u32".into()))?;
         let mut compressed = Vec::with_capacity(cut / 2 + 64);
         let started = std::time::Instant::now();
-        deflater
-            .deflate_block(&self.pending[..cut], &mut compressed)
-            .map_err(|e| IoError::Io(format!("bgzf deflate: {e}")))?;
+        deflater.deflate_block(&self.pending[..cut], &mut compressed)?;
         self.deflate_nanos += started.elapsed().as_nanos() as u64;
         let boundary = self
             .records

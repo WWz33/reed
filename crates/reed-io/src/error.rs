@@ -49,7 +49,7 @@ impl fmt::Display for Needed {
 }
 
 /// Errors from the reed-io transport layer.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum IoError {
     /// The input is not a supported format.
@@ -66,9 +66,16 @@ pub enum IoError {
         /// How the operator can provide it.
         fix: &'static str,
     },
-    /// Reading from the underlying stream failed.
+    /// Reading from or writing to the underlying stream failed.
     #[error("io error: {0}")]
-    Io(String),
+    Io(
+        /// The original OS error, kept for `source()`.
+        #[source]
+        std::io::Error,
+    ),
+    /// A message-only transport failure with no typed inner error.
+    #[error("io error: {0}")]
+    Message(String),
     /// A BGZF block or chunk is malformed.
     #[error("malformed BGZF data{}: {reason}", locus.as_ref().map_or(String::new(), |l| format!(" at {l}")))]
     MalformedBgzf {
@@ -76,6 +83,18 @@ pub enum IoError {
         locus: Option<Locus>,
         /// What is wrong.
         reason: String,
+    },
+    /// A BGZF block failed inside libdeflate; the typed error stays
+    /// reachable through `source()`.
+    #[error("malformed BGZF data{}: {reason}", locus.as_ref().map_or(String::new(), |l| format!(" at {l}")))]
+    MalformedBgzfDecompress {
+        /// Where the failure was noticed.
+        locus: Option<Locus>,
+        /// Human-readable rendering of the failure.
+        reason: &'static str,
+        /// The original libdeflate error.
+        #[source]
+        source: libdeflater::DecompressionError,
     },
     /// A record line is malformed.
     #[error("malformed record at {locus}: {reason}")]
@@ -100,20 +119,49 @@ pub enum IoError {
 
 impl From<std::io::Error> for IoError {
     fn from(err: std::io::Error) -> Self {
-        Self::Io(err.to_string())
+        Self::Io(err)
     }
 }
 
 impl From<libdeflater::DecompressionError> for IoError {
     fn from(err: libdeflater::DecompressionError) -> Self {
-        Self::MalformedBgzf {
+        let reason = match &err {
+            libdeflater::DecompressionError::InsufficientSpace => {
+                "inflate output buffer too small (block exceeds BGZF limits)"
+            }
+            libdeflater::DecompressionError::BadData => "corrupt deflate stream",
+        };
+        Self::MalformedBgzfDecompress {
             locus: None,
-            reason: match err {
-                libdeflater::DecompressionError::InsufficientSpace => {
-                    "inflate output buffer too small (block exceeds BGZF limits)".to_string()
-                }
-                libdeflater::DecompressionError::BadData => "corrupt deflate stream".to_string(),
-            },
+            reason,
+            source: err,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn io_source_keeps_the_original_kind() {
+        let err: IoError =
+            std::io::Error::new(std::io::ErrorKind::PermissionDenied, "denied").into();
+        let source = std::error::Error::source(&err).expect("IoError::Io must expose its source");
+        let io = source
+            .downcast_ref::<std::io::Error>()
+            .expect("the source must be the original io::Error");
+        assert_eq!(io.kind(), std::io::ErrorKind::PermissionDenied);
+    }
+
+    #[test]
+    fn decompression_error_is_a_typed_source() {
+        let err = IoError::from(libdeflater::DecompressionError::BadData);
+        let source = std::error::Error::source(&err)
+            .expect("a libdeflater error must stay reachable from source()");
+        assert!(matches!(
+            source.downcast_ref::<libdeflater::DecompressionError>(),
+            Some(libdeflater::DecompressionError::BadData)
+        ));
     }
 }

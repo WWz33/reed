@@ -73,7 +73,11 @@ impl Error {
             ErrorInner::Usage(_)
             | ErrorInner::Core(_)
             | ErrorInner::Spec(
-                FilterError::Spec(_) | FilterError::Format(_) | FilterError::Usage(_),
+                FilterError::Spec(_)
+                | FilterError::Core(_)
+                | FilterError::Json { .. }
+                | FilterError::Format(_)
+                | FilterError::Usage(_),
             )
             | ErrorInner::Engine(EngineError::Usage(_))
             // A capability the input lacks is a command-line choice the
@@ -207,5 +211,37 @@ mod tests {
         assert!(std::error::Error::source(&e).is_some());
         assert!(std::error::Error::source(&Error::usage("x")).is_none());
         assert_eq!(Error::usage("x").to_string(), "x");
+    }
+
+    #[test]
+    fn source_chain_reaches_an_io_error_through_the_facade() {
+        let e = Error::from(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "denied",
+        ));
+        let transport = std::error::Error::source(&e).expect("the IoError layer");
+        let io = std::error::Error::source(transport).expect("the io::Error layer");
+        assert_eq!(
+            io.downcast_ref::<std::io::Error>()
+                .expect("the original io::Error")
+                .kind(),
+            std::io::ErrorKind::PermissionDenied
+        );
+    }
+
+    #[test]
+    fn source_chain_reaches_an_io_error_through_a_filter_error() {
+        let e = Error::from(FilterError::Io(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "denied",
+        )));
+        let filter = std::error::Error::source(&e).expect("the FilterError layer");
+        let io = std::error::Error::source(filter).expect("the io::Error layer");
+        assert_eq!(
+            io.downcast_ref::<std::io::Error>()
+                .expect("the original io::Error")
+                .kind(),
+            std::io::ErrorKind::PermissionDenied
+        );
     }
 }
