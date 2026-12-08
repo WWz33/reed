@@ -282,7 +282,7 @@ pub(crate) fn run_popg_cli(args: PopgCli) -> Result<(), reed::Error> {
     let kinds = default_kinds(group_names.len());
     let request = {
         let mut __f06_19: PopgenRequest = PopgenRequest::default();
-        __f06_19.kinds = kinds.clone();
+        __f06_19.kinds.clone_from(&kinds);
         __f06_19.site = site;
         __f06_19.populations = populations;
         __f06_19.force_samples = args.force_samples;
@@ -601,16 +601,16 @@ pub(crate) fn build_windowed_request(
     };
     let request = {
         let mut __f06_23: PopgenRequest = PopgenRequest::default();
-        __f06_23.kinds = kinds.clone();
+        __f06_23.kinds.clone_from(&kinds);
         __f06_23.site = ctx.site;
         __f06_23.populations = ctx.populations;
         __f06_23.force_samples = ctx.force_samples;
         __f06_23.regions = ctx.regions;
         __f06_23.select = ctx.select;
         __f06_23.keep_samples = ctx.keep_samples;
-        __f06_23.sfs = sfs_request.clone();
-        __f06_23.fstats = fstats_request.clone();
-        __f06_23.ld = ld_request.clone();
+        __f06_23.sfs.clone_from(&sfs_request);
+        __f06_23.fstats.clone_from(&fstats_request);
+        __f06_23.ld.clone_from(&ld_request);
         __f06_23.grid = ctx.grid.clone();
         __f06_23.levels = levels;
         __f06_23.window_output = (!kinds.is_empty() && args.out.is_some()).then(|| {

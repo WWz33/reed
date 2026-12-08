@@ -317,7 +317,7 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
             },
             options: {
                 let mut __f06_9: PhyloOptions = PhyloOptions::default();
-                __f06_9.outgroup = args.outgroup.clone();
+                __f06_9.outgroup.clone_from(&args.outgroup);
                 __f06_9.resolve_iupac = args.resolve_iupac;
                 __f06_9.write_used_sites = args.write_used_sites;
                 __f06_9
@@ -346,7 +346,7 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
     let request = {
         let mut __f06_10: ConvertRequest = ConvertRequest::default();
         __f06_10.targets = targets;
-        __f06_10.prefix = prefix.clone();
+        __f06_10.prefix.clone_from(&prefix);
         __f06_10.populations = populations;
         __f06_10.force_samples = args.force_samples;
         __f06_10.keep_samples = keep_samples;

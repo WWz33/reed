@@ -14,7 +14,7 @@ hero:
       variant: minimal
 ---
 
-reed is a population-genetics tool written in Rust. It reads VCF/BCF and performs hard filtering, QC reports, windowed population-genetics statistics, principal components and between-individual relationship matrices, format conversion and indexing. Current version 0.4.0.
+reed is a population-genetics tool written in Rust. It reads VCF/BCF and performs hard filtering, QC reports, windowed population-genetics statistics, principal components and between-individual relationship matrices, format conversion and indexing. Current version 0.7.0.
 
 This is the primary documentation. The Chinese pages under `/zh-cn/` mirror it; when the two versions differ, the English pages are authoritative.
 

@@ -37,7 +37,7 @@ reed --version
 `cargo install` 把二进制装到 `~/.cargo/bin`，确认它在 PATH 里。该命令使用当前已启用的 Rust 工具链。`reed --version` 的长格式带构建信息：
 
 ```
-reed 0.4.0 (<提交> <构建日期>, rustc 1.91.1)
+reed 0.7.0 (<提交> <构建日期>, rustc 1.91.1)
 ```
 
 括号里是 git 提交、构建日期和 rustc 版本，从 git tarball 构建时显示 `unknown`。

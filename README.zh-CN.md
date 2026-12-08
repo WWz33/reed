@@ -30,7 +30,7 @@ cargo install --locked --path crates/reed-cli
 cargo add reed
 ```
 
-门面再导出请求类型、`run_*` 入口、报告与 `reed::Error`；`use reed::prelude::*;` 可一次导入。
+门面再导出请求类型、`run_*` 入口、报告与 `reed::Error`；`use reed::prelude::*;` 可一次导入。每个入口、对应请求/报告类型与可运行示例见[库调用指南](docsite/src/content/docs/library.md)。
 
 ### 最小依赖构建
 

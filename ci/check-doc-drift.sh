@@ -100,6 +100,15 @@ check "the facade's modules are the prelude and the hidden frontend (doc_v5 08 �
 check "the README has no v0.2 API examples (doc_v5 08 §4 L-1)" \
     bash -c '! grep -qE "WindowBuffer|exec::execute|--groups" README.md'
 
+# doc_v0.7 §7.2: the user-facing docs state the workspace version. The docsite
+# landing and install pages lagged at 0.4.0 while the crates bumped to 0.7.0.
+check "the docs site states the workspace version (doc_v0.7 §7.2)" \
+    bash -c 'version=$(sed -n "s/^version = \"\(.*\)\"/\1/p" Cargo.toml | head -1) &&
+        grep -q "Current version ${version}\." docsite/src/content/docs/index.md &&
+        grep -q "当前版本 ${version}。" docsite/src/content/docs/zh-cn/index.md &&
+        grep -q "reed ${version} (" docsite/src/content/docs/install.md &&
+        grep -q "reed ${version} (" docsite/src/content/docs/zh-cn/install.md'
+
 # doc_v5 08 §4 L-3: reed-io no longer re-exports noodles.
 check "no noodles re-export remains (doc_v5 08 §4 L-3)" \
     bash -c '! grep -rq "noodles_vcf" crates'
