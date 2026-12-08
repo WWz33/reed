@@ -195,8 +195,8 @@ pub fn run_dapc_opened(
 
     let keep = request.keep_samples.clone();
     let (x, ids) = read_genotype_matrix(opened, keep.as_deref(), ctx, matrix_use)?;
-    let n_samples = x.rows;
-    let n_sites = x.cols;
+    let n_samples = x.rows();
+    let n_sites = x.cols();
     if n_samples < 3 {
         return Err(crate::Error::usage(format!(
             "DAPC needs at least 3 samples, got {n_samples}"
@@ -316,7 +316,7 @@ pub fn run_dapc_opened(
     };
 
     // Re-slice the scores to the selected component count.
-    let scores = if n_pca < scores.cols {
+    let scores = if n_pca < scores.cols() {
         let mut s = Mat::zeros(n_samples, n_pca);
         for i in 0..n_samples {
             for c in 0..n_pca {

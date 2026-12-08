@@ -23,6 +23,7 @@ impl<T> ReorderBuffer<T> {
     ///
     /// Panics when `capacity == 0`.
     #[must_use]
+    #[track_caller]
     pub fn new(capacity: usize) -> Self {
         assert!(capacity > 0, "invariant: reorder capacity is positive");
         Self {
@@ -55,6 +56,7 @@ impl<T> ReorderBuffer<T> {
     ///
     /// Panics when `id` is outside the window `[expected, expected +
     /// capacity)` or the slot is occupied — both are engine invariants.
+    #[track_caller]
     pub fn insert(&mut self, id: ChunkId, value: T) {
         let capacity = self.ring.len() as u64;
         let offset = id.get().wrapping_sub(self.expected);

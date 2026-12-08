@@ -207,6 +207,7 @@ impl VcfHeader {
     /// invariant (doc_v25 V25-07b: the old short-mask default silently kept
     /// the tail).
     #[must_use]
+    #[track_caller]
     pub fn with_samples_pruned(&self, keep: &[bool]) -> Self {
         assert_eq!(
             keep.len(),

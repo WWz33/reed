@@ -345,7 +345,7 @@ pub(crate) fn run_popg_cli(args: PopgCli) -> Result<(), reed::Error> {
     );
     match args.out.as_deref() {
         Some(path) if path != "-" => {
-            reed::frontend::write_atomic(std::path::Path::new(path), text)?;
+            crate::atomic::write_atomic(std::path::Path::new(path), text)?;
         }
         // `-o -` and no `-o` both stream to stdout; write_all turns a closed
         // pipe into a normal error instead of a panic (doc_v15 D15-14/D15-39).
@@ -832,7 +832,8 @@ fn parse_bed(path: &str) -> Result<reed::ContigRegions, String> {
             ));
         }
         let contig = chrom.trim().as_bytes().to_vec();
-        let interval = reed::Interval0::new(reed::Pos0(start), reed::Pos0(end));
+        let interval = reed::Interval0::new(reed::Pos0::new(start), reed::Pos0::new(end))
+            .map_err(|err| format!("{path}:{}: {err}", line_no + 1))?;
         match entries.iter_mut().find(|(name, _)| *name == contig) {
             Some((_, intervals)) => intervals.push(interval),
             None => entries.push((contig, vec![interval])),

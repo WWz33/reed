@@ -147,7 +147,7 @@ pub fn run_distance_opened(
         ctx,
         MatrixUse::Plain,
     )?;
-    if x.rows == 0 || x.cols == 0 {
+    if x.rows() == 0 || x.cols() == 0 {
         return Err(Error::usage("no biallelic sites with a diploid GT"));
     }
     let st = standardize(&x, request.stand.distance());
@@ -280,8 +280,8 @@ pub fn run_distance_opened(
         write_atomic(&path, nwk)?;
         files.push(path);
         return Ok(DistanceReport {
-            n_samples: x.rows,
-            n_sites: x.cols,
+            n_samples: x.rows(),
+            n_sites: x.cols(),
             kind: request.kind,
             format: request.format,
             files,
@@ -320,8 +320,8 @@ pub fn run_distance_opened(
     }
 
     Ok(DistanceReport {
-        n_samples: x.rows,
-        n_sites: x.cols,
+        n_samples: x.rows(),
+        n_sites: x.cols(),
         kind: request.kind,
         format: request.format,
         files,

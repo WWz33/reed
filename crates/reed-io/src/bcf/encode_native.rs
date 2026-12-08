@@ -79,10 +79,10 @@ impl NativeEncoder {
     ///
     /// # Errors
     ///
-    /// [`IoError::Io`] when the header's maps cannot be built.
+    /// [`IoError::Message`] when the header's maps cannot be built.
     pub fn new(header: &vcf::Header) -> Result<Self, IoError> {
         let maps = vcf::header::StringMaps::try_from(header)
-            .map_err(|e| IoError::Io(format!("BCF header maps: {e}")))?;
+            .map_err(|e| IoError::Message(format!("BCF header maps: {e}")))?;
         use noodles::vcf::header::record::value::map::{format, info};
         let mut info_types = HashMap::new();
         for (key, map) in header.infos() {

@@ -77,6 +77,19 @@ pub struct ChunkOutput<P> {
 /// `run_chunk` receives the chunk's complete-record bytes (head fragment
 /// excluded); `run_seam` receives one chain-stitched seam record. Partials
 /// merge at the sink in chunk order.
+///
+/// # Extension contract
+///
+/// This is a **formal extension port**: downstream crates may implement it,
+/// and the method signatures are part of the SemVer promise — a change to
+/// [`ChunkJob::run_chunk`], [`ChunkJob::run_seam`], [`ChunkJob::framing`],
+/// [`ChunkJob::wait_time`], or the associated `Partial`/`Scratch` bounds is a
+/// breaking change. Adding a method with a default body is additive.
+///
+/// `Send`/`Sync`: the engine shares one job by reference across worker
+/// threads, so the job itself must be `Sync` (the `run` argument is `&J`),
+/// while each worker's `Partial` and `Scratch` cross the thread boundary and
+/// must be `Send` (both also need `Default`).
 pub trait ChunkJob: Sync {
     /// Additive partial result (`Default` is the identity element).
     type Partial: Send + Default;
@@ -128,6 +141,17 @@ pub trait ChunkJob: Sync {
 
 /// Ordered consumer of partials: `accept` merges in chunk order; seam
 /// records arrive before the chunk they precede.
+///
+/// # Extension contract
+///
+/// This is a **formal extension port**: downstream crates may implement it,
+/// and the method signatures are part of the SemVer promise — a change to
+/// [`OrderedSink::accept`], [`OrderedSink::finish`], or
+/// [`OrderedSink::deflate_time`] is a breaking change. Adding a method with a
+/// default body is additive.
+///
+/// `Send`: the sink moves to the reducer thread, so the type must be `Send`;
+/// the partial type `P` is merged in place across that boundary.
 pub trait OrderedSink<P>: Send {
     /// Accepts one partial in order.
     ///

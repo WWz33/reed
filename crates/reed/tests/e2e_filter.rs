@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! M5 acceptance tests: the three strategy/shape gates from
 //! `docs/spec/architecture.md` §11.4 — SinglePass ≡ TwoPassReparse byte
 //! equality, spec validation at compile time, and compat ≡ TOML.

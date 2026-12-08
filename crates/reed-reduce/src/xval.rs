@@ -65,7 +65,17 @@ impl std::fmt::Display for XvalError {
     }
 }
 
-impl std::error::Error for XvalError {}
+impl std::error::Error for XvalError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Lda(e) => Some(e),
+            Self::TooFewSamples
+            | Self::NoSplittableGroup
+            | Self::BadTrainingFraction
+            | Self::NoRepetitions => None,
+        }
+    }
+}
 
 /// Which accuracy to report per repetition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -185,7 +195,7 @@ pub fn run(
     candidates: &[usize],
     config: &XvalConfig,
 ) -> Result<XvalReport, XvalError> {
-    let n = scores.rows;
+    let n = scores.rows();
     let ng = levels.len();
     if n < 2 || ng < 2 {
         return Err(XvalError::TooFewSamples);
@@ -243,7 +253,7 @@ pub fn run(
     let mut best_mean_n_pca = best_n_pca;
 
     for &n_pca in candidates {
-        let k = n_pca.min(scores.cols);
+        let k = n_pca.min(scores.cols());
         if k == 0 {
             continue;
         }
@@ -380,7 +390,7 @@ fn evaluate(
     if valid.is_empty() {
         return Ok(1.0);
     }
-    let p = scores.cols;
+    let p = scores.cols();
     let mut x_train = Mat::zeros(train.len(), p);
     let mut g_train = Vec::with_capacity(train.len());
     for (row, &i) in train.iter().enumerate() {
@@ -762,6 +772,17 @@ mod tests {
         // sqrt(mean((s-1)^2)) = sqrt((0 + 0.25 + 0.25 + 0)/4) = sqrt(0.125)
         let want = 0.125f64.sqrt();
         assert!((c.error_from_perfect() - want).abs() < 1e-12);
+    }
+
+    #[test]
+    fn lda_error_is_reachable_through_source() {
+        let err = XvalError::Lda(LdaError::NoObservations);
+        let source =
+            std::error::Error::source(&err).expect("XvalError::Lda must expose its typed source");
+        assert!(matches!(
+            source.downcast_ref::<LdaError>(),
+            Some(LdaError::NoObservations)
+        ));
     }
 
     #[test]

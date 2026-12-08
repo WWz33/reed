@@ -29,6 +29,9 @@ use reed_engine::error::EngineError;
 use reed_engine::pipeline::{OrderedSink, run};
 use reed_filter::FilterError;
 use reed_filter::funnel::{FilterReport, FunnelPartial};
+// Internal use point (v0.7 F-04): the facade drives the deprecated strategy
+// hook; callers should use [`FilterOptions::set_strategy_name`] instead.
+#[allow(deprecated)]
 use reed_filter::plan::{ExecStrategy, HeadRule};
 use reed_filter::spec::{FilterSpec, SampleList};
 use reed_io::write::index::Indexer;
@@ -65,7 +68,17 @@ pub struct FilterOptions {
     pub compress_level: u8,
     /// Test-only strategy override (§11.4: the chosen strategy lands in
     /// the report either way). Hidden from the docs (doc_v11 N10).
+    ///
+    /// Deprecated in 0.7 (v0.7 F-04): the type is an internal `reed-filter`
+    /// hook, not a designed API. Use [`FilterOptions::set_strategy_name`], or
+    /// let the driver choose. The field stays for one major so existing
+    /// struct literals keep building; removal is planned for 0.8.
+    #[allow(deprecated)]
     #[doc(hidden)]
+    #[deprecated(
+        since = "0.7.0",
+        note = "internal strategy hook; use FilterOptions::set_strategy_name"
+    )]
     pub strategy: Option<ExecStrategy>,
     /// The `##reed_command` line (captured argv).
     pub command_line: String,
@@ -104,6 +117,7 @@ impl Default for FilterOptions {
     /// `compress_level` defaults to htslib's 6 (doc_v7 D7-22: the derived
     /// default was 0, contradicting the field's own documentation and
     /// silently disabling compression for library callers).
+    #[allow(deprecated)]
     fn default() -> Self {
         Self {
             output: None,
@@ -124,6 +138,32 @@ impl Default for FilterOptions {
     }
 }
 
+#[allow(deprecated)]
+impl FilterOptions {
+    /// Selects the test-only execution-strategy override by its stable name:
+    /// `single_pass`, `two_pass_reparse` or `sketch_then_emit`.
+    ///
+    /// This is the facade's name-based seam over `reed-filter`'s internal
+    /// strategy hook (v0.7 F-04): the enum itself is hidden and deprecated, so
+    /// the CLI and other in-repo callers never name it. Passing an unknown name
+    /// does not change the options.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::ErrorKind::Usage`] for a name outside the three variants.
+    pub fn set_strategy_name(&mut self, name: &str) -> Result<(), crate::Error> {
+        self.strategy = Some(match name {
+            "single_pass" => ExecStrategy::SinglePass,
+            "two_pass_reparse" => ExecStrategy::TwoPassReparse,
+            "sketch_then_emit" => ExecStrategy::SketchThenEmit,
+            other => {
+                return Err(crate::Error::usage(format!("unknown strategy {other:?}")));
+            }
+        });
+        Ok(())
+    }
+}
+
 /// Pass1's source: the still-unconsumed first open (single-pass runs), else
 /// a fresh stream from the input's replay capability.
 fn open_pass1(
@@ -138,12 +178,18 @@ fn open_pass1(
 }
 
 fn io_err(e: reed_io::error::IoError) -> FilterError {
-    // A missing capability is a command-line problem (doc_v30 R06); the
-    // facade's `Error::kind` maps `FilterError::Usage` to exit 2.
-    if matches!(e, reed_io::error::IoError::Capability { .. }) {
-        FilterError::Usage(e.to_string())
-    } else {
-        FilterError::Io(std::io::Error::other(e.to_string()))
+    match e {
+        // A missing capability is a command-line problem (doc_v30 R06); the
+        // facade's `Error::kind` maps `FilterError::Usage` to exit 2.
+        capability @ reed_io::error::IoError::Capability { .. } => {
+            FilterError::Usage(capability.to_string())
+        }
+        // Keep the original OS error (and its `io::ErrorKind`) as the direct
+        // payload instead of re-wrapping its text.
+        reed_io::error::IoError::Io(inner) => FilterError::Io(inner),
+        // Other transport failures keep their typed `IoError` as the source
+        // of a boxed `io::Error`, so `Locus` and the inner chain survive.
+        other => FilterError::Io(std::io::Error::other(other)),
     }
 }
 
@@ -153,7 +199,7 @@ fn job_err(e: reed_io::error::IoError) -> EngineError {
 }
 
 fn ferr(err: EngineError) -> FilterError {
-    FilterError::Io(std::io::Error::other(err.to_string()))
+    FilterError::Io(std::io::Error::other(err))
 }
 
 /// The output sink both pass1 strategies use (doc_v25 08 §3 ②).
@@ -382,7 +428,9 @@ pub fn run_filter_opened(
 
 /// The common body of [`run_filter`] and [`run_filter_opened`]: the input is
 /// already opened and its capability is known.
-#[allow(clippy::too_many_arguments)]
+// Internal use point (v0.7 F-04): reads and writes the deprecated plan /
+// option strategy hook; the CLI uses the name-based setter instead.
+#[allow(clippy::too_many_arguments, deprecated)]
 fn run_filter_from_first(
     mut first: Option<crate::input::OpenedInput>,
     capability: crate::input::InputCapability,
@@ -1036,8 +1084,10 @@ fn run_filter_from_first(
             .map_err(FilterError::from)?;
     }
     if let Some(path) = &opts.report_json {
-        let json = serde_json::to_string_pretty(&report)
-            .map_err(|e| FilterError::Spec(format!("report serialization: {e}")))?;
+        let json = serde_json::to_string_pretty(&report).map_err(|e| FilterError::Json {
+            context: "report serialization",
+            source: e,
+        })?;
         reed_io::write::atomic::write_atomic(path, json).map_err(FilterError::from)?;
     }
     Ok(report)
@@ -1053,8 +1103,7 @@ fn build_keep(
     // The keep mask's one length check (doc_v25 V25-07b): the filter used
     // to accept a short mask here and only the mid-stage width assert saw
     // it.
-    let keep = reed_core::sample::KeepMask::try_new(n, keep)
-        .map_err(|e| FilterError::Spec(e.to_string()))?;
+    let keep = reed_core::sample::KeepMask::try_new(n, keep).map_err(FilterError::Core)?;
     let ids: Vec<u32> = keep
         .iter()
         .enumerate()
@@ -1066,7 +1115,7 @@ fn build_keep(
     } else {
         Some(
             SampleMask::from_ids(n, ids.iter().copied().map(reed_core::SampleId))
-                .map_err(|e| FilterError::Spec(e.to_string()))?,
+                .map_err(FilterError::Core)?,
         )
     };
     Ok((Arc::from(keep.as_slice()), mask))

@@ -138,7 +138,7 @@ impl<'a> Operator<'a> {
     fn new(w: &'a Mat, parallel: crate::backend::Parallel) -> Self {
         #[cfg(feature = "faer-backend")]
         {
-            let (n, m) = (w.rows, w.cols);
+            let (n, m) = (w.rows(), w.cols());
             let wm = faer::Mat::<f64>::from_fn(n, m, |i, j| w.get(i, j));
             return Self { w, wm, parallel };
         }
@@ -158,8 +158,8 @@ impl<'a> Operator<'a> {
 /// ~4 GFlop/s, a 16-64 column block at 250-630 GFlop/s).
 fn apply_a_block(op: &Operator, q: &Mat, c0: usize, b: usize, out: &mut Mat) {
     let w = op.w;
-    let n = w.rows;
-    let m = w.cols;
+    let n = w.rows();
+    let m = w.cols();
 
     #[cfg(feature = "faer-backend")]
     {
@@ -223,8 +223,8 @@ fn apply_a_block(op: &Operator, q: &Mat, c0: usize, b: usize, out: &mut Mat) {
 
 /// `A * v` for a single vector.
 fn apply_a_vec(w: &Mat, v: &[f64]) -> Vec<f64> {
-    let n = w.rows;
-    let m = w.cols;
+    let n = w.rows();
+    let m = w.cols();
     let mut t = vec![0.0f64; m];
     for (i, vi) in v.iter().enumerate() {
         if *vi == 0.0 {
@@ -250,7 +250,7 @@ fn apply_a_vec(w: &Mat, v: &[f64]) -> Vec<f64> {
 /// Orthonormalize `y` (n x b) against `q[.., 0..n_prev]`, then within the
 /// block, storing the result at `q[.., dst..dst+b]`. Two DGKS passes.
 fn orthonormalize(q: &mut Mat, y: &mut Mat, n_prev: usize, dst: usize, b: usize) {
-    let n = q.rows;
+    let n = q.rows();
     for _ in 0..2 {
         for l in 0..n_prev {
             let mut proj = vec![0.0f64; b];
@@ -320,7 +320,7 @@ fn seed_block(n: usize, b: usize, seed: u64) -> Mat {
 /// block of the next cycle, so the space is recycled instead of being
 /// re-sampled from scratch.
 pub fn lanczos_top_k(w: &Mat, cfg: &StreamConfig) -> StreamEig {
-    let n = w.rows;
+    let n = w.rows();
     let op = Operator::new(w, cfg.parallel);
     let Resolved {
         k,
@@ -630,9 +630,9 @@ mod tests {
         // R1 (doc_v25 V25-10): both paths apply the same column-sign
         // convention, so the vectors are directly comparable — a sign flip
         // here would change .eigenvec bytes between --solver stream/dense.
-        for c in 0..s.vectors.cols {
+        for c in 0..s.vectors.cols() {
             let mut worst = 0.0_f64;
-            for r in 0..s.vectors.rows {
+            for r in 0..s.vectors.rows() {
                 worst = worst.max((s.vectors.get(r, c) - dense.vectors.get(r, c)).abs());
             }
             assert!(worst < 1e-5, "PC{c} vector differs by {worst} (sign?)");
@@ -697,12 +697,12 @@ mod tests {
             ..Default::default()
         };
         let s = lanczos_top_k(&st.w, &cfg);
-        for a in 0..s.vectors.cols {
-            let ca: Vec<f64> = (0..s.vectors.rows).map(|i| s.vectors.get(i, a)).collect();
+        for a in 0..s.vectors.cols() {
+            let ca: Vec<f64> = (0..s.vectors.rows()).map(|i| s.vectors.get(i, a)).collect();
             let nrm = dot(&ca, &ca).sqrt();
             assert!((nrm - 1.0).abs() < 1e-8, "column {a} norm {nrm}");
-            for b in (a + 1)..s.vectors.cols {
-                let cb: Vec<f64> = (0..s.vectors.rows).map(|i| s.vectors.get(i, b)).collect();
+            for b in (a + 1)..s.vectors.cols() {
+                let cb: Vec<f64> = (0..s.vectors.rows()).map(|i| s.vectors.get(i, b)).collect();
                 assert!(dot(&ca, &cb).abs() < 1e-8, "columns {a},{b} not orthogonal");
             }
         }

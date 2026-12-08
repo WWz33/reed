@@ -305,13 +305,13 @@ pub fn nj(d: &Mat) -> Result<Tree, GraphError> {
 
 /// Validates a distance matrix and returns its order.
 fn validate(d: &Mat) -> Result<usize, GraphError> {
-    if d.rows != d.cols {
+    if d.rows() != d.cols() {
         return Err(GraphError::NotSquare {
-            rows: d.rows,
-            cols: d.cols,
+            rows: d.rows(),
+            cols: d.cols(),
         });
     }
-    let n = d.rows;
+    let n = d.rows();
     for i in 0..n {
         for j in 0..n {
             let v = d.get(i, j);

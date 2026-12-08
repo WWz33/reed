@@ -104,6 +104,7 @@ impl PlaneBlock {
     ///
     /// Panics if `site >= n_sites` or `plane >= n_planes` (caller invariant).
     #[must_use]
+    #[track_caller]
     pub fn plane(&self, site: usize, plane: usize) -> &[u64] {
         assert!(
             site < self.n_sites && plane < self.n_planes,
@@ -118,6 +119,7 @@ impl PlaneBlock {
     /// # Panics
     ///
     /// Panics if the indices are out of range.
+    #[track_caller]
     pub fn plane_mut(&mut self, site: usize, plane: usize) -> &mut [u64] {
         assert!(
             site < self.n_sites && plane < self.n_planes,
@@ -133,6 +135,7 @@ impl PlaneBlock {
     /// # Panics
     ///
     /// Panics if `site >= n_sites` or `sample >= n_samples`.
+    #[track_caller]
     pub fn set_slot(&mut self, site: usize, sample: usize, slot: usize, alt: bool, miss: bool) {
         assert!(
             site < self.n_sites && sample < self.n_samples,
@@ -161,6 +164,7 @@ impl PlaneBlock {
     /// # Panics
     ///
     /// Panics if `site >= n_sites` or `sample >= n_samples`.
+    #[track_caller]
     pub fn set_code(&mut self, site: usize, sample: usize, code: crate::genotype::GtCode) {
         for slot in 0..2 {
             self.set_slot(
@@ -181,6 +185,7 @@ impl PlaneBlock {
     /// # Panics
     ///
     /// Panics if `site >= n_sites` or `codes.len() > n_samples`.
+    #[track_caller]
     pub fn push_codes(&mut self, site: usize, codes: &[crate::genotype::GtCode]) {
         for (sample, &code) in codes.iter().enumerate() {
             self.set_code(site, sample, code);
@@ -192,6 +197,7 @@ impl PlaneBlock {
     /// # Panics
     ///
     /// Panics if `site >= n_sites` or `sample >= n_samples`.
+    #[track_caller]
     pub fn set_phased(&mut self, site: usize, sample: usize, phased: bool) {
         assert!(
             site < self.n_sites && sample < self.n_samples,
@@ -229,6 +235,7 @@ impl PlaneBlock {
     ///
     /// Panics if `site >= n_sites`.
     #[must_use]
+    #[track_caller]
     pub fn site_planes(&self, site: usize) -> SitePlanes<'_> {
         assert!(site < self.n_sites, "invariant: site index out of range");
         SitePlanes {

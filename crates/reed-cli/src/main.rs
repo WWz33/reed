@@ -2,6 +2,7 @@
 //! command line knows lives here; the driver library `reed` has no clap
 //! dependency.
 
+mod atomic;
 mod cli;
 mod params;
 mod translate;

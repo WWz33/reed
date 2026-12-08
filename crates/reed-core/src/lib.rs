@@ -26,7 +26,7 @@ pub mod tag_table;
 pub mod vcf;
 
 pub use bitset::Bitset;
-pub use coord::{Interval0, Interval1, Pos0, Pos1};
+pub use coord::{Interval0, Interval1, IntervalError, Pos0, Pos1};
 pub use count::SiteGroupCounts;
 pub use error::CoreError;
 pub use genotype::{
@@ -36,6 +36,7 @@ pub use genotype::{
 pub use grid::{BinId, BpWindow, RegionSet, SitesWindow, WindowGrid};
 pub use group::{Group, GroupFileOptions, GroupTable};
 pub use id::{ChunkId, ContigId, GroupId, RecordOrdinal, SampleId, TagId};
+pub use linalg::{Mat, MatShapeError};
 pub use rng::Rng;
 pub use sample::{SampleMask, SampleTable};
 pub use site::{SiteFlags, SiteKey, VariantClass};

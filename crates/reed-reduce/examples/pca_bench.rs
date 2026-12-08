@@ -64,8 +64,8 @@ fn main() {
     println!(
         "read: {:.3} s  ({} x {})",
         t.elapsed().as_secs_f64(),
-        x.rows,
-        x.cols
+        x.rows(),
+        x.cols()
     );
 
     let t = Instant::now();

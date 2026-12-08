@@ -14,7 +14,7 @@ pub enum EngineError {
     /// A job-level (policy/decode) failure; the boxed error keeps its type
     /// and `source` chain.
     #[error("job failed: {0}")]
-    Job(Box<dyn std::error::Error + Send + Sync>),
+    Job(#[source] Box<dyn std::error::Error + Send + Sync>),
     /// A worker panicked while processing a chunk.
     #[error("worker panicked on chunk {chunk}: {message}")]
     WorkerPanicked {
@@ -79,5 +79,23 @@ impl EngineError {
     #[must_use]
     pub fn usage(message: impl Into<String>) -> Self {
         Self::Usage(message.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn job_variant_exposes_the_boxed_error() {
+        let err = EngineError::Job(Box::new(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "denied",
+        )));
+        let source = std::error::Error::source(&err).expect("EngineError::Job must expose source");
+        let io = source
+            .downcast_ref::<std::io::Error>()
+            .expect("the source must be the original io::Error");
+        assert_eq!(io.kind(), std::io::ErrorKind::PermissionDenied);
     }
 }

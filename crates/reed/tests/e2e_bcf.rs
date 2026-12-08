@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! BCF input gates (doc_v3 02-bcf.md B1/B3a): the same file in VCF.gz and
 //! BCF must produce identical statistics, report files and filter output.
 
@@ -961,9 +962,9 @@ fn m1_genotype_matrix_is_format_independent() {
     )
     .expect("BCF input must parse like VCF (doc_v21 M1)");
     assert_eq!(ids_vcf, ids_bcf);
-    assert_eq!(from_vcf.rows, from_bcf.rows);
-    assert_eq!(from_vcf.cols, from_bcf.cols);
-    let bits = |m: &reed::Mat| -> Vec<u64> { m.data.iter().map(|v| v.to_bits()).collect() };
+    assert_eq!(from_vcf.rows(), from_bcf.rows());
+    assert_eq!(from_vcf.cols(), from_bcf.cols());
+    let bits = |m: &reed::Mat| -> Vec<u64> { m.data().iter().map(|v| v.to_bits()).collect() };
     assert_eq!(
         bits(&from_vcf),
         bits(&from_bcf),

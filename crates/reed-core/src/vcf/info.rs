@@ -225,6 +225,7 @@ impl InfoIndex {
     ///
     /// Panics only on a slice/subslice relationship the caller cannot break
     /// (`info_fragments` yields borrows of `info`).
+    #[track_caller]
     pub fn build(&mut self, info: &[u8]) -> Result<(), InfoColumnError> {
         self.frags.clear();
         for (tag, value) in info_fragments(info) {

@@ -374,7 +374,7 @@ pub fn run_pca_opened(
         None => (0..n_samples).collect(),
     };
     let n_kept = kept_indices.len();
-    let n_sites = x.cols;
+    let n_sites = x.cols();
 
     let started = std::time::Instant::now();
     let c = solve(&x, request.pcs, stand, missing, solver, budget)?;
@@ -441,11 +441,11 @@ pub(crate) fn solve(
     solver: PcaSolver,
     budget: &ThreadBudget,
 ) -> Result<Components, crate::Error> {
-    let n = x.rows;
+    let n = x.rows();
     // One rule for the pre-read gate, this solve, and dapc (doc_v21 M11).
     // The authoritative decision: the site count is known here, so `auto`
     // is judged on the full dense peak (doc_v26 V26-20).
-    let chosen = chosen_solver(solver, n, Some(x.cols), budget);
+    let chosen = chosen_solver(solver, n, Some(x.cols()), budget);
     // The stream solver has no pairwise-complete estimator: it mean-imputes
     // through `standardize`. Refuse the combination instead of downgrading
     // the policy silently (doc_v20 R10).
@@ -489,12 +489,12 @@ pub(crate) fn solve(
         // is the eigenvalue sum, so the normalisation is still the whole
         // spectrum rather than the retained part.
         let mut tr = 0.0;
-        for i in 0..st.w.rows {
+        for i in 0..st.w.rows() {
             for v in st.w.row(i) {
                 tr += v * v;
             }
         }
-        let total = tr / st.w.cols as f64;
+        let total = tr / st.w.cols() as f64;
         let pve = r
             .values
             .iter()
