@@ -428,7 +428,10 @@ pub fn isomap(x: &Mat, k: usize, n_components: usize) -> Embedding {
     }
     for i in 0..n {
         for j in 0..n {
-            if d.get(i, j) >= inf {
+            // `NaN < inf` is false as well, so this also catches NaN rows
+            // from missing genotypes (doc_v23 V23-08); a plain `>= inf`
+            // check let them reach the eigensolver.
+            if !(d.get(i, j) < inf) {
                 d.set(i, j, max_fin);
             }
         }
@@ -601,6 +604,9 @@ mod tests {
         let e = isomap(&x, 2, 2);
         assert_eq!(e.coords.rows(), 4);
         assert_eq!(e.coords.cols(), 2);
+        for v in e.coords.data().iter() {
+            assert!(v.is_finite(), "coordinate {v} not finite");
+        }
     }
 
     #[test]
