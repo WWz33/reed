@@ -39,8 +39,12 @@ Enable the pure-Rust faer eigensolver when performance matters:
 cargo add reed --features faer-backend
 ```
 
-`reed-cli` enables `faer-backend` by default. The feature changes performance
-and binary size only; the same input produces identical output bytes.
+`reed-cli` enables `faer-backend` by default. The feature switches only the
+internal linear-algebra path and changes performance and binary size; output
+formats and statistic definitions are unchanged. Backend parity is checked at a
+`1e-12` relative tolerance (`crates/reed-reduce/src/pca.rs:278-287`), so
+last-digit differences are possible. The CLI always enables `faer-backend`, so
+the CLI/golden byte contract is unaffected by feature selection.
 
 ## Entry points
 

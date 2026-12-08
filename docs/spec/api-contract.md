@@ -59,7 +59,9 @@
   - `reed` 转发 `faer-backend = ["reed-reduce/faer-backend"]`，默认 feature 集保持最小；
     `reed-cli` 在自身清单显式启用 `reed/faer-backend`，让 CLI 默认构建包含 faer 后端。
   - 新增 feature 必须有 `cargo hack --feature-powerset` 计划与 `--no-default-features` 门。
-- 同一输入下，feature 开关只允许影响性能，不允许影响输出字节。
+- 同一输入下，feature 开关只切换内部线性代数路径，只影响性能与二进制体积；
+  输出格式与统计定义不变，后端对拍在 `1e-12` 相对容差内，末位可能不同。
+  CLI 固定启用 `faer-backend`，CLI/golden 字节契约不受 feature 切换影响。
 - 最小构建入口：`cargo add reed` 得到无 faer 的门面；需要 faer 时
   `cargo add reed --features faer-backend`；`cargo install --path crates/reed-cli` 默认包含
   faer 后端（D2、D11）。
@@ -128,7 +130,12 @@
   `From<std::io::Error>` 属于公开 API，后续修改按 semver 处理。
 - 没有底层错误的纯消息条件使用无 source 的 `Message` 变体；该变体不伪造 I/O 因果链。
 - `EngineError::Job`、`XvalError::Lda`、`CoreError::GroupFile` 等包装变体同样保留真实
-  source；门面重包装点逐层转发 `source()`，调用方可以从 `reed::Error` 到达底层错误。
+  source；F-01 列出的 `IoError`、`FilterError::Io`、`EngineError::Job`、
+  `XvalError::Lda`、`CoreError::GroupFile` 路径均保留 `source()`，调用方可以从
+  `reed::Error` 到达底层错误。门面 usage 分类的 LDA 路径
+  （`crates/reed/src/dapc/mod.rs:374-391` 的 `map_lda_err`/`map_xval_err`）仍将
+  部分 `LdaError` 变体折成 usage 字符串；这是既有行为，不在 F-01 六条验收内，
+  此处不声称所有门面重包装点都逐层转发 `source()`。0.8 评估 typed usage 载荷。
 - `IoError::MalformedRecord` 已提供可选 `byte_offset`/`line_no` 字段与 `Display`；
   `Locus` 字段保持 `contig_name`/`pos1` 不变，新增位置是 additive 诊断信息。
 - 0.7 的现有解析入口（`LineRef`/chunk 层）不携带流位置，生产构造点为 `None`，因此
@@ -168,7 +175,9 @@
 - 最小构建示例：`cargo add reed`（无 faer）与 `cargo add reed --features faer-backend`
   （含 faer）；CLI 安装命令无需额外 feature。
 - `--no-default-features`、feature powerset 与门面 feature 测试是必过门；同一输入下
-  feature 只影响性能，输出字节保持一致。
+  feature 只切换内部线性代数路径，只影响性能与二进制体积；输出格式与统计定义不变，
+  后端对拍在 `1e-12` 相对容差内，末位可能不同。CLI 固定启用 `faer-backend`，
+  CLI/golden 字节契约不受 feature 切换影响。
 
 ## 12. 公开 trait 扩展契约（D5、F-08）
 

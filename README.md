@@ -50,9 +50,14 @@ cargo add reed
 cargo add reed --features faer-backend
 ```
 
-The feature affects performance and binary size only; output bytes are identical
-for the same input. See [`docs/spec/api-contract.md`](docs/spec/api-contract.md)
-§4 and §11 for the full feature policy.
+The feature switches only the internal linear-algebra path and affects
+performance and binary size; output formats and statistic definitions stay
+unchanged. The two backends are checked against each other at a `1e-12`
+relative tolerance (`crates/reed-reduce/src/pca.rs:278-287`), so last-digit
+differences are possible. The CLI always enables `faer-backend`, so the
+CLI/golden byte contract is unaffected by feature selection. See
+[`docs/spec/api-contract.md`](docs/spec/api-contract.md) §4 and §11 for the
+full feature policy.
 
 ## Quick start
 

@@ -44,7 +44,7 @@ cargo add reed
 cargo add reed --features faer-backend
 ```
 
-feature 只影响性能与二进制体积；同一输入下输出字节一致。完整 feature 政策见 [`docs/spec/api-contract.md`](docs/spec/api-contract.md) §4 与 §11。
+feature 只切换内部线性代数路径，影响性能与二进制体积；输出格式与统计定义不变。两套后端在 `1e-12` 相对容差内对拍（`crates/reed-reduce/src/pca.rs:278-287`），末位可能不同。CLI 固定启用 `faer-backend`，CLI/golden 字节契约不受 feature 切换影响。完整 feature 政策见 [`docs/spec/api-contract.md`](docs/spec/api-contract.md) §4 与 §11。
 
 ## 快速开始
 

@@ -74,7 +74,9 @@ clippy 0、`cargo fmt --check` 与 `ci/check-doc-drift.sh` 通过。
   FRU；请用 `Default::default()` 后逐字段赋值，或库提供的构造函数。
 - **`reed-reduce` 默认 feature**：`default = []`，`faer-backend` 由调用方显式开启；
   `reed` 新增 `faer-backend = ["reed-reduce/faer-backend"]` 转发，CLI 显式启用。
-  同一输入下 feature 只影响性能，输出字节一致。
+  feature 只切换内部线性代数路径，影响性能与二进制体积；输出格式与统计定义不变，
+  后端对拍在 `1e-12` 相对容差内（`crates/reed-reduce/src/pca.rs:278-287`），末位
+  可能不同。CLI 固定启用 `faer-backend`，CLI/golden 字节契约不受 feature 切换影响。
 - **trait 扩展承诺**：`ChunkJob`、`OrderedSink`、`ChunkSource` 作为正式开放扩展
   端口；`LocusSource`、`IndexQuery` seal；各 trait 的 `Send`/`Sync` 约束写入
   rustdoc 与契约。
