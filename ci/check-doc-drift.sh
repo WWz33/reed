@@ -52,12 +52,18 @@ check "reed index rejects stdin (doc_v4 W1/F4-4)" \
 check "the shared Verbosity enum exists (doc_v4 03 §3.3)" \
     grep -q 'pub(crate) enum Verbosity' crates/reed-cli/src/cli/verbosity.rs
 
-# doc_v6 06 Y0 / A6-22: the unsound AVX-512 count kernel was deleted, leaving
-# the mmap as the only audited `unsafe` site (doc_v6 03 §5). A new one must
-# change the docs and this guard first. Test-only allocators
+# doc_v6 06 Y0 / A6-22 + doc_v0.7 F-09: the unsound AVX-512 count kernel was
+# deleted, leaving the mmap as the only audited `unsafe` site (doc_v6 03 §5).
+# Since 0.7 the mmap call lives in its own whitelist module
+# (`chunk/mmap.rs`) with a module-level allow and a removal plan. A new site
+# must change the docs and this guard first. Test-only allocators
 # (`crates/*/tests/`) are excluded: they cannot ship in the binaries.
-check "exactly one production allow(unsafe_code) site (doc_v6 06 Y0)" \
-    bash -c '[ "$(grep -rl "allow(unsafe_code)" crates --include=*.rs | grep -v "/tests/" | wc -l)" -eq 1 ]'
+check "the only production allow(unsafe_code) is chunk/mmap.rs (doc_v6 06 Y0, doc_v0.7 F-09)" \
+    bash -c '[ "$(grep -rl "allow(unsafe_code)" crates --include=*.rs | grep -v "/tests/" | wc -l)" -eq 1 ] &&
+        grep -q "allow(unsafe_code)" crates/reed-io/src/chunk/mmap.rs &&
+        ! grep -q "allow(unsafe_code)" crates/reed-io/src/chunk/bgzf.rs'
+check "the unsafe whitelist carries a removal plan (doc_v0.7 F-09)" \
+    grep -q "Removal plan" crates/reed-io/src/chunk/mmap.rs
 
 # doc_v26 V26-03 / review item 3: the --threads ceiling is a user-facing
 # constraint, so the spec row and the code constant must agree.

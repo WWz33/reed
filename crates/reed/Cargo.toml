@@ -9,6 +9,12 @@ repository.workspace = true
 keywords = ["bioinformatics", "genomics", "vcf", "bcf", "population-genetics"]
 categories = ["science"]
 
+[features]
+default = []
+# Forward the optional dense backend to `reed-reduce`. Off by default so the
+# facade's minimal build stays dependency-light; `reed-cli` turns it on.
+faer-backend = ["reed-reduce/faer-backend"]
+
 [dependencies]
 flate2.workspace = true
 memchr.workspace = true
@@ -29,6 +35,11 @@ tracing.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
+# Tests keep the shipping (faer) backend even though the library's default is
+# the dependency-light fallback: Cargo unifies this dev-dependency's feature
+# with the normal one, so `cargo test -p reed` runs the same backend the CLI
+# ships (doc_v0.7 F-07).
+reed-reduce = { workspace = true, features = ["faer-backend"] }
 # The integration tests read built CSI/TBI indexes through noodles to verify
 # what reed wrote; the library itself no longer depends on it (doc_v26 V26-10).
 noodles.workspace = true

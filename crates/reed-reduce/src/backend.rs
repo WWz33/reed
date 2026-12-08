@@ -2,9 +2,9 @@
 //!
 //! Two implementations are compiled in:
 //!
-//! * `faer` (default, `faer-backend` feature): multi-threaded blocked GEMM and
+//! * `faer` (opt-in `faer-backend` feature): multi-threaded blocked GEMM and
 //!   a Householder-tridiagonalization + implicit-QR dense eigensolver. This is
-//!   the production path.
+//!   the production path when enabled.
 //! * the dependency-free fallback (`reed_core::linalg::Mat::matmul` and
 //!   `crate::eig::sym_eig`): single-threaded scalar code, kept so the numbers
 //!   can be audited against a from-scratch implementation and so the crate
@@ -67,7 +67,7 @@ impl Parallel {
 /// assert that the fast path was actually taken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Backend {
-    /// The `faer` implementation (default feature).
+    /// The `faer` implementation (`faer-backend` feature).
     Faer,
     /// The dependency-free fallback.
     Fallback,

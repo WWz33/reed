@@ -10,6 +10,11 @@ pub mod framing;
 pub mod plain;
 pub mod region;
 
+// The workspace's single audited `unsafe` site (doc_v0.7 F-09): read-only
+// memory mapping. Kept private because the public entry point is
+// `bgzf::MmapChunkSource::open`.
+mod mmap;
+
 use std::ops::Range;
 use std::sync::Arc;
 

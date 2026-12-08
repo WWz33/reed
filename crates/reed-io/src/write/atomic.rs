@@ -48,13 +48,44 @@ static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 ///
 /// The mutex also covers the sweep's directory walk, so a temporary cannot be
 /// created between the walk and the check.
+///
+/// # Global-lock exemption (doc_v0.7 F-19)
+///
+/// This registry is deliberately process-global rather than per-output: the
+/// sweep of one output's directory must see the temporaries another output in
+/// the same process is writing, and that is the property the V30 R10 contract
+/// relies on. The lock is therefore exempted from the "no implicit global
+/// locks" rule, with these bounds:
+///
+/// * **Scope**: held only for the registry read/write itself and, in
+///   [`AtomicFile::create_with_parents`], for one directory walk plus the
+///   bounded `create_new` retries. No I/O on a temporary's contents and no
+///   caller code runs under the lock.
+/// * **Lifetime**: one `Vec<PathBuf>` per process; entries exist exactly from
+///   creation to commit/drop.
+/// * **Poisoning**: a panic while the lock is held must not lose the table
+///   (that would let a sweep delete a live temporary). Every acquisition
+///   recovers with [`std::sync::PoisonError::into_inner`]; the contents are
+///   still valid because mutations are a single `Vec` push/retain.
 static LIVE_TEMPORARIES: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+/// Locks the live-temporary registry, recovering the guard from poisoning.
+///
+/// A poisoned mutex means some writer panicked while the lock was held; the
+/// `Vec` itself is still consistent (push/retain are atomic with respect to
+/// unwinding). Dropping the table instead would make [`live_temp_paths`]
+/// return an empty set and let a sweep delete files that are still being
+/// written, so recovery is the only safe policy (doc_v0.7 F-19).
+fn lock_registry<T>(registry: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    registry
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 /// Deregisters `path` (idempotent: a path that was already removed is fine).
 fn unregister_live(path: &Path) {
-    if let Ok(mut live) = LIVE_TEMPORARIES.lock() {
-        live.retain(|p| p != path);
-    }
+    let mut live = lock_registry(&LIVE_TEMPORARIES);
+    live.retain(|p| p != path);
 }
 
 /// Registers a temporary owned by another subsystem of the same process
@@ -65,9 +96,8 @@ fn unregister_live(path: &Path) {
 /// not part of the facade surface.
 #[doc(hidden)]
 pub fn register_live_temp(path: &Path) {
-    if let Ok(mut live) = LIVE_TEMPORARIES.lock()
-        && !live.iter().any(|p| p == path)
-    {
+    let mut live = lock_registry(&LIVE_TEMPORARIES);
+    if !live.iter().any(|p| p == path) {
         live.push(path.to_path_buf());
     }
 }
@@ -83,14 +113,14 @@ pub fn unregister_live_temp(path: &Path) {
 /// A snapshot of the registered temporaries (used by the spill sweep, which
 /// keeps only names it can prove stale).
 ///
+/// A poisoned registry is recovered, not treated as empty: returning `[]`
+/// would tell the sweep that every name is orphaned (doc_v0.7 F-19).
+///
 /// `#[doc(hidden)]`, like the registration.
 #[doc(hidden)]
 #[must_use]
 pub fn live_temp_paths() -> Vec<PathBuf> {
-    LIVE_TEMPORARIES
-        .lock()
-        .map(|live| live.clone())
-        .unwrap_or_default()
+    lock_registry(&LIVE_TEMPORARIES).clone()
 }
 
 /// How many candidate names one output may burn through before giving up.
@@ -262,9 +292,7 @@ impl AtomicFile {
         // temporary created here can never be seen as stale by another
         // `create` in this process (review item 1).
         {
-            let mut registry = LIVE_TEMPORARIES
-                .lock()
-                .expect("invariant: live-temporary registry not poisoned");
+            let mut registry = lock_registry(&LIVE_TEMPORARIES);
             sweep_stale_temps(target, &registry);
             for _ in 0..TEMP_ATTEMPTS {
                 let temp = temp_path(target, TEMP_COUNTER.fetch_add(1, Ordering::Relaxed));
@@ -508,6 +536,37 @@ mod tests {
             .collect();
         names.sort();
         names
+    }
+
+    /// doc_v0.7 F-19: a poisoned registry is recovered with its contents, not
+    /// silently replaced by an empty table (which would let a sweep delete
+    /// live temporaries). A local mutex stands in for the process-wide one so
+    /// poisoning never leaks across tests.
+    #[test]
+    fn poisoned_registry_is_recovered_with_its_contents() {
+        let registry = std::sync::Mutex::new(vec![PathBuf::from("kept-temp")]);
+        let poison = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _guard = registry.lock().expect("invariant: first lock");
+            panic!("invariant: poison the local registry");
+        }));
+        assert!(poison.is_err(), "the panic must poison the mutex");
+        assert!(registry.is_poisoned());
+
+        {
+            let mut live = lock_registry(&registry);
+            assert_eq!(live.as_slice(), &[PathBuf::from("kept-temp")]);
+            live.push(PathBuf::from("added-after-poison"));
+        }
+        // The flag stays set, but every later acquisition recovers the same
+        // table rather than starting from an empty snapshot.
+        assert!(registry.is_poisoned());
+        assert_eq!(
+            lock_registry(&registry).as_slice(),
+            &[
+                PathBuf::from("kept-temp"),
+                PathBuf::from("added-after-poison")
+            ]
+        );
     }
 
     #[test]

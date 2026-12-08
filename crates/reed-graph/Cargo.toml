@@ -9,7 +9,6 @@ repository.workspace = true
 
 [dependencies]
 reed-core.workspace = true
-thiserror.workspace = true
 
 [lints]
 workspace = true

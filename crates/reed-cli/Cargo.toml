@@ -12,7 +12,9 @@ build = "build.rs"
 clap.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-reed.workspace = true
+# The CLI is the shipping binary: enable the dense backend so its PCA/DAPC
+# performance does not regress with the facade's dependency-light default.
+reed = { workspace = true, features = ["faer-backend"] }
 rayon.workspace = true
 
 [[bin]]
