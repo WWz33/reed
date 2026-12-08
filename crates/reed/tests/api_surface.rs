@@ -92,24 +92,27 @@ fn budget() -> reed::ThreadBudget {
 #[test]
 fn default_request_emits_window_rows() {
     let vcf = fixture("default.vcf.gz");
-    let request = PopgenRequest {
-        kinds: vec![reed::StatKind::Pi {
+    let request = {
+        let mut __f06_37: PopgenRequest = PopgenRequest::default();
+        __f06_37.kinds = vec![reed::StatKind::Pi {
             group: 0,
             per_bp: false,
-        }],
-        populations: Populations::All,
-        grid: reed::WindowGrid::Bp {
+        }];
+        __f06_37.populations = Populations::All;
+        __f06_37.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        ..PopgenRequest::default()
+        };
+        __f06_37
     };
     assert_eq!(
         request.levels,
-        reed::Levels {
-            window: true,
-            contig: false,
-            genome: false
+        {
+            let mut __f06_38: reed::Levels = reed::Levels::default();
+            __f06_38.window = true;
+            __f06_38.contig = false;
+            __f06_38.genome = false;
+            __f06_38
         },
         "the derived Default must be the window level"
     );
@@ -127,17 +130,18 @@ fn default_request_emits_window_rows() {
 #[test]
 fn readme_library_example_compiles_and_runs() {
     let vcf = fixture("readme.vcf.gz");
-    let request = PopgenRequest {
-        kinds: vec![reed::StatKind::Pi {
+    let request = {
+        let mut __f06_39: PopgenRequest = PopgenRequest::default();
+        __f06_39.kinds = vec![reed::StatKind::Pi {
             group: 0,
             per_bp: false,
-        }],
-        populations: Populations::All,
-        grid: reed::WindowGrid::Bp {
+        }];
+        __f06_39.populations = Populations::All;
+        __f06_39.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        ..PopgenRequest::default()
+        };
+        __f06_39
     };
     let report = run_popgen(
         Some(vcf.as_path()),
@@ -156,14 +160,15 @@ fn readme_library_example_compiles_and_runs() {
 #[test]
 fn to_args_errors_instead_of_panicking_on_unrenderable_kinds() {
     let names = vec!["A".to_string(), "B".to_string()];
-    let request = PopgenRequest {
-        kinds: default_kinds(2),
-        populations: Populations::All,
-        grid: reed::WindowGrid::Bp {
+    let request = {
+        let mut __f06_40: PopgenRequest = PopgenRequest::default();
+        __f06_40.kinds = default_kinds(2);
+        __f06_40.populations = Populations::All;
+        __f06_40.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        ..PopgenRequest::default()
+        };
+        __f06_40
     };
     let err = request
         .to_args(&names)
@@ -171,14 +176,15 @@ fn to_args_errors_instead_of_panicking_on_unrenderable_kinds() {
     assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
 
     // The windowed form still renders.
-    let windowed = PopgenRequest {
-        kinds: reed::window_kinds(2, true, false, false, false, None, None),
-        populations: Populations::All,
-        grid: reed::WindowGrid::Bp {
+    let windowed = {
+        let mut __f06_41: PopgenRequest = PopgenRequest::default();
+        __f06_41.kinds = reed::window_kinds(2, true, false, false, false, None, None);
+        __f06_41.populations = Populations::All;
+        __f06_41.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        ..PopgenRequest::default()
+        };
+        __f06_41
     };
     let args = windowed.to_args(&names).expect("invariant: windowed form");
     assert!(args.contains(&"--pi".to_string()), "{args:?}");
@@ -200,9 +206,10 @@ fn facade_errors_converge_on_reed_error() {
 /// A11-7: a summary-only request is not "empty".
 #[test]
 fn summary_only_report_request_is_not_empty() {
-    let request = StatsReportRequest {
-        summary: true,
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_42: StatsReportRequest = StatsReportRequest::default();
+        __f06_42.summary = true;
+        __f06_42
     };
     assert!(!request.is_empty());
     assert!(StatsReportRequest::default().is_empty());
@@ -221,24 +228,26 @@ fn in_memory_assignment_matches_the_file_form() {
     assert_eq!(names, ["pop1", "pop2"]);
     assert_eq!(masks, [Some(0), Some(1)]);
 
-    let from_memory = PopgenRequest {
-        kinds: vec![reed::StatKind::Pi {
+    let from_memory = {
+        let mut __f06_43: PopgenRequest = PopgenRequest::default();
+        __f06_43.kinds = vec![reed::StatKind::Pi {
             group: 0,
             per_bp: false,
-        }],
-        populations: Populations::Assignment(pairs),
-        grid: reed::WindowGrid::Bp {
+        }];
+        __f06_43.populations = Populations::Assignment(pairs);
+        __f06_43.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        ..PopgenRequest::default()
+        };
+        __f06_43
     };
     let dir = vcf.parent().expect("invariant: dir");
     let pops = dir.join("pops.tsv");
     std::fs::write(&pops, "s0\tpop1\ns1\tpop2\n").expect("invariant: pops");
-    let from_file = PopgenRequest {
-        populations: Populations::File(pops),
-        ..from_memory.clone()
+    let from_file = {
+        let mut __f06_44: PopgenRequest = (from_memory.clone()).clone();
+        __f06_44.populations = Populations::File(pops);
+        __f06_44
     };
     let a = run_popgen(Some(&vcf), &from_memory, &reed::RunContext::idle(&budget()))
         .expect("invariant: memory run");
@@ -257,10 +266,11 @@ fn in_memory_assignment_matches_the_file_form() {
 fn run_reports_is_reachable_from_the_root() {
     let vcf = fixture("reports.vcf.gz");
     let prefix = vcf.parent().expect("invariant: dir").join("out");
-    let request = StatsReportRequest {
-        freq: true,
-        prefix,
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_45: StatsReportRequest = StatsReportRequest::default();
+        __f06_45.freq = true;
+        __f06_45.prefix = prefix;
+        __f06_45
     };
     let outcome = run_stats(Some(&vcf), &request, &reed::RunContext::idle(&budget()))
         .expect("invariant: reports");
@@ -277,9 +287,10 @@ fn run_filter_opened_drives_an_opened_input() {
     let vcf = fixture("filter_opened.vcf.gz");
     let out = vcf.parent().expect("invariant: dir").join("filtered.vcf");
     let opened = reed::open_regions(Some(&vcf), &[]).expect("invariant: open");
-    let opts = reed::FilterOptions {
-        output: Some(out.clone()),
-        ..reed::FilterOptions::default()
+    let opts = {
+        let mut __f06_46: reed::FilterOptions = reed::FilterOptions::default();
+        __f06_46.output = Some(out.clone());
+        __f06_46
     };
     let budget = budget();
     let ctx = reed::RunContext::idle(&budget);
@@ -337,13 +348,14 @@ fn run_distance_bootstrap_is_usable_from_the_library() {
     std::fs::write(&vcf, bgzf(&text)).expect("invariant: fixture");
 
     let run = |prefix: &str| {
-        let request = reed::DistanceRequest {
-            kind: reed::DistanceKind::OneMinusIbs,
-            tree: Some(reed::TreeMethod::Upgma),
-            bootstrap: Some(8),
-            bootstrap_seed: 7,
-            prefix: prefix.to_string(),
-            ..reed::DistanceRequest::default()
+        let request = {
+            let mut __f06_47: reed::DistanceRequest = reed::DistanceRequest::default();
+            __f06_47.kind = reed::DistanceKind::OneMinusIbs;
+            __f06_47.tree = Some(reed::TreeMethod::Upgma);
+            __f06_47.bootstrap = Some(8);
+            __f06_47.bootstrap_seed = 7;
+            __f06_47.prefix = prefix.to_string();
+            __f06_47
         };
         let budget = budget();
         let ctx = reed::RunContext::idle(&budget);

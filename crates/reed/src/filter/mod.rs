@@ -55,6 +55,7 @@ pub use reed_io::write::index::WriteIndex;
 
 /// Run options.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct FilterOptions {
     /// Output path; `None` = stdout (plain VCF).
     pub output: Option<PathBuf>,
@@ -587,11 +588,11 @@ fn run_filter_from_first(
             .as_ref()
             .expect("invariant: --mind always runs the matrix pass0");
         let n_dropped = mind_keep(&rate, &matrix.called, matrix.n_head, &mut keep_vec);
-        sample_rule = Some(reed_filter::funnel::SampleRuleReport {
-            rule: reed_filter::funnel::SAMPLE_MIND.to_string(),
-            threshold: rate.render(),
-            n_dropped,
-        });
+        let mut sample_rule_report = reed_filter::funnel::SampleRuleReport::default();
+        sample_rule_report.rule = reed_filter::funnel::SAMPLE_MIND.to_string();
+        sample_rule_report.threshold = rate.render();
+        sample_rule_report.n_dropped = n_dropped;
+        sample_rule = Some(sample_rule_report);
     }
     let (keep, keep_mask) = build_keep(keep_vec, &header)?;
     let n_samples_out = keep.iter().filter(|&&k| k).count();
@@ -997,41 +998,39 @@ fn run_filter_from_first(
     // ---- report (§11.5) ----
     let funnel_stages = report::funnel_stages(&head_ids, &tail_ids, &funnel);
     let masked_by_rule = report::masked_by_rule(&mask_ids, &funnel);
-    let timing = reed_filter::funnel::TimingReport {
-        threads: budget.threads.max(1),
-        phases: timing_phases
-            .iter()
-            .map(|(name, secs)| ((*name).to_string(), *secs))
-            .collect(),
-        total_secs: t0.elapsed().as_secs_f64(),
-        chunks: timing_chunks,
-        chunks_read: timing_engine.n_chunks_read,
-        worker_busy_secs: timing_engine.worker_busy.as_secs_f64(),
-        reader_secs: timing_engine.reader_time.as_secs_f64(),
-        reduce_secs: timing_engine.reduce_time.as_secs_f64(),
-        reader_wait_secs: timing_engine.reader_wait.as_secs_f64(),
-        reducer_wait_secs: timing_engine.reducer_wait.as_secs_f64(),
-        inflate_secs: timing_engine.inflate_time.as_secs_f64(),
-        job_secs: timing_engine.job_time.as_secs_f64(),
-        deflate_secs: timing_engine.deflate_time.as_secs_f64(),
-        chain_wait_secs: timing_engine.chain_wait.as_secs_f64(),
-        in_flight_peak_bytes: Some(timing_engine.in_flight_peak_bytes),
-    };
-    let report = FilterReport {
-        n_input_records: funnel.n_input,
-        n_output_records: funnel.n_output,
-        n_samples_in: n_samples_in as u32,
-        n_samples_out: n_samples_out as u32,
-        sample_rule,
-        ld_prune: ld_prune_report,
-        funnel: funnel_stages,
-        n_masked_gt: funnel.masked_gt,
-        masked_by_rule,
-        policy_counters: funnel.policy,
-        strategy: strategy.id().to_string(),
-        elapsed_secs: t0.elapsed().as_secs_f64(),
-        timing,
-    };
+    let mut timing = reed_filter::funnel::TimingReport::default();
+    timing.threads = budget.threads.max(1);
+    timing.phases = timing_phases
+        .iter()
+        .map(|(name, secs)| ((*name).to_string(), *secs))
+        .collect();
+    timing.total_secs = t0.elapsed().as_secs_f64();
+    timing.chunks = timing_chunks;
+    timing.chunks_read = timing_engine.n_chunks_read;
+    timing.worker_busy_secs = timing_engine.worker_busy.as_secs_f64();
+    timing.reader_secs = timing_engine.reader_time.as_secs_f64();
+    timing.reduce_secs = timing_engine.reduce_time.as_secs_f64();
+    timing.reader_wait_secs = timing_engine.reader_wait.as_secs_f64();
+    timing.reducer_wait_secs = timing_engine.reducer_wait.as_secs_f64();
+    timing.inflate_secs = timing_engine.inflate_time.as_secs_f64();
+    timing.job_secs = timing_engine.job_time.as_secs_f64();
+    timing.deflate_secs = timing_engine.deflate_time.as_secs_f64();
+    timing.chain_wait_secs = timing_engine.chain_wait.as_secs_f64();
+    timing.in_flight_peak_bytes = Some(timing_engine.in_flight_peak_bytes);
+    let mut report = FilterReport::default();
+    report.n_input_records = funnel.n_input;
+    report.n_output_records = funnel.n_output;
+    report.n_samples_in = n_samples_in as u32;
+    report.n_samples_out = n_samples_out as u32;
+    report.sample_rule = sample_rule;
+    report.ld_prune = ld_prune_report;
+    report.funnel = funnel_stages;
+    report.n_masked_gt = funnel.masked_gt;
+    report.masked_by_rule = masked_by_rule;
+    report.policy_counters = funnel.policy;
+    report.strategy = strategy.id().to_string();
+    report.elapsed_secs = t0.elapsed().as_secs_f64();
+    report.timing = timing;
     if let Some(path) = &opts.timing {
         reed_io::write::atomic::write_atomic(path, report.timing_text())
             .map_err(FilterError::from)?;

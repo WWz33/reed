@@ -46,34 +46,40 @@ fn fixture(dir: &Path) -> std::path::PathBuf {
 }
 
 fn request(folded: bool) -> PopgenRequest {
-    PopgenRequest {
-        kinds: Vec::new(),
-        populations: Populations::All,
-        force_samples: false,
-        grid: reed::WindowGrid::Bp {
+    {
+        let mut __f06_281: PopgenRequest = PopgenRequest::default();
+        __f06_281.kinds = Vec::new();
+        __f06_281.populations = Populations::All;
+        __f06_281.force_samples = false;
+        __f06_281.grid = reed::WindowGrid::Bp {
             size: 1000,
             step: 1000,
-        },
-        levels: Levels {
-            window: false,
-            contig: false,
-            genome: true,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: true,
-        contig_lengths: std::collections::HashMap::new(),
-        layout: None,
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        sfs: Some(SfsRequest {
-            projections: vec![6],
-            folded,
-        }),
-        fstats: None,
-        ld: None,
+        };
+        __f06_281.levels = {
+            let mut __f06_282: Levels = Levels::default();
+            __f06_282.window = false;
+            __f06_282.contig = false;
+            __f06_282.genome = true;
+            __f06_282
+        };
+        __f06_281.window_output = None;
+        __f06_281.compact_window_accumulators = false;
+        __f06_281.skip_empty = true;
+        __f06_281.contig_lengths = std::collections::HashMap::new();
+        __f06_281.layout = None;
+        __f06_281.regions = Vec::new();
+        __f06_281.select = reed::spec::region::SiteSelector::default();
+        __f06_281.keep_samples = None;
+        __f06_281.site = None;
+        __f06_281.sfs = Some({
+            let mut __f06_283: SfsRequest = SfsRequest::default();
+            __f06_283.projections = vec![6];
+            __f06_283.folded = folded;
+            __f06_283
+        });
+        __f06_281.fstats = None;
+        __f06_281.ld = None;
+        __f06_281
     }
 }
 
@@ -250,9 +256,11 @@ fn joint_spectrum_matches_easysfs() {
         std::fs::write(&pops, "s0\tA\ns1\tA\ns2\tB\ns3\tB\n").expect("invariant: pops");
         pops
     });
-    request.sfs = Some(SfsRequest {
-        projections: vec![4, 4],
-        folded: true,
+    request.sfs = Some({
+        let mut __f06_284: SfsRequest = SfsRequest::default();
+        __f06_284.projections = vec![4, 4];
+        __f06_284.folded = true;
+        __f06_284
     });
     let report =
         run_popgen(Some(&vcf), &request, &reed::RunContext::idle(&budget)).expect("invariant: run");
@@ -403,9 +411,11 @@ fn sfs_one_dimensional_and_joint_names_cannot_collide() {
     std::fs::write(&pops, "s0\tA\ns1\tA\ns2\t4\ns3\t4\n").expect("invariant: write pops");
     let mut req = request(false);
     req.populations = Populations::File(pops);
-    req.sfs = Some(SfsRequest {
-        folded: false,
-        projections: vec![4, 4],
+    req.sfs = Some({
+        let mut __f06_285: SfsRequest = SfsRequest::default();
+        __f06_285.folded = false;
+        __f06_285.projections = vec![4, 4];
+        __f06_285
     });
     let report =
         run_popgen(Some(&vcf), &req, &reed::RunContext::idle(&budget)).expect("invariant: run");

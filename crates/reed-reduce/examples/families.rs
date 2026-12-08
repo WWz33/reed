@@ -143,12 +143,10 @@ fn main() {
     );
 
     let st = standardize(&x, Stand::Binom2);
-    let cfg = StreamConfig {
-        k: 2,
-        tol: 1e-10,
-        max_cycles: 200,
-        ..Default::default()
-    };
+    let mut cfg = StreamConfig::default();
+    cfg.k = 2;
+    cfg.tol = 1e-10;
+    cfg.max_cycles = 200;
     let t = Instant::now();
     let s = lanczos_top_k(&st.w, &cfg);
     let scores = Mat::from_fn(s.vectors.rows, s.vectors.cols, |i, c| {
@@ -237,12 +235,10 @@ fn main() {
         t.elapsed().as_secs_f64(),
     );
     let t = Instant::now();
-    let grm_tsne_cfg = TsneConfig {
-        perplexity: 10.0,
-        n_iter: 300,
-        seed: 3,
-        ..Default::default()
-    };
+    let mut grm_tsne_cfg = TsneConfig::default();
+    grm_tsne_cfg.perplexity = 10.0;
+    grm_tsne_cfg.n_iter = 300;
+    grm_tsne_cfg.seed = 3;
     report(
         "grm_tsne",
         &reed_reduce::grm_tsne(&g, &grm_tsne_cfg).expect("grm tsne"),
@@ -250,12 +246,10 @@ fn main() {
         t.elapsed().as_secs_f64(),
     );
     let t = Instant::now();
-    let grm_umap_cfg = UmapConfig {
-        n_neighbors: 10,
-        n_epochs: 200,
-        seed: 7,
-        ..Default::default()
-    };
+    let mut grm_umap_cfg = UmapConfig::default();
+    grm_umap_cfg.n_neighbors = 10;
+    grm_umap_cfg.n_epochs = 200;
+    grm_umap_cfg.seed = 7;
     report(
         "grm_umap",
         &reed_reduce::grm_umap(&g, &grm_umap_cfg),
@@ -302,21 +296,17 @@ fn main() {
     );
 
     // --- nonlinear embeddings ---------------------------------------------
-    let cfg = UmapConfig {
-        n_neighbors: 10,
-        n_epochs: 200,
-        seed: 7,
-        ..Default::default()
-    };
+    let mut cfg = UmapConfig::default();
+    cfg.n_neighbors = 10;
+    cfg.n_epochs = 200;
+    cfg.seed = 7;
     let t = Instant::now();
     report("umap", &umap(&x, &cfg), n_per, t.elapsed().as_secs_f64());
     let perplexity = (x.rows as f64 / 8.0).clamp(5.0, 50.0);
-    let tc = TsneConfig {
-        perplexity,
-        n_iter: 500,
-        seed: 3,
-        ..Default::default()
-    };
+    let mut tc = TsneConfig::default();
+    tc.perplexity = perplexity;
+    tc.n_iter = 500;
+    tc.seed = 3;
     let t = Instant::now();
     report(
         "tsne",

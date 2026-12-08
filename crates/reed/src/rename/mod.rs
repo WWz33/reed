@@ -28,6 +28,7 @@ mod dedup;
 /// The identifier edits (doc_v14 02 §4.2), applied in the fixed order of
 /// §4.3. Every field is empty unless the operator asked for it.
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct RenameSpec {
     /// `-h/--header FILE`: replace the whole header (must keep the samples).
     pub header: Option<PathBuf>,
@@ -111,6 +112,7 @@ impl ChrStyle {
 
 /// The output target (the `-O`/`-o` flags, filter's spellings).
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct RenameOutput {
     /// Output path; `None` = stdout (plain VCF text).
     pub path: Option<PathBuf>,
@@ -129,8 +131,23 @@ pub struct RenameOutput {
     pub write_index: Option<crate::filter::WriteIndex>,
 }
 
+impl Default for RenameOutput {
+    fn default() -> Self {
+        Self {
+            path: None,
+            compressed: false,
+            level: 6,
+            command_line: String::new(),
+            no_version: false,
+            no_command: false,
+            write_index: None,
+        }
+    }
+}
+
 /// What the run did: the files written and the per-plane edit counts.
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct RenameReport {
     /// Files written (empty for stdout).
     pub files: Vec<PathBuf>,

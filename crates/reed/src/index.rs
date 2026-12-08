@@ -37,7 +37,8 @@ fn job(err: reed_io::IoError) -> EngineError {
 }
 
 /// Result of `reed index`.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct IndexOutcome {
     /// Index written.
     pub path: PathBuf,

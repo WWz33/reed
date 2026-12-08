@@ -49,8 +49,10 @@ pub(crate) fn build_sfs_request(
             group_names.len()
         )));
     }
-    Ok(Some(reed::SfsRequest {
-        projections: values,
-        folded: mode == "folded",
+    Ok(Some({
+        let mut __f06_15: reed::SfsRequest = reed::SfsRequest::default();
+        __f06_15.projections = values;
+        __f06_15.folded = mode == "folded";
+        __f06_15
     }))
 }

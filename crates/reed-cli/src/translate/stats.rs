@@ -266,22 +266,24 @@ pub(crate) fn run_stats_cli(args: StatsCli) -> Result<(), reed::Error> {
         args.hist.as_deref(),
         &reed::frontend::tag_table(&facts_header),
     )?;
-    let request = reed::StatsReportRequest {
-        hist,
-        freq: args.freq,
-        hardy: args.hardy,
-        het: args.het,
-        missing: args.missing,
-        depth: args.depth,
-        summary: args.summary,
-        singletons: args.singletons,
-        populations: args
+    let request = {
+        let mut __f06_35: reed::StatsReportRequest = reed::StatsReportRequest::default();
+        __f06_35.hist = hist;
+        __f06_35.freq = args.freq;
+        __f06_35.hardy = args.hardy;
+        __f06_35.het = args.het;
+        __f06_35.missing = args.missing;
+        __f06_35.depth = args.depth;
+        __f06_35.summary = args.summary;
+        __f06_35.singletons = args.singletons;
+        __f06_35.populations = args
             .pop
             .as_deref()
-            .map(|p| reed::Populations::File(std::path::PathBuf::from(p))),
-        force_samples: args.force_samples,
-        select: p.select.clone(),
-        prefix: PathBuf::from(&prefix),
+            .map(|p| reed::Populations::File(std::path::PathBuf::from(p)));
+        __f06_35.force_samples = args.force_samples;
+        __f06_35.select = p.select.clone();
+        __f06_35.prefix = PathBuf::from(&prefix);
+        __f06_35
     };
     let source = p
         .opened

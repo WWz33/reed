@@ -111,15 +111,16 @@ fn run_vcf_cli(args: ConvertCli) -> Result<(), reed::Error> {
     } else {
         crate::params::command_line()
     };
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let request = {
+        let mut __f06_8: ConvertRequest = ConvertRequest::default();
+        __f06_8.targets = vec![ConvertTarget::Vcf {
             compressed,
             level,
             output: args.out.as_deref().and_then(crate::units::output_path),
             command_line,
             no_version: args.no_version,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_8
     };
 
     let budget = ThreadBudget::from_cli(args.threads, args.memory);
@@ -314,10 +315,12 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
                 fasta: args.fasta,
                 nexus: args.nexus,
             },
-            options: PhyloOptions {
-                outgroup: args.outgroup.clone(),
-                resolve_iupac: args.resolve_iupac,
-                write_used_sites: args.write_used_sites,
+            options: {
+                let mut __f06_9: PhyloOptions = PhyloOptions::default();
+                __f06_9.outgroup = args.outgroup.clone();
+                __f06_9.resolve_iupac = args.resolve_iupac;
+                __f06_9.write_used_sites = args.write_used_sites;
+                __f06_9
             },
         });
     }
@@ -340,14 +343,16 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
             collapse_suffix: args.collapse_suffix.clone(),
         });
     }
-    let request = ConvertRequest {
-        targets,
-        prefix: prefix.clone(),
-        populations,
-        force_samples: args.force_samples,
-        keep_samples,
-        min_samples_locus: args.min_samples_locus,
-        seed: 0,
+    let request = {
+        let mut __f06_10: ConvertRequest = ConvertRequest::default();
+        __f06_10.targets = targets;
+        __f06_10.prefix = prefix.clone();
+        __f06_10.populations = populations;
+        __f06_10.force_samples = args.force_samples;
+        __f06_10.keep_samples = keep_samples;
+        __f06_10.min_samples_locus = args.min_samples_locus;
+        __f06_10.seed = 0;
+        __f06_10
     };
 
     let budget = ThreadBudget::from_cli(args.threads, args.memory);

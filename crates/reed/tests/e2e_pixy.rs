@@ -62,19 +62,26 @@ fn pops_two_file() -> std::path::PathBuf {
 }
 
 fn request(invariant: InvariantMode) -> PopgenRequest {
-    PopgenRequest {
-        kinds: window_kinds(2, true, true, false, false, None, None),
-        populations: Populations::File(pops_two_file()),
-        grid: reed::WindowGrid::Bp { size: 10, step: 10 },
-        levels: Levels {
-            window: true,
-            contig: false,
-            genome: false,
-        },
-        skip_empty: false,
-        contig_lengths: HashMap::new(),
-        layout: Some(WindowLayoutOptions { invariant }),
-        ..PopgenRequest::default()
+    {
+        let mut __f06_234: PopgenRequest = PopgenRequest::default();
+        __f06_234.kinds = window_kinds(2, true, true, false, false, None, None);
+        __f06_234.populations = Populations::File(pops_two_file());
+        __f06_234.grid = reed::WindowGrid::Bp { size: 10, step: 10 };
+        __f06_234.levels = {
+            let mut __f06_235: Levels = Levels::default();
+            __f06_235.window = true;
+            __f06_235.contig = false;
+            __f06_235.genome = false;
+            __f06_235
+        };
+        __f06_234.skip_empty = false;
+        __f06_234.contig_lengths = HashMap::new();
+        __f06_234.layout = Some({
+            let mut __f06_1: WindowLayoutOptions = WindowLayoutOptions::default();
+            __f06_1.invariant = invariant;
+            __f06_1
+        });
+        __f06_234
     }
 }
 
@@ -195,8 +202,10 @@ fn writer_emits_pixy_columns_with_na_for_empty_windows() {
         &report,
         &["pop1".to_string(), "pop2".to_string()],
         &kinds,
-        WindowLayoutOptions {
-            invariant: InvariantMode::VariantOnly,
+        {
+            let mut __f06_236: WindowLayoutOptions = WindowLayoutOptions::default();
+            __f06_236.invariant = InvariantMode::VariantOnly;
+            __f06_236
         },
         "reed stats test",
         "test",

@@ -1099,12 +1099,15 @@ mod tests {
     #[test]
     fn convert_args_round_trip() {
         use reed::{ConvertRequest, ConvertTarget, PhyloFormats, PhyloOptions, SfsRequest};
-        let request = ConvertRequest {
-            targets: vec![
+        let request = {
+            let mut __f06_1: ConvertRequest = ConvertRequest::default();
+            __f06_1.targets = vec![
                 ConvertTarget::Sfs {
-                    request: SfsRequest {
-                        projections: vec![6],
-                        folded: true,
+                    request: {
+                        let mut __f06_2: SfsRequest = SfsRequest::default();
+                        __f06_2.projections = vec![6];
+                        __f06_2.folded = true;
+                        __f06_2
                     },
                     int_dtype: true,
                 },
@@ -1114,19 +1117,21 @@ mod tests {
                         fasta: false,
                         nexus: true,
                     },
-                    options: PhyloOptions {
-                        outgroup: Some("s3".into()),
-                        resolve_iupac: true,
-                        write_used_sites: true,
+                    options: {
+                        let mut __f06_3: PhyloOptions = PhyloOptions::default();
+                        __f06_3.outgroup = Some("s3".into());
+                        __f06_3.resolve_iupac = true;
+                        __f06_3.write_used_sites = true;
+                        __f06_3
                     },
                 },
                 ConvertTarget::NexusBin,
                 ConvertTarget::CountMatrix,
                 ConvertTarget::Hapmap,
-            ],
-            prefix: std::path::PathBuf::from("out"),
-            min_samples_locus: Some(7),
-            ..ConvertRequest::default()
+            ];
+            __f06_1.prefix = std::path::PathBuf::from("out");
+            __f06_1.min_samples_locus = Some(7);
+            __f06_1
         };
         let mut argv: Vec<String> = vec!["reed".into(), "convert".into(), "in.vcf".into()];
         argv.extend(request.to_args().expect("to_args"));
@@ -1153,15 +1158,16 @@ mod tests {
     #[test]
     fn convert_vcf_args_round_trip() {
         use reed::{ConvertRequest, ConvertTarget};
-        let request = ConvertRequest {
-            targets: vec![ConvertTarget::Vcf {
+        let request = {
+            let mut __f06_4: ConvertRequest = ConvertRequest::default();
+            __f06_4.targets = vec![ConvertTarget::Vcf {
                 compressed: true,
                 level: 4,
                 output: Some(std::path::PathBuf::from("back.vcf.gz")),
                 command_line: "reed convert in.hmp.txt --vcf".into(),
                 no_version: true,
-            }],
-            ..ConvertRequest::default()
+            }];
+            __f06_4
         };
         let mut argv: Vec<String> = vec!["reed".into(), "convert".into(), "in.hmp.txt".into()];
         argv.extend(request.to_args().expect("to_args"));
@@ -1176,15 +1182,16 @@ mod tests {
         assert!(!convert.phylip && !convert.hapmap && !convert.msa);
 
         // Plain text renders `-O v` and no provenance switch.
-        let plain = ConvertRequest {
-            targets: vec![ConvertTarget::Vcf {
+        let plain = {
+            let mut __f06_5: ConvertRequest = ConvertRequest::default();
+            __f06_5.targets = vec![ConvertTarget::Vcf {
                 compressed: false,
                 level: 6,
                 output: None,
                 command_line: String::new(),
                 no_version: false,
-            }],
-            ..ConvertRequest::default()
+            }];
+            __f06_5
         };
         assert_eq!(plain.to_args().expect("to_args"), vec!["--vcf", "-O", "v"]);
     }
@@ -1194,16 +1201,19 @@ mod tests {
     #[test]
     fn convert_and_stats_sfs_spellings_agree() {
         use reed::{ConvertRequest, ConvertTarget, SfsRequest};
-        let sfs = SfsRequest {
-            projections: vec![20, 20],
-            folded: false,
+        let sfs = {
+            let mut __f06_6: SfsRequest = SfsRequest::default();
+            __f06_6.projections = vec![20, 20];
+            __f06_6.folded = false;
+            __f06_6
         };
-        let convert = ConvertRequest {
-            targets: vec![ConvertTarget::Sfs {
+        let convert = {
+            let mut __f06_7: ConvertRequest = ConvertRequest::default();
+            __f06_7.targets = vec![ConvertTarget::Sfs {
                 request: sfs.clone(),
                 int_dtype: false,
-            }],
-            ..ConvertRequest::default()
+            }];
+            __f06_7
         };
         let convert_args = convert.to_args().expect("to_args");
         assert_eq!(convert_args, vec!["--sfs", "unfolded", "--proj", "20,20"]);

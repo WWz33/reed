@@ -249,6 +249,7 @@ pub fn read_genotype_matrix(
 
 /// Request for [`run_pca`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct PcaRequest {
     /// Number of principal components.
     pub pcs: usize,
@@ -278,7 +279,8 @@ impl Default for PcaRequest {
 }
 
 /// Report of one PCA run.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct PcaReport {
     /// Samples used.
     pub n_samples: usize,
@@ -468,13 +470,11 @@ pub(crate) fn solve(
 
     if chosen == "stream" {
         let st = reed_reduce::pca::standardize(x, stand.lower());
-        let cfg = StreamConfig {
-            k,
-            tol: 1e-10,
-            max_cycles: 200,
-            parallel: par,
-            ..Default::default()
-        };
+        let mut cfg = StreamConfig::default();
+        cfg.k = k;
+        cfg.tol = 1e-10;
+        cfg.max_cycles = 200;
+        cfg.parallel = par;
         let r = lanczos_top_k(&st.w, &cfg);
         if r.max_residual > cfg.tol {
             tracing::warn!(

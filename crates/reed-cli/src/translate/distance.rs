@@ -55,31 +55,33 @@ pub(crate) fn run_distance_cli(args: DistanceCli) -> Result<(), reed::Error> {
     let abort = reed::abort_for(&budget);
     let ctx = reed::RunContext::new(&budget, &abort.signal);
 
-    let request = reed::DistanceRequest {
-        kind,
-        format,
-        stand,
-        missing: if args.mean_impute {
+    let request = {
+        let mut __f06_11: reed::DistanceRequest = reed::DistanceRequest::default();
+        __f06_11.kind = kind;
+        __f06_11.format = format;
+        __f06_11.stand = stand;
+        __f06_11.missing = if args.mean_impute {
             reed::MissingPolicy::MeanImpute
         } else {
             reed::MissingPolicy::Pairwise
-        },
-        unbounded: args.unbounded,
-        nudge: args.nudge,
-        mismatch_count: args.mismatch_count,
-        error_probability: args.error_probability,
-        tree: args
+        };
+        __f06_11.unbounded = args.unbounded;
+        __f06_11.nudge = args.nudge;
+        __f06_11.mismatch_count = args.mismatch_count;
+        __f06_11.error_probability = args.error_probability;
+        __f06_11.tree = args
             .tree
             .as_deref()
             .map(reed::TreeMethod::parse)
             .transpose()
-            .map_err(reed::Error::usage)?,
-        bootstrap: args.bootstrap,
-        bootstrap_seed: args.bootstrap_seed,
-        bootstrap_cutoff: args.bootstrap_cutoff,
-        digits: args.digits,
-        prefix: prefix.to_string(),
-        keep_samples: keep,
+            .map_err(reed::Error::usage)?;
+        __f06_11.bootstrap = args.bootstrap;
+        __f06_11.bootstrap_seed = args.bootstrap_seed;
+        __f06_11.bootstrap_cutoff = args.bootstrap_cutoff;
+        __f06_11.digits = args.digits;
+        __f06_11.prefix = prefix.to_string();
+        __f06_11.keep_samples = keep;
+        __f06_11
     };
     let report = reed::run_distance_opened(opened, &request, &ctx)?;
 

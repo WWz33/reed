@@ -86,24 +86,29 @@ fn pops_file() -> PathBuf {
 }
 
 fn request() -> PopgenRequest {
-    PopgenRequest {
-        kinds: reed::window_kinds(2, true, true, true, false, None, None),
-        populations: Populations::File(pops_file()),
-        grid: reed::WindowGrid::Bp {
+    {
+        let mut __f06_50: PopgenRequest = PopgenRequest::default();
+        __f06_50.kinds = reed::window_kinds(2, true, true, true, false, None, None);
+        __f06_50.populations = Populations::File(pops_file());
+        __f06_50.grid = reed::WindowGrid::Bp {
             size: 1000,
             step: 1000,
-        },
-        levels: Levels {
-            window: true,
-            contig: false,
-            genome: false,
-        },
-        skip_empty: true,
-        contig_lengths: std::collections::HashMap::new(),
-        layout: Some(WindowLayoutOptions {
-            invariant: reed::InvariantMode::VariantOnly,
-        }),
-        ..PopgenRequest::default()
+        };
+        __f06_50.levels = {
+            let mut __f06_51: Levels = Levels::default();
+            __f06_51.window = true;
+            __f06_51.contig = false;
+            __f06_51.genome = false;
+            __f06_51
+        };
+        __f06_50.skip_empty = true;
+        __f06_50.contig_lengths = std::collections::HashMap::new();
+        __f06_50.layout = Some({
+            let mut __f06_52: WindowLayoutOptions = WindowLayoutOptions::default();
+            __f06_52.invariant = reed::InvariantMode::VariantOnly;
+            __f06_52
+        });
+        __f06_50
     }
 }
 
@@ -138,19 +143,21 @@ fn reports_are_identical_across_formats() {
     let dir = dir("reports");
     let bcf_prefix = dir.join("b");
     let vcf_prefix = dir.join("v");
-    let request = |prefix: &Path| reed::StatsReportRequest {
-        freq: true,
-        hardy: true,
-        het: true,
-        missing: true,
-        depth: true,
-        summary: false,
-        hist: Vec::new(),
-        singletons: false,
-        populations: None,
-        force_samples: false,
-        select: reed::spec::region::SiteSelector::default(),
-        prefix: prefix.to_path_buf(),
+    let request = |prefix: &Path| {
+        let mut __f06_53: reed::StatsReportRequest = reed::StatsReportRequest::default();
+        __f06_53.freq = true;
+        __f06_53.hardy = true;
+        __f06_53.het = true;
+        __f06_53.missing = true;
+        __f06_53.depth = true;
+        __f06_53.summary = false;
+        __f06_53.hist = Vec::new();
+        __f06_53.singletons = false;
+        __f06_53.populations = None;
+        __f06_53.force_samples = false;
+        __f06_53.select = reed::spec::region::SiteSelector::default();
+        __f06_53.prefix = prefix.to_path_buf();
+        __f06_53
     };
     reed::run_stats(
         Some(&fixture("fix.bcf")),
@@ -189,34 +196,36 @@ fn reports_are_identical_across_formats() {
 #[test]
 fn bcf_output_round_trips_to_the_same_records() {
     let dir = dir("bcf-out");
-    let spec = FilterSpec {
-        site: reed_filter::spec::SiteRules {
+    let spec = {
+        let mut __f06_54: FilterSpec = FilterSpec::default();
+        __f06_54.site = reed_filter::spec::SiteRules {
             min_qual: Some(50.0),
             ..reed_filter::spec::SiteRules::default()
-        },
-        // The fixture carries a haploid call (chr2:500).
-        policy: reed_filter::spec::PolicyRules {
+        };
+        __f06_54.policy = reed_filter::spec::PolicyRules {
             ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_54
     };
     let run = |input: &Path, out: &Path, bcf: Option<u8>| {
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: if bcf.is_none() { Some(true) } else { None },
-            output_bcf: bcf,
-            no_version: false,
-            no_command: false,
+        let opts = {
+            let mut __f06_55: FilterOptions = FilterOptions::default();
+            __f06_55.output = Some(out.to_path_buf());
+            __f06_55.write_index = reed::WriteIndex::None;
+            __f06_55.compress_level = 1;
+            __f06_55.strategy = None;
+            __f06_55.command_line = "test".into();
+            __f06_55.timing = None;
+            __f06_55.report_json = None;
+            __f06_55.force_samples = false;
+            __f06_55.regions = Vec::new();
+            __f06_55.tmp_dir = None;
+            __f06_55.output_compressed = if bcf.is_none() { Some(true) } else { None };
+            __f06_55.output_bcf = bcf;
+            __f06_55.no_version = false;
+            __f06_55.no_command = false;
+            __f06_55
         };
         run_filter(
             Some(input),
@@ -272,15 +281,16 @@ fn pass_is_declared_even_when_the_input_lacks_it() {
     std::fs::write(&input, &bytes).expect("invariant: write fixture");
 
     let out = dir.join("out.bcf");
-    let opts = FilterOptions {
-        output: Some(out.clone()),
-        write_index: reed::WriteIndex::None,
-        compress_level: 6,
-        command_line: "test".into(),
-        output_bcf: Some(6),
-        no_version: true,
-        no_command: true,
-        ..FilterOptions::default()
+    let opts = {
+        let mut __f06_56: FilterOptions = FilterOptions::default();
+        __f06_56.output = Some(out.clone());
+        __f06_56.write_index = reed::WriteIndex::None;
+        __f06_56.compress_level = 6;
+        __f06_56.command_line = "test".into();
+        __f06_56.output_bcf = Some(6);
+        __f06_56.no_version = true;
+        __f06_56.no_command = true;
+        __f06_56
     };
     run_filter(
         Some(&input),
@@ -356,33 +366,36 @@ fn render_via_reed(path: &Path) -> String {
 fn bcf_output_is_thread_count_independent() {
     let dir = dir("bcf-threads");
     // The fixture carries a haploid call (chr2:500).
-    let spec = FilterSpec {
-        policy: reed_filter::spec::PolicyRules {
+    let spec = {
+        let mut __f06_57: FilterSpec = FilterSpec::default();
+        __f06_57.policy = reed_filter::spec::PolicyRules {
             ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_57
     };
     let run = |threads: usize, out: &Path| {
         let budget = reed::ThreadBudget {
             threads,
             ..reed::ThreadBudget::default()
         };
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: None,
-            output_bcf: Some(1),
-            no_version: false,
-            no_command: false,
+        let opts = {
+            let mut __f06_58: FilterOptions = FilterOptions::default();
+            __f06_58.output = Some(out.to_path_buf());
+            __f06_58.write_index = reed::WriteIndex::None;
+            __f06_58.compress_level = 1;
+            __f06_58.strategy = None;
+            __f06_58.command_line = "test".into();
+            __f06_58.timing = None;
+            __f06_58.report_json = None;
+            __f06_58.force_samples = false;
+            __f06_58.regions = Vec::new();
+            __f06_58.tmp_dir = None;
+            __f06_58.output_compressed = None;
+            __f06_58.output_bcf = Some(1);
+            __f06_58.no_version = false;
+            __f06_58.no_command = false;
+            __f06_58
         };
         run_filter(
             Some(&fixture("fix.bcf")),
@@ -411,38 +424,37 @@ fn bcf_output_is_thread_count_independent() {
 fn af_bounds_match_bcftools_on_the_fixture() {
     let dir = dir("bcf-af");
     let run = |min_af: Option<f64>, max_af: Option<f64>| -> Vec<String> {
-        let spec = FilterSpec {
-            site_after_mask: reed_filter::spec::TailRules {
+        let spec = {
+            let mut __f06_59: FilterSpec = FilterSpec::default();
+            __f06_59.site_after_mask = reed_filter::spec::TailRules {
                 min_af,
                 max_af,
                 ..reed_filter::spec::TailRules::default()
-            },
-            // The fixture carries a haploid call; bcftools accepts it. It
-            // also carries one multiallelic record (chr1:30), which the
-            // filter's default biallelic gate drops; allow it so the
-            // assertions below stay bcftools-comparable.
-            policy: reed_filter::spec::PolicyRules {
+            };
+            __f06_59.policy = reed_filter::spec::PolicyRules {
                 ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
                 multiallelic: reed_filter::spec::MultiallelicPolicy::Allow,
-            },
-            ..FilterSpec::default()
+            };
+            __f06_59
         };
         let out = dir.join("o.vcf.gz");
-        let opts = FilterOptions {
-            output: Some(out.clone()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: Some(true),
-            output_bcf: None,
-            no_version: false,
-            no_command: false,
+        let opts = {
+            let mut __f06_60: FilterOptions = FilterOptions::default();
+            __f06_60.output = Some(out.clone());
+            __f06_60.write_index = reed::WriteIndex::None;
+            __f06_60.compress_level = 1;
+            __f06_60.strategy = None;
+            __f06_60.command_line = "test".into();
+            __f06_60.timing = None;
+            __f06_60.report_json = None;
+            __f06_60.force_samples = false;
+            __f06_60.regions = Vec::new();
+            __f06_60.tmp_dir = None;
+            __f06_60.output_compressed = Some(true);
+            __f06_60.output_bcf = None;
+            __f06_60.no_version = false;
+            __f06_60.no_command = false;
+            __f06_60
         };
         run_filter(
             Some(&fixture("fix.vcf.gz")),
@@ -480,29 +492,32 @@ fn af_bounds_match_bcftools_on_the_fixture() {
 fn chain_framing_is_boundary_independent() {
     let dir = dir("bcf-splits");
     let bytes = inflate_bgzf_bytes(&std::fs::read(fixture("fix.bcf")).expect("invariant: fixture"));
-    let spec = FilterSpec {
-        policy: reed_filter::spec::PolicyRules {
+    let spec = {
+        let mut __f06_61: FilterSpec = FilterSpec::default();
+        __f06_61.policy = reed_filter::spec::PolicyRules {
             ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_61
     };
     let run = |input: &Path, out: &Path| {
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: Some(true),
-            output_bcf: None,
-            no_version: false,
-            no_command: false,
+        let opts = {
+            let mut __f06_62: FilterOptions = FilterOptions::default();
+            __f06_62.output = Some(out.to_path_buf());
+            __f06_62.write_index = reed::WriteIndex::None;
+            __f06_62.compress_level = 1;
+            __f06_62.strategy = None;
+            __f06_62.command_line = "test".into();
+            __f06_62.timing = None;
+            __f06_62.report_json = None;
+            __f06_62.force_samples = false;
+            __f06_62.regions = Vec::new();
+            __f06_62.tmp_dir = None;
+            __f06_62.output_compressed = Some(true);
+            __f06_62.output_bcf = None;
+            __f06_62.no_version = false;
+            __f06_62.no_command = false;
+            __f06_62
         };
         run_filter(
             Some(input),
@@ -532,12 +547,13 @@ fn chain_framing_is_boundary_independent() {
 #[test]
 fn filter_output_is_identical_across_formats() {
     let dir = dir("filter");
-    let spec = FilterSpec {
-        site: reed_filter::spec::SiteRules {
+    let spec = {
+        let mut __f06_63: FilterSpec = FilterSpec::default();
+        __f06_63.site = reed_filter::spec::SiteRules {
             min_qual: Some(50.0),
             ..reed_filter::spec::SiteRules::default()
-        },
-        genotype: reed_filter::spec::GenotypeRules {
+        };
+        __f06_63.genotype = reed_filter::spec::GenotypeRules {
             mask_if: vec![reed_filter::spec::GenotypeMaskRule {
                 field: "DP".into(),
                 when: "< 8".into(),
@@ -545,30 +561,31 @@ fn filter_output_is_identical_across_formats() {
                 depth: true,
             }],
             ..reed_filter::spec::GenotypeRules::default()
-        },
-        // The fixture carries a haploid call (chr2:500).
-        policy: reed_filter::spec::PolicyRules {
+        };
+        __f06_63.policy = reed_filter::spec::PolicyRules {
             ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_63
     };
     let run = |input: &Path, out: &Path| {
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: Some(true),
-            output_bcf: None,
-            no_version: false,
-            no_command: false,
+        let opts = {
+            let mut __f06_64: FilterOptions = FilterOptions::default();
+            __f06_64.output = Some(out.to_path_buf());
+            __f06_64.write_index = reed::WriteIndex::None;
+            __f06_64.compress_level = 1;
+            __f06_64.strategy = None;
+            __f06_64.command_line = "test".into();
+            __f06_64.timing = None;
+            __f06_64.report_json = None;
+            __f06_64.force_samples = false;
+            __f06_64.regions = Vec::new();
+            __f06_64.tmp_dir = None;
+            __f06_64.output_compressed = Some(true);
+            __f06_64.output_bcf = None;
+            __f06_64.no_version = false;
+            __f06_64.no_command = false;
+            __f06_64
         };
         run_filter(
             Some(input),
@@ -623,30 +640,33 @@ fn vcf44_phasing_and_negative_zero_survive_the_round_trip() {
         .filter(|l| !l.starts_with('#'))
         .map(str::to_string)
         .collect();
-    let spec = FilterSpec {
-        policy: reed_filter::spec::PolicyRules {
+    let spec = {
+        let mut __f06_65: FilterSpec = FilterSpec::default();
+        __f06_65.policy = reed_filter::spec::PolicyRules {
             // `|1/0` and `|.` exercise the half-call and haploid paths.
             ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_65
     };
     let run = |input: &Path, out: &Path, bcf: Option<u8>| {
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: bcf.is_none().then_some(true),
-            output_bcf: bcf,
-            no_version: false,
-            no_command: false,
+        let opts = {
+            let mut __f06_66: FilterOptions = FilterOptions::default();
+            __f06_66.output = Some(out.to_path_buf());
+            __f06_66.write_index = reed::WriteIndex::None;
+            __f06_66.compress_level = 1;
+            __f06_66.strategy = None;
+            __f06_66.command_line = "test".into();
+            __f06_66.timing = None;
+            __f06_66.report_json = None;
+            __f06_66.force_samples = false;
+            __f06_66.regions = Vec::new();
+            __f06_66.tmp_dir = None;
+            __f06_66.output_compressed = bcf.is_none().then_some(true);
+            __f06_66.output_bcf = bcf;
+            __f06_66.no_version = false;
+            __f06_66.no_command = false;
+            __f06_66
         };
         run_filter(
             Some(input),
@@ -683,30 +703,33 @@ fn vcf44_phasing_and_negative_zero_survive_the_round_trip() {
 #[test]
 fn sketch_path_rejects_bcf_output() {
     let dir = dir("sketch-bcf");
-    let spec = FilterSpec {
-        mind: Some(reed_filter::spec::MissingRate::from_f64(0.1).expect("invariant: rate")),
-        // The fixture carries a haploid call (chr2:500).
-        policy: reed_filter::spec::PolicyRules {
+    let spec = {
+        let mut __f06_67: FilterSpec = FilterSpec::default();
+        __f06_67.mind =
+            Some(reed_filter::spec::MissingRate::from_f64(0.1).expect("invariant: rate"));
+        __f06_67.policy = reed_filter::spec::PolicyRules {
             ploidy: reed_filter::spec::PloidyPolicy::AllowHaploid,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_67
     };
-    let opts = FilterOptions {
-        output: Some(dir.join("x.bcf")),
-        write_index: reed::WriteIndex::None,
-        compress_level: 1,
-        strategy: None,
-        command_line: "test".into(),
-        timing: None,
-        report_json: None,
-        force_samples: false,
-        regions: Vec::new(),
-        tmp_dir: None,
-        output_compressed: None,
-        output_bcf: Some(6),
-        no_version: false,
-        no_command: false,
+    let opts = {
+        let mut __f06_68: FilterOptions = FilterOptions::default();
+        __f06_68.output = Some(dir.join("x.bcf"));
+        __f06_68.write_index = reed::WriteIndex::None;
+        __f06_68.compress_level = 1;
+        __f06_68.strategy = None;
+        __f06_68.command_line = "test".into();
+        __f06_68.timing = None;
+        __f06_68.report_json = None;
+        __f06_68.force_samples = false;
+        __f06_68.regions = Vec::new();
+        __f06_68.tmp_dir = None;
+        __f06_68.output_compressed = None;
+        __f06_68.output_bcf = Some(6);
+        __f06_68.no_version = false;
+        __f06_68.no_command = false;
+        __f06_68
     };
     let err = run_filter(
         Some(&fixture("fix.vcf.gz")),
@@ -737,21 +760,23 @@ fn bcf_header_at_a_block_boundary_decodes() {
     let dir = dir("boundary");
     let spec = FilterSpec::default();
     let run = |name: &str, out: &Path| {
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: None,
-            output_bcf: None,
-            no_version: true,
-            no_command: true,
+        let opts = {
+            let mut __f06_69: FilterOptions = FilterOptions::default();
+            __f06_69.output = Some(out.to_path_buf());
+            __f06_69.write_index = reed::WriteIndex::None;
+            __f06_69.compress_level = 1;
+            __f06_69.strategy = None;
+            __f06_69.command_line = "test".into();
+            __f06_69.timing = None;
+            __f06_69.report_json = None;
+            __f06_69.force_samples = false;
+            __f06_69.regions = Vec::new();
+            __f06_69.tmp_dir = None;
+            __f06_69.output_compressed = None;
+            __f06_69.output_bcf = None;
+            __f06_69.no_version = true;
+            __f06_69.no_command = true;
+            __f06_69
         };
         run_filter(
             Some(&fixture(name)),
@@ -787,21 +812,23 @@ fn bcf_contig_idx_wins_over_line_order() {
     let dir = dir("idx");
     let spec = FilterSpec::default();
     let run = |name: &str, out: &Path| {
-        let opts = FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: reed::WriteIndex::None,
-            compress_level: 1,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: None,
-            output_bcf: None,
-            no_version: true,
-            no_command: true,
+        let opts = {
+            let mut __f06_70: FilterOptions = FilterOptions::default();
+            __f06_70.output = Some(out.to_path_buf());
+            __f06_70.write_index = reed::WriteIndex::None;
+            __f06_70.compress_level = 1;
+            __f06_70.strategy = None;
+            __f06_70.command_line = "test".into();
+            __f06_70.timing = None;
+            __f06_70.report_json = None;
+            __f06_70.force_samples = false;
+            __f06_70.regions = Vec::new();
+            __f06_70.tmp_dir = None;
+            __f06_70.output_compressed = None;
+            __f06_70.output_bcf = None;
+            __f06_70.no_version = true;
+            __f06_70.no_command = true;
+            __f06_70
         };
         run_filter(
             Some(&fixture(name)),
@@ -849,13 +876,14 @@ fn bcf_output_preserves_explicit_contig_idx() {
     )
     .expect("invariant: input");
     let output = dir.join("out.bcf");
-    let opts = FilterOptions {
-        output: Some(output.clone()),
-        write_index: reed::WriteIndex::Csi,
-        output_bcf: Some(1),
-        no_version: true,
-        no_command: true,
-        ..FilterOptions::default()
+    let opts = {
+        let mut __f06_71: FilterOptions = FilterOptions::default();
+        __f06_71.output = Some(output.clone());
+        __f06_71.write_index = reed::WriteIndex::Csi;
+        __f06_71.output_bcf = Some(1);
+        __f06_71.no_version = true;
+        __f06_71.no_command = true;
+        __f06_71
     };
     run_filter(
         Some(&input),
@@ -875,18 +903,19 @@ fn bcf_output_preserves_explicit_contig_idx() {
     // The same dictionary order must drive the output CSI: a region read
     // through it must not see a record from the other contig.
     let region_out = dir.join("region.vcf");
-    let region_opts = FilterOptions {
-        output: Some(region_out.clone()),
-        write_index: reed::WriteIndex::None,
-        output_compressed: Some(false),
-        no_version: true,
-        no_command: true,
-        regions: vec![reed_io::chunk::region::Region {
+    let region_opts = {
+        let mut __f06_72: FilterOptions = FilterOptions::default();
+        __f06_72.output = Some(region_out.clone());
+        __f06_72.write_index = reed::WriteIndex::None;
+        __f06_72.output_compressed = Some(false);
+        __f06_72.no_version = true;
+        __f06_72.no_command = true;
+        __f06_72.regions = vec![reed_io::chunk::region::Region {
             contig: "chr1".into(),
             start1: None,
             end1: None,
-        }],
-        ..FilterOptions::default()
+        }];
+        __f06_72
     };
     run_filter(
         Some(&output),
@@ -963,21 +992,23 @@ fn bcf_dp_mask_falls_back_to_ad() {
     std::fs::write(&vcf, reblock(format!("{header}{records}").as_bytes(), 128))
         .expect("invariant: fixture");
 
-    let opts = |out: &Path, bcf: Option<u8>| FilterOptions {
-        output: Some(out.to_path_buf()),
-        write_index: reed::WriteIndex::None,
-        compress_level: 1,
-        strategy: None,
-        command_line: "test".into(),
-        timing: None,
-        report_json: None,
-        force_samples: false,
-        regions: Vec::new(),
-        tmp_dir: None,
-        output_compressed: if bcf.is_none() { Some(true) } else { None },
-        output_bcf: bcf,
-        no_version: false,
-        no_command: false,
+    let opts = |out: &Path, bcf: Option<u8>| {
+        let mut __f06_73: FilterOptions = FilterOptions::default();
+        __f06_73.output = Some(out.to_path_buf());
+        __f06_73.write_index = reed::WriteIndex::None;
+        __f06_73.compress_level = 1;
+        __f06_73.strategy = None;
+        __f06_73.command_line = "test".into();
+        __f06_73.timing = None;
+        __f06_73.report_json = None;
+        __f06_73.force_samples = false;
+        __f06_73.regions = Vec::new();
+        __f06_73.tmp_dir = None;
+        __f06_73.output_compressed = if bcf.is_none() { Some(true) } else { None };
+        __f06_73.output_bcf = bcf;
+        __f06_73.no_version = false;
+        __f06_73.no_command = false;
+        __f06_73
     };
     // Encode the fixture as BCF with a no-op spec.
     let bcf = dir.join("in.bcf");
@@ -989,8 +1020,9 @@ fn bcf_dp_mask_falls_back_to_ad() {
     )
     .expect("invariant: BCF encode");
     // Mask the BCF input by the AD depth.
-    let spec = FilterSpec {
-        genotype: GenotypeRules {
+    let spec = {
+        let mut __f06_74: FilterSpec = FilterSpec::default();
+        __f06_74.genotype = GenotypeRules {
             mask_if: vec![GenotypeMaskRule {
                 field: "DP".into(),
                 when: "< 10".into(),
@@ -998,8 +1030,8 @@ fn bcf_dp_mask_falls_back_to_ad() {
                 depth: true,
             }],
             ..GenotypeRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_74
     };
     let out = dir.join("masked.vcf.gz");
     run_filter(
@@ -1053,13 +1085,14 @@ fn bcf_index_reference_table_follows_the_record_tid_space() {
     )
     .expect("invariant: input");
     let output = dir.join("out.bcf");
-    let opts = FilterOptions {
-        output: Some(output.clone()),
-        write_index: reed::WriteIndex::Csi,
-        output_bcf: Some(1),
-        no_version: true,
-        no_command: true,
-        ..FilterOptions::default()
+    let opts = {
+        let mut __f06_75: FilterOptions = FilterOptions::default();
+        __f06_75.output = Some(output.clone());
+        __f06_75.write_index = reed::WriteIndex::Csi;
+        __f06_75.output_bcf = Some(1);
+        __f06_75.no_version = true;
+        __f06_75.no_command = true;
+        __f06_75
     };
     run_filter(
         Some(&input),

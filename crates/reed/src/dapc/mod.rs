@@ -27,6 +27,7 @@ use crate::pca::read_genotype_matrix;
 
 /// Request for [`run_dapc`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct DapcRequest {
     /// Principal components to retain; `None` keeps `min(n_samples - 1, 50)`.
     pub n_pca: Option<usize>,
@@ -53,6 +54,7 @@ pub struct DapcRequest {
 
 /// Cross-validation settings (`--xval`).
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct XvalRequest {
     /// Repetitions per candidate component count.
     pub n_rep: usize,
@@ -96,7 +98,8 @@ impl Default for DapcRequest {
 }
 
 /// Report of one DAPC run.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct DapcReport {
     /// Samples analysed.
     pub n_samples: usize,
@@ -119,7 +122,8 @@ pub struct DapcReport {
 }
 
 /// The cross-validation result attached to a [`DapcReport`].
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct XvalOutcome {
     /// `(n_pca, mean success)` per candidate, ascending.
     pub candidates: Vec<(usize, f64)>,
@@ -279,12 +283,11 @@ pub fn run_dapc_opened(
     // final model is fitted with that many components.
     let mut xval_outcome = None;
     let n_pca = if let Some(xr) = &request.xval {
-        let cfg = reed_reduce::xval::XvalConfig {
-            training_set: xr.training_set,
-            n_rep: xr.n_rep,
-            result: xr.result.lower(),
-            seed: xr.seed,
-        };
+        let mut cfg = reed_reduce::xval::XvalConfig::default();
+        cfg.training_set = xr.training_set;
+        cfg.n_rep = xr.n_rep;
+        cfg.result = xr.result.lower();
+        cfg.seed = xr.seed;
         let candidates = match &xr.n_pca {
             Some(list) => list.clone(),
             None => reed_reduce::xval::candidate_counts(n_pca),

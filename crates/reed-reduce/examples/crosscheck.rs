@@ -149,24 +149,20 @@ fn main() {
     // --- UMAP -------------------------------------------------------------
     let (a, b) = find_ab_params(1.0, 0.1);
     println!("umap find_ab_params(1.0, 0.1) = ({a:.9}, {b:.9})");
-    let cfg = UmapConfig {
-        n_neighbors: 10,
-        n_epochs: 200,
-        seed: 7,
-        ..Default::default()
-    };
+    let mut cfg = UmapConfig::default();
+    cfg.n_neighbors = 10;
+    cfg.n_epochs = 200;
+    cfg.seed = 7;
     let fg = fuzzy_simplicial_set(&x, &cfg);
     let nnz = fg.weights.data.iter().filter(|v| **v > 0.0).count();
     println!("umap fuzzy graph: {} non-zeros", nnz);
     report("umap", &umap(&x, &cfg), n_per);
 
     // --- others -----------------------------------------------------------
-    let tc = TsneConfig {
-        perplexity: 10.0,
-        n_iter: 300,
-        seed: 3,
-        ..Default::default()
-    };
+    let mut tc = TsneConfig::default();
+    tc.perplexity = 10.0;
+    tc.n_iter = 300;
+    tc.seed = 3;
     report("tsne", &tsne(&x, &tc).expect("tsne"), n_per);
     report("lle", &lle(&x, 8, 2), n_per);
     let (w, h) = nmf(&x, 3, 200, 1);

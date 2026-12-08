@@ -236,18 +236,14 @@ fn main() {
             let w_raw = reed_reduce::graph::knn_graph(&x, 10, 0.0);
             let w_grm = reed_reduce::grm_knn_weights(&grm, 10);
 
-            let tsne_cfg = TsneConfig {
-                perplexity: 10.0,
-                n_iter: 400,
-                seed: 3,
-                ..Default::default()
-            };
-            let umap_cfg = UmapConfig {
-                n_neighbors: 10,
-                n_epochs: 250,
-                seed: 7,
-                ..Default::default()
-            };
+            let mut tsne_cfg = TsneConfig::default();
+            tsne_cfg.perplexity = 10.0;
+            tsne_cfg.n_iter = 400;
+            tsne_cfg.seed = 3;
+            let mut umap_cfg = UmapConfig::default();
+            umap_cfg.n_neighbors = 10;
+            umap_cfg.n_epochs = 250;
+            umap_cfg.seed = 7;
 
             let pairs: Vec<(&str, Mat, Mat)> = vec![
                 ("pca", pca_dense(&x, 2).scores(), pca_dense(&x, 2).scores()),

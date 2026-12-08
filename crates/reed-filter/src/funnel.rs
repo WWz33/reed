@@ -43,6 +43,7 @@ pub struct MaskedBy {
 /// O10; doc_v4 03 A4-5 extends the engine side). The CLI renders this for
 /// `--timing FILE` and for `--verbosity 2`, so the driver never prints.
 #[derive(Clone, Debug, Default, Serialize)]
+#[non_exhaustive]
 pub struct TimingReport {
     /// Worker threads the run used.
     pub threads: usize,
@@ -80,7 +81,8 @@ pub struct TimingReport {
 /// The dynamic sample rule's outcome (`sample.mind`, doc_v4
 /// 02-cli-semantics.md §5.3). The funnel stages count records, so the
 /// sample-level rule reports separately instead of posing as a stage.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[non_exhaustive]
 pub struct SampleRuleReport {
     /// The stable rule id (`sample.mind`).
     pub rule: RuleId,
@@ -91,7 +93,8 @@ pub struct SampleRuleReport {
 }
 
 /// The run report (§11.5).
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Default, Serialize)]
+#[non_exhaustive]
 pub struct FilterReport {
     /// Records read by the final pass (the funnel input).
     pub n_input_records: u64,

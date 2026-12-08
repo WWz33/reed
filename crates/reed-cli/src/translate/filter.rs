@@ -456,21 +456,23 @@ pub(crate) fn run_filter_cli(cli: FilterCli) -> Result<(), reed::Error> {
             ));
         }
     }
-    let opts = reed::FilterOptions {
-        output,
-        write_index: reed::WriteIndex::parse(write_index.as_deref())?,
-        compress_level,
-        strategy,
-        command_line,
-        timing: cli.timing.as_ref().map(PathBuf::from),
-        report_json: report.as_ref().map(PathBuf::from),
-        force_samples: *force_samples,
-        regions,
-        tmp_dir: cli.tmp_dir.as_ref().map(PathBuf::from),
-        output_compressed,
-        output_bcf,
-        no_version: *no_version,
-        no_command: cli.no_command,
+    let opts = {
+        let mut __f06_12: reed::FilterOptions = reed::FilterOptions::default();
+        __f06_12.output = output;
+        __f06_12.write_index = reed::WriteIndex::parse(write_index.as_deref())?;
+        __f06_12.compress_level = compress_level;
+        __f06_12.strategy = strategy;
+        __f06_12.command_line = command_line;
+        __f06_12.timing = cli.timing.as_ref().map(PathBuf::from);
+        __f06_12.report_json = report.as_ref().map(PathBuf::from);
+        __f06_12.force_samples = *force_samples;
+        __f06_12.regions = regions;
+        __f06_12.tmp_dir = cli.tmp_dir.as_ref().map(PathBuf::from);
+        __f06_12.output_compressed = output_compressed;
+        __f06_12.output_bcf = output_bcf;
+        __f06_12.no_version = *no_version;
+        __f06_12.no_command = cli.no_command;
+        __f06_12
     };
     tracing::debug!(threads = budget.threads, strategy = ?strategy, "reed filter starting");
     let report = reed::run_filter(input_file.as_deref(), &spec, &opts, &ctx)?;
@@ -767,8 +769,9 @@ mod tests {
     #[test]
     fn closed_mask_bounds_replay_without_changing_the_mask() {
         use reed::spec::{GenotypeMaskRule, GenotypeRules, OnMissing};
-        let spec = FilterSpec {
-            genotype: GenotypeRules {
+        let spec = {
+            let mut __f06_13: FilterSpec = FilterSpec::default();
+            __f06_13.genotype = GenotypeRules {
                 mask_if: vec![GenotypeMaskRule {
                     field: "DP".into(),
                     when: "<= 3".into(),
@@ -776,8 +779,8 @@ mod tests {
                     depth: true,
                 }],
                 ..GenotypeRules::default()
-            },
-            ..FilterSpec::default()
+            };
+            __f06_13
         };
         let rendered = spec.to_args();
         let pairs: Vec<(&str, &str)> = rendered
@@ -806,12 +809,13 @@ mod tests {
     fn no_update_renders_only_when_set() {
         let base = FilterSpec::default();
         assert!(!base.to_args().contains(&"-I".to_string()));
-        let spec = FilterSpec {
-            recompute: reed::spec::RecomputeSpec {
+        let spec = {
+            let mut __f06_14: FilterSpec = FilterSpec::default();
+            __f06_14.recompute = reed::spec::RecomputeSpec {
                 no_update: true,
                 ..reed::spec::RecomputeSpec::default()
-            },
-            ..FilterSpec::default()
+            };
+            __f06_14
         };
         assert!(spec.to_args().contains(&"-I".to_string()));
     }

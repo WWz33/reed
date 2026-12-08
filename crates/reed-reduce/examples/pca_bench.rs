@@ -99,11 +99,9 @@ fn main() {
     }
 
     if mode == "lanczos" || mode == "both" {
-        let cfg = LanczosConfig {
-            k,
-            block: 8,
-            ..Default::default()
-        };
+        let mut cfg = LanczosConfig::default();
+        cfg.k = k;
+        cfg.block = 8;
         let t = Instant::now();
         let part = lanczos_top_k(&st.w, &cfg);
         let secs = t.elapsed().as_secs_f64();

@@ -22,6 +22,7 @@ use crate::tree::{Tree, nj, upgma};
 
 /// Bootstrap configuration.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct BootstrapConfig {
     /// Replicates.
     pub replicates: usize,
@@ -42,7 +43,8 @@ impl Default for BootstrapConfig {
 }
 
 /// Bootstrap outcome for one tree.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct BootstrapReport {
     /// Support percentage per internal node, in the same order as
     /// [`Tree::node_labels`] would be filled: ascending node id. The root is

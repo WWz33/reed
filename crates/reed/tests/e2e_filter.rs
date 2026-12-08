@@ -142,11 +142,10 @@ fn gold_spec() -> FilterSpec {
         GenotypeMaskRule, GenotypeRules, InfoPredicate, MissingRate, OnMissing, RecomputeSpec,
         SiteRules, TailRules,
     };
-    FilterSpec {
-        // s3 is missing in 98% of the records; s1's `--min-dp` mask leaves it
-        // at exactly 0.1 (the boundary is kept).
-        mind: Some(MissingRate::parse("0.1").expect("valid")),
-        site: SiteRules {
+    {
+        let mut __f06_144: FilterSpec = FilterSpec::default();
+        __f06_144.mind = Some(MissingRate::parse("0.1").expect("valid"));
+        __f06_144.site = SiteRules {
             variant_class: vec!["snv".into()],
             max_alt_alleles: Some(1),
             require_filter: vec!["PASS".into()],
@@ -166,8 +165,8 @@ fn gold_spec() -> FilterSpec {
             })
             .collect(),
             ..SiteRules::default()
-        },
-        genotype: GenotypeRules {
+        };
+        __f06_144.genotype = GenotypeRules {
             mask_if: [("DP", "< 5"), ("DP", "> 100"), ("GQ", "< 20")]
                 .iter()
                 .map(|(field, when)| GenotypeMaskRule {
@@ -180,14 +179,14 @@ fn gold_spec() -> FilterSpec {
                 })
                 .collect(),
             ..GenotypeRules::default()
-        },
-        site_after_mask: TailRules {
+        };
+        __f06_144.site_after_mask = TailRules {
             max_missing: Some(MissingRate::parse("0.5").expect("valid")),
             min_maf: Some(0.05),
             ..TailRules::default()
-        },
-        recompute: RecomputeSpec::all(),
-        ..FilterSpec::default()
+        };
+        __f06_144.recompute = RecomputeSpec::all();
+        __f06_144
     }
 }
 
@@ -195,21 +194,23 @@ fn options(
     strategy: Option<reed_filter::plan::ExecStrategy>,
     out: &std::path::Path,
 ) -> FilterOptions {
-    FilterOptions {
-        output: Some(out.to_path_buf()),
-        write_index: reed::WriteIndex::None,
-        compress_level: 6,
-        strategy,
-        command_line: "test".to_string(),
-        timing: None,
-        report_json: None,
-        force_samples: false,
-        regions: Vec::new(),
-        tmp_dir: None,
-        output_compressed: None,
-        output_bcf: None,
-        no_version: false,
-        no_command: false,
+    {
+        let mut __f06_145: FilterOptions = FilterOptions::default();
+        __f06_145.output = Some(out.to_path_buf());
+        __f06_145.write_index = reed::WriteIndex::None;
+        __f06_145.compress_level = 6;
+        __f06_145.strategy = strategy;
+        __f06_145.command_line = "test".to_string();
+        __f06_145.timing = None;
+        __f06_145.report_json = None;
+        __f06_145.force_samples = false;
+        __f06_145.regions = Vec::new();
+        __f06_145.tmp_dir = None;
+        __f06_145.output_compressed = None;
+        __f06_145.output_bcf = None;
+        __f06_145.no_version = false;
+        __f06_145.no_command = false;
+        __f06_145
     }
 }
 
@@ -350,8 +351,9 @@ fn mask_default_on_missing_is_keep() {
     use reed_filter::spec::{GenotypeMaskRule, GenotypeRules};
     // The mask default is Keep at the spec level (§11.1): a missing DP/GQ
     // never masks (plink2 semantics), and the compiler accepts it.
-    let spec = FilterSpec {
-        genotype: GenotypeRules {
+    let spec = {
+        let mut __f06_146: FilterSpec = FilterSpec::default();
+        __f06_146.genotype = GenotypeRules {
             mask_if: vec![GenotypeMaskRule {
                 field: "DP".into(),
                 when: "< 5".into(),
@@ -359,8 +361,8 @@ fn mask_default_on_missing_is_keep() {
                 depth: true,
             }],
             ..GenotypeRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_146
     };
     assert_eq!(spec.genotype.mask_if[0].on_missing, OnMissing::Keep);
     let dir_path = write_fixture("maskdefault", 5);
@@ -496,13 +498,14 @@ fn mind_strategy_reads_the_run_budget() {
             depth: false,
         })
         .collect();
-    let spec = FilterSpec {
-        mind: Some(reed_filter::spec::MissingRate::parse("0.5").expect("valid")),
-        genotype: reed_filter::spec::GenotypeRules {
+    let spec = {
+        let mut __f06_147: FilterSpec = FilterSpec::default();
+        __f06_147.mind = Some(reed_filter::spec::MissingRate::parse("0.5").expect("valid"));
+        __f06_147.genotype = reed_filter::spec::GenotypeRules {
             mask_if: rules,
             set_gts: None,
-        },
-        ..FilterSpec::default()
+        };
+        __f06_147
     };
     let small = options(None, &dir.join("budget-small.vcf.gz"));
     let small_budget = reed::ThreadBudget {
@@ -591,8 +594,9 @@ fn mask_attribution_is_strategy_invariant_with_overlapping_rules() {
         .to_path_buf();
     // The fixture's s1 has DP=3 and s0 DP=150 at some records: DP=3 fires
     // both `DP < 5` and `FMT/DP < 10`.
-    let spec = FilterSpec {
-        genotype: GenotypeRules {
+    let spec = {
+        let mut __f06_148: FilterSpec = FilterSpec::default();
+        __f06_148.genotype = GenotypeRules {
             set_gts: Some(".".into()),
             mask_if: vec![GenotypeMaskRule {
                 field: "DP".into(),
@@ -600,12 +604,12 @@ fn mask_attribution_is_strategy_invariant_with_overlapping_rules() {
                 on_missing: OnMissing::Keep,
                 depth: true,
             }],
-        },
-        site_after_mask: TailRules {
+        };
+        __f06_148.site_after_mask = TailRules {
             exclude: vec!["FMT/DP<10".into()],
             ..TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_148
     };
     let single = run_filter(
         Some(dir_path.as_path()),
@@ -662,21 +666,23 @@ mod write_index {
     }
 
     fn opts(out: &std::path::Path, index: reed::WriteIndex) -> FilterOptions {
-        FilterOptions {
-            output: Some(out.to_path_buf()),
-            write_index: index,
-            compress_level: 6,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: None,
-            output_bcf: None,
-            no_version: false,
-            no_command: false,
+        {
+            let mut __f06_149: FilterOptions = FilterOptions::default();
+            __f06_149.output = Some(out.to_path_buf());
+            __f06_149.write_index = index;
+            __f06_149.compress_level = 6;
+            __f06_149.strategy = None;
+            __f06_149.command_line = "test".into();
+            __f06_149.timing = None;
+            __f06_149.report_json = None;
+            __f06_149.force_samples = false;
+            __f06_149.regions = Vec::new();
+            __f06_149.tmp_dir = None;
+            __f06_149.output_compressed = None;
+            __f06_149.output_bcf = None;
+            __f06_149.no_version = false;
+            __f06_149.no_command = false;
+            __f06_149
         }
     }
 
@@ -920,15 +926,16 @@ Chr01\t2\t.\tA\tG,T\t50\tPASS\tQD=10;FS=1;MQ=60;SOR=1\tGT:DP:GQ\t1/2:30:99\t0/0:
     let path = dir.join("in.vcf.gz");
     std::fs::write(&path, bgzf(&body, 128)).expect("invariant: write");
     let out = dir.join("o.vcf.gz");
-    let spec = FilterSpec {
-        policy: PolicyRules {
+    let spec = {
+        let mut __f06_150: FilterSpec = FilterSpec::default();
+        __f06_150.policy = PolicyRules {
             ploidy: PloidyPolicy::AllowHaploid,
             // The ALT=G,T record must pass the biallelic gate (doc_v25
             // V25-01: an allele index >= 2 now requires the record to
             // declare that allele).
             multiallelic: reed_filter::spec::MultiallelicPolicy::Allow,
-        },
-        ..FilterSpec::default()
+        };
+        __f06_150
     };
     let report = run_filter(
         Some(&path),
@@ -1027,16 +1034,17 @@ fn subset_fill_tags_keeps_registry_order() {
 
     use reed_filter::spec::RecomputeSpec;
     use reed_filter::spec::cohort::{SampleList, SampleSelect};
-    let spec = FilterSpec {
-        sample_select: Some(SampleSelect {
+    let spec = {
+        let mut __f06_151: FilterSpec = FilterSpec::default();
+        __f06_151.sample_select = Some(SampleSelect {
             keep: Some(SampleList::Names(vec!["s0".into()])),
             remove: None,
-        }),
-        recompute: RecomputeSpec {
+        });
+        __f06_151.recompute = RecomputeSpec {
             tags: vec!["MAF".into()],
             ..RecomputeSpec::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_151
     };
     let out = dir.join("out.vcf.gz");
     run_filter(
@@ -1148,13 +1156,14 @@ Chr01\t2\t.\tA\tG\t50\tPASS\tQD=10;FS=1;MQ=60;SOR=1;AC=1;AN=4\tGT\t0/1\t0/1\t0/0
     // 1. `-s s0,s1 -I`: the subset changed, but AC/AN must keep the input
     //    values (AC=3, AN=4), not the recomputed ones (AC=3? see below) and
     //    definitely not be deleted.
-    let spec = FilterSpec {
-        sample_select: Some(subset()),
-        recompute: RecomputeSpec {
+    let spec = {
+        let mut __f06_152: FilterSpec = FilterSpec::default();
+        __f06_152.sample_select = Some(subset());
+        __f06_152.recompute = RecomputeSpec {
             no_update: true,
             ..RecomputeSpec::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_152
     };
     let out = dir.join("keep.vcf.gz");
     run_filter(
@@ -1176,15 +1185,16 @@ Chr01\t2\t.\tA\tG\t50\tPASS\tQD=10;FS=1;MQ=60;SOR=1;AC=1;AN=4\tGT\t0/1\t0/1\t0/0
 
     // 2. `-s s0,s1 -I -x ''` is equivalent for AC/AN (the empty -x list
     //    drops nothing).
-    let spec_empty_x = FilterSpec {
-        sample_select: Some(subset()),
-        recompute: RecomputeSpec {
+    let spec_empty_x = {
+        let mut __f06_153: FilterSpec = FilterSpec::default();
+        __f06_153.sample_select = Some(subset());
+        __f06_153.recompute = RecomputeSpec {
             no_update: true,
             drop_stale: Vec::new(),
             drop_stale_explicit: true,
             ..RecomputeSpec::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_153
     };
     let out2 = dir.join("keep-empty-x.vcf.gz");
     run_filter(
@@ -1209,12 +1219,13 @@ Chr01\t2\t.\tA\tG\t50\tPASS\tQD=10;FS=1;MQ=60;SOR=1;AC=1;AN=4\tGT\t0/1\t0/1\t0/0
     );
 
     // 3. The update (no -I) recomputes AC/AN from the subset GT.
-    let spec_update = FilterSpec {
-        sample_select: Some(SampleSelect {
+    let spec_update = {
+        let mut __f06_154: FilterSpec = FilterSpec::default();
+        __f06_154.sample_select = Some(SampleSelect {
             keep: Some(SampleList::Names(vec!["s0".into()])),
             remove: None,
-        }),
-        ..FilterSpec::default()
+        });
+        __f06_154
     };
     let out3 = dir.join("update.vcf.gz");
     run_filter(
@@ -1269,19 +1280,21 @@ fn exclude_types_and_allele_bounds_are_mirrors() {
         (report.n_output_records, text)
     };
 
-    let snv_only = FilterSpec {
-        site: SiteRules {
+    let snv_only = {
+        let mut __f06_155: FilterSpec = FilterSpec::default();
+        __f06_155.site = SiteRules {
             variant_class: vec!["snv".into()],
             ..SiteRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_155
     };
-    let exclude_indels = FilterSpec {
-        site: SiteRules {
+    let exclude_indels = {
+        let mut __f06_156: FilterSpec = FilterSpec::default();
+        __f06_156.site = SiteRules {
             exclude_variant_class: vec!["indel".into(), "mnv".into()],
             ..SiteRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_156
     };
     let (n_snv, _) = run(&snv_only, "snv");
     let (n_excl, _) = run(&exclude_indels, "excl");
@@ -1291,20 +1304,22 @@ fn exclude_types_and_allele_bounds_are_mirrors() {
     );
 
     // MAF band: [0.1, 0.5] keeps exactly what max_maf leaves.
-    let min_maf = FilterSpec {
-        site_after_mask: reed_filter::spec::TailRules {
+    let min_maf = {
+        let mut __f06_157: FilterSpec = FilterSpec::default();
+        __f06_157.site_after_mask = reed_filter::spec::TailRules {
             min_maf: Some(0.1),
             ..reed_filter::spec::TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_157
     };
-    let with_max = FilterSpec {
-        site_after_mask: reed_filter::spec::TailRules {
+    let with_max = {
+        let mut __f06_158: FilterSpec = FilterSpec::default();
+        __f06_158.site_after_mask = reed_filter::spec::TailRules {
             min_maf: Some(0.1),
             max_maf: Some(0.5),
             ..reed_filter::spec::TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_158
     };
     let (n_min, _) = run(&min_maf, "min");
     let (n_max, _) = run(&with_max, "max");
@@ -1315,13 +1330,14 @@ fn exclude_types_and_allele_bounds_are_mirrors() {
     assert!(n_min < 400, "the MAF floor must drop something: {n_min}");
 
     // MAC upper bound mirrors the MAF one at 2N = 8 alleles.
-    let max_mac = FilterSpec {
-        site_after_mask: reed_filter::spec::TailRules {
+    let max_mac = {
+        let mut __f06_159: FilterSpec = FilterSpec::default();
+        __f06_159.site_after_mask = reed_filter::spec::TailRules {
             min_maf: Some(0.1),
             max_mac: 4,
             ..reed_filter::spec::TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_159
     };
     let (n_mac, _) = run(&max_mac, "mac");
     assert!(
@@ -1351,19 +1367,18 @@ fn set_gts_masks_from_format_expressions() {
         } else {
             after.exclude.push("FMT/DP>10".to_string());
         }
-        let spec = FilterSpec {
-            genotype: GenotypeRules {
+        let spec = {
+            let mut __f06_160: FilterSpec = FilterSpec::default();
+            __f06_160.genotype = GenotypeRules {
                 set_gts: Some(".".to_string()),
                 ..GenotypeRules::default()
-            },
-            site_after_mask: after,
-            // The fixture carries multiallelic records; allow them so the
-            // record count below stays about masking, not the default gate.
-            policy: reed_filter::spec::PolicyRules {
+            };
+            __f06_160.site_after_mask = after;
+            __f06_160.policy = reed_filter::spec::PolicyRules {
                 multiallelic: reed_filter::spec::MultiallelicPolicy::Allow,
                 ..reed_filter::spec::PolicyRules::default()
-            },
-            ..FilterSpec::default()
+            };
+            __f06_160
         };
         let out = dir.join(format!("{name}.vcf.gz"));
         let report = run_filter(
@@ -1421,12 +1436,13 @@ fn format_expressions_need_set_gts() {
         .expect("invariant: temp dir path")
         .to_path_buf();
     let out = dir.join("o.vcf.gz");
-    let spec = FilterSpec {
-        site_after_mask: TailRules {
+    let spec = {
+        let mut __f06_161: FilterSpec = FilterSpec::default();
+        __f06_161.site_after_mask = TailRules {
             include: vec!["FMT/DP>10".to_string()],
             ..TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_161
     };
     let err = run_filter(
         Some(dir_path.as_path()),
@@ -1437,16 +1453,17 @@ fn format_expressions_need_set_gts() {
     .expect_err("FMT/ without --set-gts must fail");
     assert!(err.to_string().contains("--set-gts"), "{err}");
 
-    let spec = FilterSpec {
-        genotype: reed_filter::spec::GenotypeRules {
+    let spec = {
+        let mut __f06_162: FilterSpec = FilterSpec::default();
+        __f06_162.genotype = reed_filter::spec::GenotypeRules {
             set_gts: Some(".".to_string()),
             ..reed_filter::spec::GenotypeRules::default()
-        },
-        site_after_mask: reed_filter::spec::TailRules {
+        };
+        __f06_162.site_after_mask = reed_filter::spec::TailRules {
             include: vec!["FMT/DP[0]>10".to_string()],
             ..reed_filter::spec::TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_162
     };
     let err = run_filter(
         Some(dir_path.as_path()),
@@ -1461,16 +1478,17 @@ fn format_expressions_need_set_gts() {
     // genotype-derived built-in, and a `--set-gts` mask stage has no genotype
     // values to fall back to. It used to compile and silently evaluate to
     // Missing (masking nothing); it must be rejected instead.
-    let spec = FilterSpec {
-        genotype: reed_filter::spec::GenotypeRules {
+    let spec = {
+        let mut __f06_163: FilterSpec = FilterSpec::default();
+        __f06_163.genotype = reed_filter::spec::GenotypeRules {
             set_gts: Some(".".to_string()),
             ..reed_filter::spec::GenotypeRules::default()
-        },
-        site_after_mask: reed_filter::spec::TailRules {
+        };
+        __f06_163.site_after_mask = reed_filter::spec::TailRules {
             include: vec!["FMT/DP<5 && INFO/AC>0".to_string()],
             ..reed_filter::spec::TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_163
     };
     let err = run_filter(
         Some(dir_path.as_path()),
@@ -1515,13 +1533,14 @@ fn mind_counts_post_mask_over_head_survivors() {
     std::fs::create_dir_all(&dir).expect("invariant: temp dir");
     let path = dir.join("in.vcf.gz");
     std::fs::write(&path, bgzf(&text, 256)).expect("invariant: write");
-    let spec_with = |threshold: &str| FilterSpec {
-        mind: Some(MissingRate::parse(threshold).expect("valid")),
-        site: SiteRules {
+    let spec_with = |threshold: &str| {
+        let mut __f06_164: FilterSpec = FilterSpec::default();
+        __f06_164.mind = Some(MissingRate::parse(threshold).expect("valid"));
+        __f06_164.site = SiteRules {
             require_filter: vec!["PASS".into()],
             ..SiteRules::default()
-        },
-        genotype: GenotypeRules {
+        };
+        __f06_164.genotype = GenotypeRules {
             mask_if: vec![GenotypeMaskRule {
                 field: "DP".into(),
                 when: "< 5".into(),
@@ -1529,8 +1548,8 @@ fn mind_counts_post_mask_over_head_survivors() {
                 depth: true,
             }],
             ..GenotypeRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_164
     };
     for (name, strategy) in [
         ("single", ExecStrategy::SinglePass),
@@ -1604,13 +1623,14 @@ fn static_subset_and_mind_combine() {
         .expect("invariant: temp dir path")
         .to_path_buf();
     // Keep s0,s3 statically; drop s3 via the call-rate rule (98% missing).
-    let spec = FilterSpec {
-        sample_select: Some(SampleSelect {
+    let spec = {
+        let mut __f06_165: FilterSpec = FilterSpec::default();
+        __f06_165.sample_select = Some(SampleSelect {
             keep: Some(SampleList::Names(vec!["s0".into(), "s3".into()])),
             remove: None,
-        }),
-        mind: Some(MissingRate::parse("0.5").expect("valid")),
-        ..FilterSpec::default()
+        });
+        __f06_165.mind = Some(MissingRate::parse("0.5").expect("valid"));
+        __f06_165
     };
     let out = dir.join("o.vcf.gz");
     let report = run_filter(
@@ -1669,12 +1689,13 @@ fn default_biallelic_gate_drops_multiallelic_records() {
         gated.funnel
     );
 
-    let allowed = FilterSpec {
-        policy: reed_filter::spec::PolicyRules {
+    let allowed = {
+        let mut __f06_166: FilterSpec = FilterSpec::default();
+        __f06_166.policy = reed_filter::spec::PolicyRules {
             multiallelic: reed_filter::spec::MultiallelicPolicy::Allow,
             ..reed_filter::spec::PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_166
     };
     let out = dir.join("allowed.vcf.gz");
     let report = run_filter(
@@ -1703,20 +1724,21 @@ fn ac_update_with_allowed_multiallelics_is_rejected() {
         .expect("invariant: temp dir path")
         .to_path_buf();
     // Dropping a sample turns on the AC/AN update (bcftools view semantics).
-    let spec = FilterSpec {
-        sample_select: Some(SampleSelect {
+    let spec = {
+        let mut __f06_167: FilterSpec = FilterSpec::default();
+        __f06_167.sample_select = Some(SampleSelect {
             keep: Some(SampleList::Names(vec![
                 "s0".into(),
                 "s1".into(),
                 "s2".into(),
             ])),
             remove: None,
-        }),
-        policy: PolicyRules {
+        });
+        __f06_167.policy = PolicyRules {
             multiallelic: MultiallelicPolicy::Allow,
             ..PolicyRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_167
     };
     let out = dir.join("err.vcf.gz");
     let err = run_filter(
@@ -1733,9 +1755,10 @@ fn ac_update_with_allowed_multiallelics_is_rejected() {
 
     // With the default gate the multiallelic records are dropped first, so
     // the same subset update runs and the recomputed AC stays valid.
-    let gated = FilterSpec {
-        policy: PolicyRules::default(),
-        ..spec
+    let gated = {
+        let mut __f06_168: FilterSpec = (spec).clone();
+        __f06_168.policy = PolicyRules::default();
+        __f06_168
     };
     let out = dir.join("ok.vcf.gz");
     let report = run_filter(
@@ -1782,13 +1805,14 @@ fn mind_counts_ignore_tail_rules() {
     std::fs::create_dir_all(&dir).expect("invariant: temp dir");
     let path = dir.join("in.vcf.gz");
     std::fs::write(&path, bgzf(&text, 256)).expect("invariant: write");
-    let spec_with = |geno: bool| FilterSpec {
-        mind: Some(MissingRate::parse("0.5").expect("valid")),
-        site_after_mask: TailRules {
+    let spec_with = |geno: bool| {
+        let mut __f06_169: FilterSpec = FilterSpec::default();
+        __f06_169.mind = Some(MissingRate::parse("0.5").expect("valid"));
+        __f06_169.site_after_mask = TailRules {
             max_missing: geno.then(|| MissingRate::parse("0.4").expect("valid")),
             ..TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_169
     };
     for (name, geno) in [("plain", false), ("tail", true)] {
         let out = dir.join(format!("{name}.vcf.gz"));
@@ -1853,12 +1877,13 @@ fn genotype_class_rules_filter_every_call_shape() {
         reed_filter::plan::ExecStrategy::SketchThenEmit,
     ] {
         for (rules, kept) in cases {
-            let spec = FilterSpec {
-                site_after_mask: TailRules {
+            let spec = {
+                let mut __f06_170: FilterSpec = FilterSpec::default();
+                __f06_170.site_after_mask = TailRules {
                     gt_class: rules.to_vec(),
                     ..TailRules::default()
-                },
-                ..FilterSpec::default()
+                };
+                __f06_170
             };
             let out = dir.join("out.vcf.gz");
             let report = run_filter(
@@ -1923,12 +1948,13 @@ fn genotype_class_rules_skip_gt_less_records() {
             (R::NoHet, &[1, 2, 3][..]),
             (R::NoMiss, &[1, 2][..]),
         ] {
-            let spec = FilterSpec {
-                site_after_mask: TailRules {
+            let spec = {
+                let mut __f06_171: FilterSpec = FilterSpec::default();
+                __f06_171.site_after_mask = TailRules {
                     gt_class: vec![rule],
                     ..TailRules::default()
-                },
-                ..FilterSpec::default()
+                };
+                __f06_171
             };
             let out = dir.join("out.vcf.gz");
             let report = run_filter(
@@ -1966,8 +1992,9 @@ fn mask_masks_a_float_declared_format_field() {
     let input = dir.join("in.vcf.gz");
     std::fs::write(&input, bgzf(text, 4096)).expect("invariant: write");
     let out = dir.join("out.vcf.gz");
-    let spec = FilterSpec {
-        genotype: reed_filter::spec::GenotypeRules {
+    let spec = {
+        let mut __f06_172: FilterSpec = FilterSpec::default();
+        __f06_172.genotype = reed_filter::spec::GenotypeRules {
             mask_if: vec![reed_filter::spec::GenotypeMaskRule {
                 field: "GQ".into(),
                 when: "< 20".into(),
@@ -1975,8 +2002,8 @@ fn mask_masks_a_float_declared_format_field() {
                 depth: false,
             }],
             ..Default::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_172
     };
     run_filter(
         Some(input.as_path()),
@@ -2016,8 +2043,9 @@ fn min_af_recomputes_after_a_mask_changes_the_cohort() {
     let input = dir.join("in.vcf.gz");
     std::fs::write(&input, bgzf(text, 4096)).expect("invariant: write");
     let out = dir.join("out.vcf.gz");
-    let spec = FilterSpec {
-        genotype: reed_filter::spec::GenotypeRules {
+    let spec = {
+        let mut __f06_173: FilterSpec = FilterSpec::default();
+        __f06_173.genotype = reed_filter::spec::GenotypeRules {
             mask_if: vec![reed_filter::spec::GenotypeMaskRule {
                 field: "DP".into(),
                 when: "< 100".into(),
@@ -2025,12 +2053,12 @@ fn min_af_recomputes_after_a_mask_changes_the_cohort() {
                 depth: true,
             }],
             ..Default::default()
-        },
-        site_after_mask: reed_filter::spec::TailRules {
+        };
+        __f06_173.site_after_mask = reed_filter::spec::TailRules {
             min_af: Some(0.2),
             ..Default::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_173
     };
     run_filter(
         Some(input.as_path()),
@@ -2073,21 +2101,23 @@ fn s42_filter_write_index_extends_symbolic_deletions_to_end() {
     run_filter(
         Some(input.as_path()),
         &FilterSpec::default(),
-        &FilterOptions {
-            output: Some(out.clone()),
-            write_index: reed::WriteIndex::Csi,
-            compress_level: 6,
-            strategy: None,
-            command_line: "test".into(),
-            timing: None,
-            report_json: None,
-            force_samples: false,
-            regions: Vec::new(),
-            tmp_dir: None,
-            output_compressed: None,
-            output_bcf: None,
-            no_version: false,
-            no_command: false,
+        &{
+            let mut __f06_174: FilterOptions = FilterOptions::default();
+            __f06_174.output = Some(out.clone());
+            __f06_174.write_index = reed::WriteIndex::Csi;
+            __f06_174.compress_level = 6;
+            __f06_174.strategy = None;
+            __f06_174.command_line = "test".into();
+            __f06_174.timing = None;
+            __f06_174.report_json = None;
+            __f06_174.force_samples = false;
+            __f06_174.regions = Vec::new();
+            __f06_174.tmp_dir = None;
+            __f06_174.output_compressed = None;
+            __f06_174.output_bcf = None;
+            __f06_174.no_version = false;
+            __f06_174.no_command = false;
+            __f06_174
         },
         &reed::RunContext::idle(&reed::ThreadBudget::default()),
     )
@@ -2148,8 +2178,9 @@ chr1\t20\t.\tA\tT\t50\tPASS\t.\tGT:PL:AD\t1/1:.:0,50\t0/0:.:30,0\t0/1:.:5,6
         .expect("invariant: write");
     drop(file);
 
-    let spec = FilterSpec {
-        genotype: GenotypeRules {
+    let spec = {
+        let mut __f06_175: FilterSpec = FilterSpec::default();
+        __f06_175.genotype = GenotypeRules {
             mask_if: vec![GenotypeMaskRule {
                 field: "DP".into(),
                 when: "< 10".into(),
@@ -2157,9 +2188,9 @@ chr1\t20\t.\tA\tT\t50\tPASS\t.\tGT:PL:AD\t1/1:.:0,50\t0/0:.:30,0\t0/1:.:5,6
                 depth: true,
             }],
             ..GenotypeRules::default()
-        },
-        site: SiteRules::default(),
-        ..FilterSpec::default()
+        };
+        __f06_175.site = SiteRules::default();
+        __f06_175
     };
     let out = dir.join("o.vcf.gz");
     run_filter(
@@ -2341,8 +2372,9 @@ Chr01\t4\t.\tA\tG\t50\tPASS\tAC=2;AN=6;AF=0.333;MAF=0.333;MAC=2\tGT:DP\t0/1:2\t0
     // head stage; the bare built-ins are genotype-derived and would need the
     // after-mask stage. Both shapes must agree across strategies.
     use reed_filter::spec::SiteRules;
-    let info_spec = FilterSpec {
-        site: SiteRules {
+    let info_spec = {
+        let mut __f06_176: FilterSpec = FilterSpec::default();
+        __f06_176.site = SiteRules {
             include: vec![
                 "INFO/AC>1".into(),
                 "INFO/AN>=4".into(),
@@ -2351,26 +2383,27 @@ Chr01\t4\t.\tA\tG\t50\tPASS\tAC=2;AN=6;AF=0.333;MAF=0.333;MAC=2\tGT:DP\t0/1:2\t0
                 "INFO/MAC>=1".into(),
             ],
             ..SiteRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_176
     };
 
     // Every comparison with a missing observation (s1 has DP=`.` in the
     // first two records): the mask context's `keep` default and the
     // expression `!=` row must not diverge across strategies.
-    let missing_spec = FilterSpec {
-        genotype: GenotypeRules {
+    let missing_spec = {
+        let mut __f06_177: FilterSpec = FilterSpec::default();
+        __f06_177.genotype = GenotypeRules {
             set_gts: Some(".".into()),
             ..GenotypeRules::default()
-        },
-        site_after_mask: TailRules {
+        };
+        __f06_177.site_after_mask = TailRules {
             exclude: ["==", "!=", "<", "<=", ">", ">="]
                 .iter()
                 .map(|op| format!("FMT/DP{op}3"))
                 .collect(),
             ..TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_177
     };
 
     // The two re-parsing strategies evaluate the tail on the record bytes.
@@ -2433,12 +2466,13 @@ Chr01\t4\t.\tA\tG\t50\tPASS\tAC=2;AN=6;AF=0.333;MAF=0.333;MAC=2\tGT:DP\t0/1:2\t0
         &reed::RunContext::idle(&reed::ThreadBudget::default()),
     )
     .expect("an INFO-only expression is a head rule the sketch can run");
-    let bare_spec = FilterSpec {
-        site_after_mask: TailRules {
+    let bare_spec = {
+        let mut __f06_178: FilterSpec = FilterSpec::default();
+        __f06_178.site_after_mask = TailRules {
             include: vec!["AC>1".into()],
             ..TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_178
     };
     let Err(err) = run_filter(
         Some(input.as_path()),
@@ -2485,16 +2519,17 @@ fn missing_dp_masks_in_the_expression_context_but_not_by_default_in_mask_if() {
 
     // `-e 'FMT/DP!=3'` masks when the comparison is true: DP=4 and the
     // missing DP (the `!=` row), not DP=3.
-    let expr_spec = FilterSpec {
-        genotype: GenotypeRules {
+    let expr_spec = {
+        let mut __f06_179: FilterSpec = FilterSpec::default();
+        __f06_179.genotype = GenotypeRules {
             set_gts: Some(".".into()),
             ..GenotypeRules::default()
-        },
-        site_after_mask: TailRules {
+        };
+        __f06_179.site_after_mask = TailRules {
             exclude: vec!["FMT/DP!=3".into()],
             ..TailRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_179
     };
     let expr_out = dir.join("expr.vcf");
     run_filter(
@@ -2507,8 +2542,9 @@ fn missing_dp_masks_in_the_expression_context_but_not_by_default_in_mask_if() {
 
     // The same predicate as a `mask_if` field rule: the default `keep`
     // leaves the missing DP alone; only DP=4 fires.
-    let mask_spec = FilterSpec {
-        genotype: GenotypeRules {
+    let mask_spec = {
+        let mut __f06_180: FilterSpec = FilterSpec::default();
+        __f06_180.genotype = GenotypeRules {
             mask_if: vec![GenotypeMaskRule {
                 field: "DP".into(),
                 when: "!= 3".into(),
@@ -2516,8 +2552,8 @@ fn missing_dp_masks_in_the_expression_context_but_not_by_default_in_mask_if() {
                 depth: true,
             }],
             ..GenotypeRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_180
     };
     let mask_out = dir.join("mask.vcf");
     run_filter(
@@ -2583,12 +2619,13 @@ fn info_spelling_reads_the_pre_subset_info_like_bcftools() {
     // own INFO (head stage), a bare name needs the decoded genotypes (tail).
     let spec = |text: &str, subset: bool| {
         let bare = !text.starts_with("INFO/");
-        let mut spec = FilterSpec {
-            sample_select: subset.then(|| SampleSelect {
+        let mut spec = {
+            let mut __f06_181: FilterSpec = FilterSpec::default();
+            __f06_181.sample_select = subset.then(|| SampleSelect {
                 keep: Some(SampleList::Names(vec!["s0".into(), "s1".into()])),
                 remove: None,
-            }),
-            ..FilterSpec::default()
+            });
+            __f06_181
         };
         if bare {
             spec.site_after_mask.include = vec![text.into()];
@@ -2650,13 +2687,14 @@ fn truncated_bcf_keeps_the_previous_filter_output() {
     let input = support::truncated_bcf(&dir, "truncated.bcf");
     let output = dir.join("out.vcf.gz");
     std::fs::write(&output, b"previous complete output").expect("invariant: old output");
-    let opts = FilterOptions {
-        output: Some(output.clone()),
-        write_index: reed::WriteIndex::None,
-        output_compressed: Some(true),
-        no_version: true,
-        no_command: true,
-        ..FilterOptions::default()
+    let opts = {
+        let mut __f06_182: FilterOptions = FilterOptions::default();
+        __f06_182.output = Some(output.clone());
+        __f06_182.write_index = reed::WriteIndex::None;
+        __f06_182.output_compressed = Some(true);
+        __f06_182.no_version = true;
+        __f06_182.no_command = true;
+        __f06_182
     };
     let err = run_filter(
         Some(&input),

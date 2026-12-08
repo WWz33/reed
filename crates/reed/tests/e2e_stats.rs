@@ -79,18 +79,19 @@ fn request_with(
     skip_empty: bool,
     contig_lengths: HashMap<Vec<u8>, u64>,
 ) -> PopgenRequest {
-    PopgenRequest {
-        kinds,
-        populations: Populations::File(pops_fixture()),
-        grid: reed::WindowGrid::Bp {
+    {
+        let mut __f06_286: PopgenRequest = PopgenRequest::default();
+        __f06_286.kinds = kinds;
+        __f06_286.populations = Populations::File(pops_fixture());
+        __f06_286.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        levels,
-        skip_empty,
-        contig_lengths,
-        layout: None,
-        ..PopgenRequest::default()
+        };
+        __f06_286.levels = levels;
+        __f06_286.skip_empty = skip_empty;
+        __f06_286.contig_lengths = contig_lengths;
+        __f06_286.layout = None;
+        __f06_286
     }
 }
 
@@ -183,10 +184,12 @@ fn windows_match_hand_computation_and_thread_counts_agree() {
             Some(path.as_path()),
             &request(
                 KINDS_TEST.to_vec(),
-                Levels {
-                    window: true,
-                    contig: false,
-                    genome: false,
+                {
+                    let mut __f06_287: Levels = Levels::default();
+                    __f06_287.window = true;
+                    __f06_287.contig = false;
+                    __f06_287.genome = false;
+                    __f06_287
                 },
                 false,
             ),
@@ -234,8 +237,10 @@ chr1\t1\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0\t0/0
         Levels::default(),
         false,
     );
-    request.layout = Some(reed::WindowLayoutOptions {
-        invariant: reed::InvariantMode::VariantOnly,
+    request.layout = Some({
+        let mut __f06_288: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+        __f06_288.invariant = reed::InvariantMode::VariantOnly;
+        __f06_288
     });
     request.compact_window_accumulators = true;
     let report = run_popgen(
@@ -269,10 +274,12 @@ fn skip_empty_drops_window_rows_only() {
         Some(path.as_path()),
         &request(
             KINDS_TEST.to_vec(),
-            Levels {
-                window: true,
-                contig: false,
-                genome: false,
+            {
+                let mut __f06_289: Levels = Levels::default();
+                __f06_289.window = true;
+                __f06_289.contig = false;
+                __f06_289.genome = false;
+                __f06_289
             },
             true,
         ),
@@ -358,14 +365,13 @@ fn contig_and_genome_levels_aggregate_the_bins() {
 fn levels_parse_rejects_unknown_tokens() {
     assert!(Levels::parse("window,genome").is_ok());
     assert!(Levels::parse("bogus").is_err());
-    assert_eq!(
-        Levels::parse("window").expect("invariant: valid"),
-        Levels {
-            window: true,
-            contig: false,
-            genome: false
-        }
-    );
+    assert_eq!(Levels::parse("window").expect("invariant: valid"), {
+        let mut __f06_290: Levels = Levels::default();
+        __f06_290.window = true;
+        __f06_290.contig = false;
+        __f06_290.genome = false;
+        __f06_290
+    });
 }
 
 #[test]
@@ -666,17 +672,18 @@ chr1\t13\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/0\t0/1\t1/1
         threads: 2,
         mem: reed::MemBudget::from_bytes(u64::MAX),
     };
-    let request = reed::PopgenRequest {
-        kinds: vec![reed::StatKind::Pi {
+    let request = {
+        let mut __f06_291: reed::PopgenRequest = reed::PopgenRequest::default();
+        __f06_291.kinds = vec![reed::StatKind::Pi {
             group: 0,
             per_bp: false,
-        }],
-        populations: reed::Populations::File({
+        }];
+        __f06_291.populations = reed::Populations::File({
             let pops = dir.join("pops.tsv");
             std::fs::write(&pops, "s0\tA\ns1\tA\ns2\tB\ns3\tB\n").expect("invariant: pops");
             pops
-        }),
-        grid: reed::WindowGrid::Regions(std::sync::Arc::new(
+        });
+        __f06_291.grid = reed::WindowGrid::Regions(std::sync::Arc::new(
             reed::ContigRegions::new([(
                 b"chr1".to_vec(),
                 vec![
@@ -686,27 +693,32 @@ chr1\t13\t.\tA\tG\t50\tPASS\t.\tGT\t0/0\t0/0\t0/1\t1/1
                 ],
             )])
             .expect("invariant: bed intervals"),
-        )),
-        levels: reed::Levels {
-            window: true,
-            contig: false,
-            genome: false,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: false,
-        contig_lengths: std::collections::HashMap::new(),
-        layout: Some(reed::WindowLayoutOptions {
-            invariant: reed::InvariantMode::Bypass,
-        }),
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        force_samples: false,
-        sfs: None,
-        fstats: None,
-        ld: None,
+        ));
+        __f06_291.levels = {
+            let mut __f06_292: reed::Levels = reed::Levels::default();
+            __f06_292.window = true;
+            __f06_292.contig = false;
+            __f06_292.genome = false;
+            __f06_292
+        };
+        __f06_291.window_output = None;
+        __f06_291.compact_window_accumulators = false;
+        __f06_291.skip_empty = false;
+        __f06_291.contig_lengths = std::collections::HashMap::new();
+        __f06_291.layout = Some({
+            let mut __f06_293: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+            __f06_293.invariant = reed::InvariantMode::Bypass;
+            __f06_293
+        });
+        __f06_291.regions = Vec::new();
+        __f06_291.select = reed::spec::region::SiteSelector::default();
+        __f06_291.keep_samples = None;
+        __f06_291.site = None;
+        __f06_291.force_samples = false;
+        __f06_291.sfs = None;
+        __f06_291.fstats = None;
+        __f06_291.ld = None;
+        __f06_291
     };
     let report = reed::run_popgen(Some(&vcf), &request, &reed::RunContext::idle(&budget))
         .expect("invariant: run");
@@ -775,12 +787,13 @@ fn malformed_record_under_site_filter_is_fatal() {
         Levels::default(),
         false,
     );
-    request.site = Some(reed_filter::spec::FilterSpec {
-        site: reed_filter::spec::SiteRules {
+    request.site = Some({
+        let mut __f06_294: reed_filter::spec::FilterSpec = reed_filter::spec::FilterSpec::default();
+        __f06_294.site = reed_filter::spec::SiteRules {
             min_qual: Some(1.0),
             ..reed_filter::spec::SiteRules::default()
-        },
-        ..reed_filter::spec::FilterSpec::default()
+        };
+        __f06_294
     });
     let budget = ThreadBudget {
         threads: 4,
@@ -830,33 +843,39 @@ chr1\t500\t.\tA\tT,G\t50\tPASS\t.\tGT\t0/1\t0/0\t0/0\t0/1
         threads: 2,
         mem: MemBudget::from_bytes(u64::MAX),
     };
-    let request = PopgenRequest {
-        kinds: kinds.clone(),
-        populations: Populations::File(pops),
-        grid: reed::WindowGrid::Bp {
+    let request = {
+        let mut __f06_295: PopgenRequest = PopgenRequest::default();
+        __f06_295.kinds = kinds.clone();
+        __f06_295.populations = Populations::File(pops);
+        __f06_295.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        levels: Levels {
-            window: true,
-            contig: true,
-            genome: true,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: false,
-        contig_lengths: HashMap::new(),
-        layout: Some(reed::WindowLayoutOptions {
-            invariant: reed::InvariantMode::VariantOnly,
-        }),
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        force_samples: false,
-        sfs: None,
-        fstats: None,
-        ld: None,
+        };
+        __f06_295.levels = {
+            let mut __f06_296: Levels = Levels::default();
+            __f06_296.window = true;
+            __f06_296.contig = true;
+            __f06_296.genome = true;
+            __f06_296
+        };
+        __f06_295.window_output = None;
+        __f06_295.compact_window_accumulators = false;
+        __f06_295.skip_empty = false;
+        __f06_295.contig_lengths = HashMap::new();
+        __f06_295.layout = Some({
+            let mut __f06_297: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+            __f06_297.invariant = reed::InvariantMode::VariantOnly;
+            __f06_297
+        });
+        __f06_295.regions = Vec::new();
+        __f06_295.select = reed::spec::region::SiteSelector::default();
+        __f06_295.keep_samples = None;
+        __f06_295.site = None;
+        __f06_295.force_samples = false;
+        __f06_295.sfs = None;
+        __f06_295.fstats = None;
+        __f06_295.ld = None;
+        __f06_295
     };
     let report =
         run_popgen(Some(&vcf), &request, &reed::RunContext::idle(&budget)).expect("invariant: run");
@@ -930,34 +949,40 @@ fn multiple_pbs_triples_get_their_own_files() {
     };
     let pairs = [[0, 1, 2], [1, 0, 2]];
     let kinds: Vec<StatKind> = pairs.iter().map(|t| mk(t[0], t[1], t[2])).collect();
-    let layout = reed::WindowLayoutOptions {
-        invariant: reed::InvariantMode::Bypass,
+    let layout = {
+        let mut __f06_298: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+        __f06_298.invariant = reed::InvariantMode::Bypass;
+        __f06_298
     };
-    let request = PopgenRequest {
-        kinds: kinds.clone(),
-        populations: Populations::File(pops_fixture()),
-        grid: reed::WindowGrid::Bp {
+    let request = {
+        let mut __f06_299: PopgenRequest = PopgenRequest::default();
+        __f06_299.kinds = kinds.clone();
+        __f06_299.populations = Populations::File(pops_fixture());
+        __f06_299.grid = reed::WindowGrid::Bp {
             size: 100,
             step: 100,
-        },
-        levels: Levels {
-            window: true,
-            contig: false,
-            genome: false,
-        },
-        window_output: None,
-        compact_window_accumulators: false,
-        skip_empty: false,
-        contig_lengths: HashMap::new(),
-        layout: Some(layout),
-        regions: Vec::new(),
-        select: reed::spec::region::SiteSelector::default(),
-        keep_samples: None,
-        site: None,
-        force_samples: false,
-        sfs: None,
-        fstats: None,
-        ld: None,
+        };
+        __f06_299.levels = {
+            let mut __f06_300: Levels = Levels::default();
+            __f06_300.window = true;
+            __f06_300.contig = false;
+            __f06_300.genome = false;
+            __f06_300
+        };
+        __f06_299.window_output = None;
+        __f06_299.compact_window_accumulators = false;
+        __f06_299.skip_empty = false;
+        __f06_299.contig_lengths = HashMap::new();
+        __f06_299.layout = Some(layout);
+        __f06_299.regions = Vec::new();
+        __f06_299.select = reed::spec::region::SiteSelector::default();
+        __f06_299.keep_samples = None;
+        __f06_299.site = None;
+        __f06_299.force_samples = false;
+        __f06_299.sfs = None;
+        __f06_299.fstats = None;
+        __f06_299.ld = None;
+        __f06_299
     };
     let report =
         run_popgen(Some(&vcf), &request, &reed::RunContext::idle(&budget)).expect("invariant: run");
@@ -1050,25 +1075,30 @@ chr1\t200\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0
     let pops = std::env::temp_dir().join(format!("reed-denom-pops-{}", std::process::id()));
     std::fs::write(&pops, "s0\tA\ns1\tB\n").expect("invariant: pops");
     let run = |step: u64| {
-        let req = PopgenRequest {
-            kinds: vec![StatKind::Pi {
+        let req = {
+            let mut __f06_301: PopgenRequest = PopgenRequest::default();
+            __f06_301.kinds = vec![StatKind::Pi {
                 group: 0,
                 per_bp: false,
-            }],
-            populations: reed::Populations::File(pops.clone()),
-            grid: reed::WindowGrid::Bp { size: 100, step },
-            levels: reed::Levels {
-                window: true,
-                contig: true,
-                genome: true,
-            },
-            window_output: None,
-            compact_window_accumulators: false,
-            skip_empty: false,
-            layout: Some(reed::WindowLayoutOptions {
-                invariant: reed::InvariantMode::VariantOnly,
-            }),
-            ..PopgenRequest::default()
+            }];
+            __f06_301.populations = reed::Populations::File(pops.clone());
+            __f06_301.grid = reed::WindowGrid::Bp { size: 100, step };
+            __f06_301.levels = {
+                let mut __f06_302: reed::Levels = reed::Levels::default();
+                __f06_302.window = true;
+                __f06_302.contig = true;
+                __f06_302.genome = true;
+                __f06_302
+            };
+            __f06_301.window_output = None;
+            __f06_301.compact_window_accumulators = false;
+            __f06_301.skip_empty = false;
+            __f06_301.layout = Some({
+                let mut __f06_303: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+                __f06_303.invariant = reed::InvariantMode::VariantOnly;
+                __f06_303
+            });
+            __f06_301
         };
         let report = run_popgen(
             Some(&path),
@@ -1161,24 +1191,25 @@ fn skip_empty_keeps_the_full_first_nonempty_window() {
     std::fs::write(&pops, "s0\tA\ns1\tA\n").expect("invariant: pops");
 
     let run = |size: u64, step: u64, skip_empty: bool, threads: usize| {
-        let req = PopgenRequest {
-            kinds: vec![StatKind::Pi {
+        let req = {
+            let mut __f06_304: PopgenRequest = PopgenRequest::default();
+            __f06_304.kinds = vec![StatKind::Pi {
                 group: 0,
                 per_bp: false,
-            }],
-            populations: reed::Populations::File(pops.clone()),
-            grid: reed::WindowGrid::Bp { size, step },
-            levels: reed::Levels {
-                window: true,
-                contig: false,
-                genome: false,
-            },
-            window_output: None,
-            // CLI runs set this; it selects the Rows (streaming) path where
-            // the skip-empty jump happens per site (N-1).
-            compact_window_accumulators: true,
-            skip_empty,
-            ..PopgenRequest::default()
+            }];
+            __f06_304.populations = reed::Populations::File(pops.clone());
+            __f06_304.grid = reed::WindowGrid::Bp { size, step };
+            __f06_304.levels = {
+                let mut __f06_305: reed::Levels = reed::Levels::default();
+                __f06_305.window = true;
+                __f06_305.contig = false;
+                __f06_305.genome = false;
+                __f06_305
+            };
+            __f06_304.window_output = None;
+            __f06_304.compact_window_accumulators = true;
+            __f06_304.skip_empty = skip_empty;
+            __f06_304
         };
         let report = run_popgen(
             Some(&path),
@@ -1299,22 +1330,27 @@ chr1\t120\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0
         )])
         .expect("invariant: regions"),
     ));
-    let request = PopgenRequest {
-        kinds: vec![StatKind::Pi {
+    let request = {
+        let mut __f06_306: PopgenRequest = PopgenRequest::default();
+        __f06_306.kinds = vec![StatKind::Pi {
             group: 0,
             per_bp: false,
-        }],
-        populations: reed::Populations::File(pops),
-        grid,
-        levels: reed::Levels {
-            window: true,
-            contig: true,
-            genome: true,
-        },
-        layout: Some(reed::WindowLayoutOptions {
-            invariant: reed::InvariantMode::VariantOnly,
-        }),
-        ..PopgenRequest::default()
+        }];
+        __f06_306.populations = reed::Populations::File(pops);
+        __f06_306.grid = grid;
+        __f06_306.levels = {
+            let mut __f06_307: reed::Levels = reed::Levels::default();
+            __f06_307.window = true;
+            __f06_307.contig = true;
+            __f06_307.genome = true;
+            __f06_307
+        };
+        __f06_306.layout = Some({
+            let mut __f06_308: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+            __f06_308.invariant = reed::InvariantMode::VariantOnly;
+            __f06_308
+        });
+        __f06_306
     };
     let report = run_popgen(
         Some(&path),
@@ -1397,22 +1433,27 @@ fn bed_accumulators_merge_once_across_chunks_and_workers() {
         .expect("invariant: regions"),
     ));
     let run = |threads| {
-        let request = PopgenRequest {
-            kinds: vec![StatKind::Pi {
+        let request = {
+            let mut __f06_309: PopgenRequest = PopgenRequest::default();
+            __f06_309.kinds = vec![StatKind::Pi {
                 group: 0,
                 per_bp: false,
-            }],
-            populations: reed::Populations::File(pops.clone()),
-            grid: grid.clone(),
-            levels: reed::Levels {
-                window: true,
-                contig: true,
-                genome: true,
-            },
-            layout: Some(reed::WindowLayoutOptions {
-                invariant: reed::InvariantMode::VariantOnly,
-            }),
-            ..PopgenRequest::default()
+            }];
+            __f06_309.populations = reed::Populations::File(pops.clone());
+            __f06_309.grid = grid.clone();
+            __f06_309.levels = {
+                let mut __f06_310: reed::Levels = reed::Levels::default();
+                __f06_310.window = true;
+                __f06_310.contig = true;
+                __f06_310.genome = true;
+                __f06_310
+            };
+            __f06_309.layout = Some({
+                let mut __f06_311: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+                __f06_311.invariant = reed::InvariantMode::VariantOnly;
+                __f06_311
+            });
+            __f06_309
         };
         run_popgen(
             Some(&path),
