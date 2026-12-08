@@ -107,7 +107,7 @@ impl core::marker::Unpin for reed_distance::matrices::MissingPolicy
 impl core::marker::UnsafeUnpin for reed_distance::matrices::MissingPolicy
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::matrices::MissingPolicy
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::matrices::MissingPolicy
-pub struct reed_distance::matrices::AjkOptions
+#[non_exhaustive] pub struct reed_distance::matrices::AjkOptions
 pub reed_distance::matrices::AjkOptions::diagonal: bool
 impl core::clone::Clone for reed_distance::matrices::AjkOptions
 pub fn reed_distance::matrices::AjkOptions::clone(&self) -> reed_distance::matrices::AjkOptions
@@ -148,7 +148,7 @@ impl core::marker::Unpin for reed_distance::matrices::AuxCounts
 impl core::marker::UnsafeUnpin for reed_distance::matrices::AuxCounts
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::matrices::AuxCounts
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::matrices::AuxCounts
-pub struct reed_distance::matrices::DiscordanceOptions
+#[non_exhaustive] pub struct reed_distance::matrices::DiscordanceOptions
 pub reed_distance::matrices::DiscordanceOptions::error_probability: u32
 pub reed_distance::matrices::DiscordanceOptions::mode: reed_distance::matrices::DiscordanceMode
 impl core::clone::Clone for reed_distance::matrices::DiscordanceOptions
@@ -165,7 +165,7 @@ impl core::marker::Unpin for reed_distance::matrices::DiscordanceOptions
 impl core::marker::UnsafeUnpin for reed_distance::matrices::DiscordanceOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::matrices::DiscordanceOptions
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::matrices::DiscordanceOptions
-pub struct reed_distance::matrices::DistanceOptions
+#[non_exhaustive] pub struct reed_distance::matrices::DistanceOptions
 pub reed_distance::matrices::DistanceOptions::hwe_missing_correction: bool
 impl core::clone::Clone for reed_distance::matrices::DistanceOptions
 pub fn reed_distance::matrices::DistanceOptions::clone(&self) -> reed_distance::matrices::DistanceOptions
@@ -223,7 +223,7 @@ impl core::marker::Unpin for reed_distance::matrices::MatrixResult
 impl core::marker::UnsafeUnpin for reed_distance::matrices::MatrixResult
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::matrices::MatrixResult
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::matrices::MatrixResult
-pub struct reed_distance::matrices::PiHatOptions
+#[non_exhaustive] pub struct reed_distance::matrices::PiHatOptions
 pub reed_distance::matrices::PiHatOptions::nudge: bool
 pub reed_distance::matrices::PiHatOptions::unbounded: bool
 impl core::clone::Clone for reed_distance::matrices::PiHatOptions
@@ -463,7 +463,7 @@ impl core::marker::Unpin for reed_distance::standard::Stand
 impl core::marker::UnsafeUnpin for reed_distance::standard::Stand
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::standard::Stand
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::standard::Stand
-pub struct reed_distance::AjkOptions
+#[non_exhaustive] pub struct reed_distance::AjkOptions
 pub reed_distance::AjkOptions::diagonal: bool
 impl core::clone::Clone for reed_distance::matrices::AjkOptions
 pub fn reed_distance::matrices::AjkOptions::clone(&self) -> reed_distance::matrices::AjkOptions
@@ -479,7 +479,7 @@ impl core::marker::Unpin for reed_distance::matrices::AjkOptions
 impl core::marker::UnsafeUnpin for reed_distance::matrices::AjkOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::matrices::AjkOptions
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::matrices::AjkOptions
-pub struct reed_distance::DiscordanceOptions
+#[non_exhaustive] pub struct reed_distance::DiscordanceOptions
 pub reed_distance::DiscordanceOptions::error_probability: u32
 pub reed_distance::DiscordanceOptions::mode: reed_distance::matrices::DiscordanceMode
 impl core::clone::Clone for reed_distance::matrices::DiscordanceOptions
@@ -558,7 +558,7 @@ impl core::marker::Unpin for reed_distance::matrices::MatrixResult
 impl core::marker::UnsafeUnpin for reed_distance::matrices::MatrixResult
 impl core::panic::unwind_safe::RefUnwindSafe for reed_distance::matrices::MatrixResult
 impl core::panic::unwind_safe::UnwindSafe for reed_distance::matrices::MatrixResult
-pub struct reed_distance::PiHatOptions
+#[non_exhaustive] pub struct reed_distance::PiHatOptions
 pub reed_distance::PiHatOptions::nudge: bool
 pub reed_distance::PiHatOptions::unbounded: bool
 impl core::clone::Clone for reed_distance::matrices::PiHatOptions

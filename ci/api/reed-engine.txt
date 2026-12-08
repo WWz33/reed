@@ -330,13 +330,15 @@ impl core::marker::Unpin for reed_engine::pipeline::NewlineStitcher
 impl core::marker::UnsafeUnpin for reed_engine::pipeline::NewlineStitcher
 impl core::panic::unwind_safe::RefUnwindSafe for reed_engine::pipeline::NewlineStitcher
 impl core::panic::unwind_safe::UnwindSafe for reed_engine::pipeline::NewlineStitcher
-pub struct reed_engine::pipeline::RunReport
+#[non_exhaustive] pub struct reed_engine::pipeline::RunReport
 pub reed_engine::pipeline::RunReport::elapsed: core::time::Duration
 pub reed_engine::pipeline::RunReport::metrics: reed_engine::metrics::StageMetrics
 pub reed_engine::pipeline::RunReport::n_chunks: u64
 pub reed_engine::pipeline::RunReport::sink_report: u64
 impl core::clone::Clone for reed_engine::pipeline::RunReport
 pub fn reed_engine::pipeline::RunReport::clone(&self) -> reed_engine::pipeline::RunReport
+impl core::default::Default for reed_engine::pipeline::RunReport
+pub fn reed_engine::pipeline::RunReport::default() -> reed_engine::pipeline::RunReport
 impl core::fmt::Debug for reed_engine::pipeline::RunReport
 pub fn reed_engine::pipeline::RunReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed_engine::pipeline::RunReport

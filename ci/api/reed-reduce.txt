@@ -88,7 +88,7 @@ impl core::panic::unwind_safe::UnwindSafe for reed_reduce::eig::SymEig
 pub fn reed_reduce::eig::sym_eig(&reed_core::linalg::Mat) -> reed_reduce::eig::SymEig
 pub fn reed_reduce::eig::sym_eig_top_k(&reed_core::linalg::Mat, usize) -> (alloc::vec::Vec<f64>, reed_core::linalg::Mat)
 pub mod reed_reduce::extra
-pub enum reed_reduce::extra::TsneError
+#[non_exhaustive] pub enum reed_reduce::extra::TsneError
 pub reed_reduce::extra::TsneError::PerplexityBelowOne
 pub reed_reduce::extra::TsneError::PerplexityBelowOne::perplexity: f64
 pub reed_reduce::extra::TsneError::PerplexityTooLarge
@@ -96,14 +96,11 @@ pub reed_reduce::extra::TsneError::PerplexityTooLarge::n: usize
 pub reed_reduce::extra::TsneError::PerplexityTooLarge::perplexity: f64
 impl core::clone::Clone for reed_reduce::extra::TsneError
 pub fn reed_reduce::extra::TsneError::clone(&self) -> reed_reduce::extra::TsneError
-impl core::cmp::PartialEq for reed_reduce::extra::TsneError
-pub fn reed_reduce::extra::TsneError::eq(&self, &reed_reduce::extra::TsneError) -> bool
 impl core::error::Error for reed_reduce::extra::TsneError
 impl core::fmt::Debug for reed_reduce::extra::TsneError
 pub fn reed_reduce::extra::TsneError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::extra::TsneError
 pub fn reed_reduce::extra::TsneError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_reduce::extra::TsneError
 impl core::marker::Freeze for reed_reduce::extra::TsneError
 impl core::marker::Send for reed_reduce::extra::TsneError
 impl core::marker::Sync for reed_reduce::extra::TsneError
@@ -111,21 +108,17 @@ impl core::marker::Unpin for reed_reduce::extra::TsneError
 impl core::marker::UnsafeUnpin for reed_reduce::extra::TsneError
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::extra::TsneError
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::extra::TsneError
-pub struct reed_reduce::extra::LleError
+#[non_exhaustive] pub struct reed_reduce::extra::LleError
 pub reed_reduce::extra::LleError::max: usize
 pub reed_reduce::extra::LleError::n: usize
 impl core::clone::Clone for reed_reduce::extra::LleError
 pub fn reed_reduce::extra::LleError::clone(&self) -> reed_reduce::extra::LleError
-impl core::cmp::Eq for reed_reduce::extra::LleError
-impl core::cmp::PartialEq for reed_reduce::extra::LleError
-pub fn reed_reduce::extra::LleError::eq(&self, &reed_reduce::extra::LleError) -> bool
 impl core::error::Error for reed_reduce::extra::LleError
 impl core::fmt::Debug for reed_reduce::extra::LleError
 pub fn reed_reduce::extra::LleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::extra::LleError
 pub fn reed_reduce::extra::LleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed_reduce::extra::LleError
-impl core::marker::StructuralPartialEq for reed_reduce::extra::LleError
 impl core::marker::Freeze for reed_reduce::extra::LleError
 impl core::marker::Send for reed_reduce::extra::LleError
 impl core::marker::Sync for reed_reduce::extra::LleError
@@ -133,7 +126,7 @@ impl core::marker::Unpin for reed_reduce::extra::LleError
 impl core::marker::UnsafeUnpin for reed_reduce::extra::LleError
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::extra::LleError
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::extra::LleError
-pub struct reed_reduce::extra::TsneConfig
+#[non_exhaustive] pub struct reed_reduce::extra::TsneConfig
 pub reed_reduce::extra::TsneConfig::learning_rate: f64
 pub reed_reduce::extra::TsneConfig::n_components: usize
 pub reed_reduce::extra::TsneConfig::n_iter: usize
@@ -220,7 +213,7 @@ pub fn reed_reduce::grm_reduce::grm_similarity(&reed_distance::grm::Grm) -> reed
 pub fn reed_reduce::grm_reduce::grm_tsne(&reed_distance::grm::Grm, &reed_reduce::extra::TsneConfig) -> core::result::Result<reed_core::linalg::Mat, reed_reduce::extra::TsneError>
 pub fn reed_reduce::grm_reduce::grm_umap(&reed_distance::grm::Grm, &reed_reduce::umap::UmapConfig) -> reed_core::linalg::Mat
 pub mod reed_reduce::lanczos
-pub struct reed_reduce::lanczos::StreamConfig
+#[non_exhaustive] pub struct reed_reduce::lanczos::StreamConfig
 pub reed_reduce::lanczos::StreamConfig::block: usize
 pub reed_reduce::lanczos::StreamConfig::k: usize
 pub reed_reduce::lanczos::StreamConfig::k_keep: usize
@@ -262,7 +255,7 @@ pub fn reed_reduce::lanczos::lanczos_top_k(&reed_core::linalg::Mat, &reed_reduce
 pub type reed_reduce::lanczos::LanczosConfig = reed_reduce::lanczos::StreamConfig
 pub type reed_reduce::lanczos::PartialEig = reed_reduce::lanczos::StreamEig
 pub mod reed_reduce::lda
-pub enum reed_reduce::lda::LdaError
+#[non_exhaustive] pub enum reed_reduce::lda::LdaError
 pub reed_reduce::lda::LdaError::ConstantWithinGroups
 pub reed_reduce::lda::LdaError::ConstantWithinGroups::column: usize
 pub reed_reduce::lda::LdaError::Degenerate
@@ -282,15 +275,11 @@ pub reed_reduce::lda::LdaError::TooFewGroups(usize)
 pub reed_reduce::lda::LdaError::ZeroDimen
 impl core::clone::Clone for reed_reduce::lda::LdaError
 pub fn reed_reduce::lda::LdaError::clone(&self) -> reed_reduce::lda::LdaError
-impl core::cmp::Eq for reed_reduce::lda::LdaError
-impl core::cmp::PartialEq for reed_reduce::lda::LdaError
-pub fn reed_reduce::lda::LdaError::eq(&self, &reed_reduce::lda::LdaError) -> bool
 impl core::error::Error for reed_reduce::lda::LdaError
 impl core::fmt::Debug for reed_reduce::lda::LdaError
 pub fn reed_reduce::lda::LdaError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::lda::LdaError
 pub fn reed_reduce::lda::LdaError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_reduce::lda::LdaError
 impl core::marker::Freeze for reed_reduce::lda::LdaError
 impl core::marker::Send for reed_reduce::lda::LdaError
 impl core::marker::Sync for reed_reduce::lda::LdaError
@@ -385,7 +374,7 @@ impl core::marker::Unpin for reed_reduce::umap::FuzzyGraph
 impl core::marker::UnsafeUnpin for reed_reduce::umap::FuzzyGraph
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::umap::FuzzyGraph
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::umap::FuzzyGraph
-pub struct reed_reduce::umap::UmapConfig
+#[non_exhaustive] pub struct reed_reduce::umap::UmapConfig
 pub reed_reduce::umap::UmapConfig::gamma: f64
 pub reed_reduce::umap::UmapConfig::learning_rate: f64
 pub reed_reduce::umap::UmapConfig::local_connectivity: f64
@@ -416,7 +405,7 @@ pub fn reed_reduce::umap::fuzzy_simplicial_set_from_distances(&reed_core::linalg
 pub fn reed_reduce::umap::umap(&reed_core::linalg::Mat, &reed_reduce::umap::UmapConfig) -> reed_core::linalg::Mat
 pub fn reed_reduce::umap::umap_from_distances(&reed_core::linalg::Mat, &reed_reduce::umap::UmapConfig) -> reed_core::linalg::Mat
 pub mod reed_reduce::xval
-pub enum reed_reduce::xval::XvalError
+#[non_exhaustive] pub enum reed_reduce::xval::XvalError
 pub reed_reduce::xval::XvalError::BadTrainingFraction
 pub reed_reduce::xval::XvalError::Lda(reed_reduce::lda::LdaError)
 pub reed_reduce::xval::XvalError::NoRepetitions
@@ -424,15 +413,12 @@ pub reed_reduce::xval::XvalError::NoSplittableGroup
 pub reed_reduce::xval::XvalError::TooFewSamples
 impl core::clone::Clone for reed_reduce::xval::XvalError
 pub fn reed_reduce::xval::XvalError::clone(&self) -> reed_reduce::xval::XvalError
-impl core::cmp::Eq for reed_reduce::xval::XvalError
-impl core::cmp::PartialEq for reed_reduce::xval::XvalError
-pub fn reed_reduce::xval::XvalError::eq(&self, &reed_reduce::xval::XvalError) -> bool
 impl core::error::Error for reed_reduce::xval::XvalError
+pub fn reed_reduce::xval::XvalError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_reduce::xval::XvalError
 pub fn reed_reduce::xval::XvalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::xval::XvalError
 pub fn reed_reduce::xval::XvalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_reduce::xval::XvalError
 impl core::marker::Freeze for reed_reduce::xval::XvalError
 impl core::marker::Send for reed_reduce::xval::XvalError
 impl core::marker::Sync for reed_reduce::xval::XvalError
@@ -478,7 +464,7 @@ impl core::marker::Unpin for reed_reduce::xval::Candidate
 impl core::marker::UnsafeUnpin for reed_reduce::xval::Candidate
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::xval::Candidate
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::xval::Candidate
-pub struct reed_reduce::xval::XvalConfig
+#[non_exhaustive] pub struct reed_reduce::xval::XvalConfig
 pub reed_reduce::xval::XvalConfig::n_rep: usize
 pub reed_reduce::xval::XvalConfig::result: reed_reduce::xval::XvalResult
 pub reed_reduce::xval::XvalConfig::seed: u64
@@ -496,13 +482,15 @@ impl core::marker::Unpin for reed_reduce::xval::XvalConfig
 impl core::marker::UnsafeUnpin for reed_reduce::xval::XvalConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::xval::XvalConfig
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::xval::XvalConfig
-pub struct reed_reduce::xval::XvalReport
+#[non_exhaustive] pub struct reed_reduce::xval::XvalReport
 pub reed_reduce::xval::XvalReport::best_mean_success_n_pca: usize
 pub reed_reduce::xval::XvalReport::best_n_pca: usize
 pub reed_reduce::xval::XvalReport::candidates: alloc::vec::Vec<reed_reduce::xval::Candidate>
 pub reed_reduce::xval::XvalReport::random_chance: f64
 impl core::clone::Clone for reed_reduce::xval::XvalReport
 pub fn reed_reduce::xval::XvalReport::clone(&self) -> reed_reduce::xval::XvalReport
+impl core::default::Default for reed_reduce::xval::XvalReport
+pub fn reed_reduce::xval::XvalReport::default() -> reed_reduce::xval::XvalReport
 impl core::fmt::Debug for reed_reduce::xval::XvalReport
 pub fn reed_reduce::xval::XvalReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed_reduce::xval::XvalReport
@@ -555,7 +543,7 @@ impl core::marker::Unpin for reed_reduce::graph::Kernel
 impl core::marker::UnsafeUnpin for reed_reduce::graph::Kernel
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::graph::Kernel
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::graph::Kernel
-pub enum reed_reduce::LdaError
+#[non_exhaustive] pub enum reed_reduce::LdaError
 pub reed_reduce::LdaError::ConstantWithinGroups
 pub reed_reduce::LdaError::ConstantWithinGroups::column: usize
 pub reed_reduce::LdaError::Degenerate
@@ -575,15 +563,11 @@ pub reed_reduce::LdaError::TooFewGroups(usize)
 pub reed_reduce::LdaError::ZeroDimen
 impl core::clone::Clone for reed_reduce::lda::LdaError
 pub fn reed_reduce::lda::LdaError::clone(&self) -> reed_reduce::lda::LdaError
-impl core::cmp::Eq for reed_reduce::lda::LdaError
-impl core::cmp::PartialEq for reed_reduce::lda::LdaError
-pub fn reed_reduce::lda::LdaError::eq(&self, &reed_reduce::lda::LdaError) -> bool
 impl core::error::Error for reed_reduce::lda::LdaError
 impl core::fmt::Debug for reed_reduce::lda::LdaError
 pub fn reed_reduce::lda::LdaError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::lda::LdaError
 pub fn reed_reduce::lda::LdaError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_reduce::lda::LdaError
 impl core::marker::Freeze for reed_reduce::lda::LdaError
 impl core::marker::Send for reed_reduce::lda::LdaError
 impl core::marker::Sync for reed_reduce::lda::LdaError
@@ -614,7 +598,7 @@ impl core::marker::Unpin for reed_reduce::backend::Parallel
 impl core::marker::UnsafeUnpin for reed_reduce::backend::Parallel
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::backend::Parallel
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::backend::Parallel
-pub enum reed_reduce::TsneError
+#[non_exhaustive] pub enum reed_reduce::TsneError
 pub reed_reduce::TsneError::PerplexityBelowOne
 pub reed_reduce::TsneError::PerplexityBelowOne::perplexity: f64
 pub reed_reduce::TsneError::PerplexityTooLarge
@@ -622,14 +606,11 @@ pub reed_reduce::TsneError::PerplexityTooLarge::n: usize
 pub reed_reduce::TsneError::PerplexityTooLarge::perplexity: f64
 impl core::clone::Clone for reed_reduce::extra::TsneError
 pub fn reed_reduce::extra::TsneError::clone(&self) -> reed_reduce::extra::TsneError
-impl core::cmp::PartialEq for reed_reduce::extra::TsneError
-pub fn reed_reduce::extra::TsneError::eq(&self, &reed_reduce::extra::TsneError) -> bool
 impl core::error::Error for reed_reduce::extra::TsneError
 impl core::fmt::Debug for reed_reduce::extra::TsneError
 pub fn reed_reduce::extra::TsneError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::extra::TsneError
 pub fn reed_reduce::extra::TsneError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_reduce::extra::TsneError
 impl core::marker::Freeze for reed_reduce::extra::TsneError
 impl core::marker::Send for reed_reduce::extra::TsneError
 impl core::marker::Sync for reed_reduce::extra::TsneError
@@ -637,7 +618,7 @@ impl core::marker::Unpin for reed_reduce::extra::TsneError
 impl core::marker::UnsafeUnpin for reed_reduce::extra::TsneError
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::extra::TsneError
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::extra::TsneError
-pub enum reed_reduce::XvalError
+#[non_exhaustive] pub enum reed_reduce::XvalError
 pub reed_reduce::XvalError::BadTrainingFraction
 pub reed_reduce::XvalError::Lda(reed_reduce::lda::LdaError)
 pub reed_reduce::XvalError::NoRepetitions
@@ -645,15 +626,12 @@ pub reed_reduce::XvalError::NoSplittableGroup
 pub reed_reduce::XvalError::TooFewSamples
 impl core::clone::Clone for reed_reduce::xval::XvalError
 pub fn reed_reduce::xval::XvalError::clone(&self) -> reed_reduce::xval::XvalError
-impl core::cmp::Eq for reed_reduce::xval::XvalError
-impl core::cmp::PartialEq for reed_reduce::xval::XvalError
-pub fn reed_reduce::xval::XvalError::eq(&self, &reed_reduce::xval::XvalError) -> bool
 impl core::error::Error for reed_reduce::xval::XvalError
+pub fn reed_reduce::xval::XvalError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_reduce::xval::XvalError
 pub fn reed_reduce::xval::XvalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::xval::XvalError
 pub fn reed_reduce::xval::XvalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_reduce::xval::XvalError
 impl core::marker::Freeze for reed_reduce::xval::XvalError
 impl core::marker::Send for reed_reduce::xval::XvalError
 impl core::marker::Sync for reed_reduce::xval::XvalError
@@ -734,21 +712,17 @@ impl core::marker::Unpin for reed_reduce::lda::LdaProjection
 impl core::marker::UnsafeUnpin for reed_reduce::lda::LdaProjection
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::lda::LdaProjection
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::lda::LdaProjection
-pub struct reed_reduce::LleError
+#[non_exhaustive] pub struct reed_reduce::LleError
 pub reed_reduce::LleError::max: usize
 pub reed_reduce::LleError::n: usize
 impl core::clone::Clone for reed_reduce::extra::LleError
 pub fn reed_reduce::extra::LleError::clone(&self) -> reed_reduce::extra::LleError
-impl core::cmp::Eq for reed_reduce::extra::LleError
-impl core::cmp::PartialEq for reed_reduce::extra::LleError
-pub fn reed_reduce::extra::LleError::eq(&self, &reed_reduce::extra::LleError) -> bool
 impl core::error::Error for reed_reduce::extra::LleError
 impl core::fmt::Debug for reed_reduce::extra::LleError
 pub fn reed_reduce::extra::LleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_reduce::extra::LleError
 pub fn reed_reduce::extra::LleError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed_reduce::extra::LleError
-impl core::marker::StructuralPartialEq for reed_reduce::extra::LleError
 impl core::marker::Freeze for reed_reduce::extra::LleError
 impl core::marker::Send for reed_reduce::extra::LleError
 impl core::marker::Sync for reed_reduce::extra::LleError
@@ -775,7 +749,7 @@ impl core::marker::Unpin for reed_reduce::pca::Pca
 impl core::marker::UnsafeUnpin for reed_reduce::pca::Pca
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::pca::Pca
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::pca::Pca
-pub struct reed_reduce::StreamConfig
+#[non_exhaustive] pub struct reed_reduce::StreamConfig
 pub reed_reduce::StreamConfig::block: usize
 pub reed_reduce::StreamConfig::k: usize
 pub reed_reduce::StreamConfig::k_keep: usize
@@ -842,7 +816,7 @@ impl core::marker::Unpin for reed_reduce::backend::SymEigResult
 impl core::marker::UnsafeUnpin for reed_reduce::backend::SymEigResult
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::backend::SymEigResult
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::backend::SymEigResult
-pub struct reed_reduce::TsneConfig
+#[non_exhaustive] pub struct reed_reduce::TsneConfig
 pub reed_reduce::TsneConfig::learning_rate: f64
 pub reed_reduce::TsneConfig::n_components: usize
 pub reed_reduce::TsneConfig::n_iter: usize
@@ -861,7 +835,7 @@ impl core::marker::Unpin for reed_reduce::extra::TsneConfig
 impl core::marker::UnsafeUnpin for reed_reduce::extra::TsneConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::extra::TsneConfig
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::extra::TsneConfig
-pub struct reed_reduce::UmapConfig
+#[non_exhaustive] pub struct reed_reduce::UmapConfig
 pub reed_reduce::UmapConfig::gamma: f64
 pub reed_reduce::UmapConfig::learning_rate: f64
 pub reed_reduce::UmapConfig::local_connectivity: f64
@@ -886,7 +860,7 @@ impl core::marker::Unpin for reed_reduce::umap::UmapConfig
 impl core::marker::UnsafeUnpin for reed_reduce::umap::UmapConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::umap::UmapConfig
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::umap::UmapConfig
-pub struct reed_reduce::XvalConfig
+#[non_exhaustive] pub struct reed_reduce::XvalConfig
 pub reed_reduce::XvalConfig::n_rep: usize
 pub reed_reduce::XvalConfig::result: reed_reduce::xval::XvalResult
 pub reed_reduce::XvalConfig::seed: u64
@@ -904,13 +878,15 @@ impl core::marker::Unpin for reed_reduce::xval::XvalConfig
 impl core::marker::UnsafeUnpin for reed_reduce::xval::XvalConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed_reduce::xval::XvalConfig
 impl core::panic::unwind_safe::UnwindSafe for reed_reduce::xval::XvalConfig
-pub struct reed_reduce::XvalReport
+#[non_exhaustive] pub struct reed_reduce::XvalReport
 pub reed_reduce::XvalReport::best_mean_success_n_pca: usize
 pub reed_reduce::XvalReport::best_n_pca: usize
 pub reed_reduce::XvalReport::candidates: alloc::vec::Vec<reed_reduce::xval::Candidate>
 pub reed_reduce::XvalReport::random_chance: f64
 impl core::clone::Clone for reed_reduce::xval::XvalReport
 pub fn reed_reduce::xval::XvalReport::clone(&self) -> reed_reduce::xval::XvalReport
+impl core::default::Default for reed_reduce::xval::XvalReport
+pub fn reed_reduce::xval::XvalReport::default() -> reed_reduce::xval::XvalReport
 impl core::fmt::Debug for reed_reduce::xval::XvalReport
 pub fn reed_reduce::xval::XvalReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed_reduce::xval::XvalReport

@@ -22,7 +22,7 @@ impl core::marker::Unpin for reed_graph::bootstrap::TreeMethod
 impl core::marker::UnsafeUnpin for reed_graph::bootstrap::TreeMethod
 impl core::panic::unwind_safe::RefUnwindSafe for reed_graph::bootstrap::TreeMethod
 impl core::panic::unwind_safe::UnwindSafe for reed_graph::bootstrap::TreeMethod
-pub struct reed_graph::bootstrap::BootstrapConfig
+#[non_exhaustive] pub struct reed_graph::bootstrap::BootstrapConfig
 pub reed_graph::bootstrap::BootstrapConfig::cutoff: f64
 pub reed_graph::bootstrap::BootstrapConfig::replicates: usize
 pub reed_graph::bootstrap::BootstrapConfig::seed: u64
@@ -39,11 +39,13 @@ impl core::marker::Unpin for reed_graph::bootstrap::BootstrapConfig
 impl core::marker::UnsafeUnpin for reed_graph::bootstrap::BootstrapConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed_graph::bootstrap::BootstrapConfig
 impl core::panic::unwind_safe::UnwindSafe for reed_graph::bootstrap::BootstrapConfig
-pub struct reed_graph::bootstrap::BootstrapReport
+#[non_exhaustive] pub struct reed_graph::bootstrap::BootstrapReport
 pub reed_graph::bootstrap::BootstrapReport::replicates: usize
 pub reed_graph::bootstrap::BootstrapReport::support: alloc::vec::Vec<f64>
 impl core::clone::Clone for reed_graph::bootstrap::BootstrapReport
 pub fn reed_graph::bootstrap::BootstrapReport::clone(&self) -> reed_graph::bootstrap::BootstrapReport
+impl core::default::Default for reed_graph::bootstrap::BootstrapReport
+pub fn reed_graph::bootstrap::BootstrapReport::default() -> reed_graph::bootstrap::BootstrapReport
 impl core::fmt::Debug for reed_graph::bootstrap::BootstrapReport
 pub fn reed_graph::bootstrap::BootstrapReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed_graph::bootstrap::BootstrapReport
@@ -55,7 +57,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for reed_graph::bootstrap::Bootstra
 impl core::panic::unwind_safe::UnwindSafe for reed_graph::bootstrap::BootstrapReport
 pub fn reed_graph::bootstrap::support(&reed_graph::tree::Tree, &reed_core::linalg::Mat, reed_graph::bootstrap::TreeMethod, impl core::ops::function::Fn(&reed_core::linalg::Mat) -> reed_core::linalg::Mat, &reed_graph::bootstrap::BootstrapConfig) -> core::result::Result<reed_graph::bootstrap::BootstrapReport, reed_graph::error::GraphError>
 pub mod reed_graph::error
-pub enum reed_graph::error::GraphError
+#[non_exhaustive] pub enum reed_graph::error::GraphError
 pub reed_graph::error::GraphError::Asymmetric
 pub reed_graph::error::GraphError::Asymmetric::col: usize
 pub reed_graph::error::GraphError::Asymmetric::row: usize
@@ -76,14 +78,11 @@ pub reed_graph::error::GraphError::TreeTooDeep
 pub reed_graph::error::GraphError::TreeTooDeep::depth: usize
 impl core::clone::Clone for reed_graph::error::GraphError
 pub fn reed_graph::error::GraphError::clone(&self) -> reed_graph::error::GraphError
-impl core::cmp::PartialEq for reed_graph::error::GraphError
-pub fn reed_graph::error::GraphError::eq(&self, &reed_graph::error::GraphError) -> bool
 impl core::error::Error for reed_graph::error::GraphError
 impl core::fmt::Debug for reed_graph::error::GraphError
 pub fn reed_graph::error::GraphError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_graph::error::GraphError
 pub fn reed_graph::error::GraphError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_graph::error::GraphError
 impl core::marker::Freeze for reed_graph::error::GraphError
 impl core::marker::Send for reed_graph::error::GraphError
 impl core::marker::Sync for reed_graph::error::GraphError
@@ -121,7 +120,7 @@ impl core::panic::unwind_safe::RefUnwindSafe for reed_graph::tree::Tree
 impl core::panic::unwind_safe::UnwindSafe for reed_graph::tree::Tree
 pub fn reed_graph::tree::nj(&reed_core::linalg::Mat) -> core::result::Result<reed_graph::tree::Tree, reed_graph::error::GraphError>
 pub fn reed_graph::tree::upgma(&reed_core::linalg::Mat) -> core::result::Result<reed_graph::tree::Tree, reed_graph::error::GraphError>
-pub enum reed_graph::GraphError
+#[non_exhaustive] pub enum reed_graph::GraphError
 pub reed_graph::GraphError::Asymmetric
 pub reed_graph::GraphError::Asymmetric::col: usize
 pub reed_graph::GraphError::Asymmetric::row: usize
@@ -142,14 +141,11 @@ pub reed_graph::GraphError::TreeTooDeep
 pub reed_graph::GraphError::TreeTooDeep::depth: usize
 impl core::clone::Clone for reed_graph::error::GraphError
 pub fn reed_graph::error::GraphError::clone(&self) -> reed_graph::error::GraphError
-impl core::cmp::PartialEq for reed_graph::error::GraphError
-pub fn reed_graph::error::GraphError::eq(&self, &reed_graph::error::GraphError) -> bool
 impl core::error::Error for reed_graph::error::GraphError
 impl core::fmt::Debug for reed_graph::error::GraphError
 pub fn reed_graph::error::GraphError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_graph::error::GraphError
 pub fn reed_graph::error::GraphError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_graph::error::GraphError
 impl core::marker::Freeze for reed_graph::error::GraphError
 impl core::marker::Send for reed_graph::error::GraphError
 impl core::marker::Sync for reed_graph::error::GraphError
@@ -179,7 +175,7 @@ impl core::marker::Unpin for reed_graph::bootstrap::TreeMethod
 impl core::marker::UnsafeUnpin for reed_graph::bootstrap::TreeMethod
 impl core::panic::unwind_safe::RefUnwindSafe for reed_graph::bootstrap::TreeMethod
 impl core::panic::unwind_safe::UnwindSafe for reed_graph::bootstrap::TreeMethod
-pub struct reed_graph::BootstrapConfig
+#[non_exhaustive] pub struct reed_graph::BootstrapConfig
 pub reed_graph::BootstrapConfig::cutoff: f64
 pub reed_graph::BootstrapConfig::replicates: usize
 pub reed_graph::BootstrapConfig::seed: u64
@@ -196,11 +192,13 @@ impl core::marker::Unpin for reed_graph::bootstrap::BootstrapConfig
 impl core::marker::UnsafeUnpin for reed_graph::bootstrap::BootstrapConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed_graph::bootstrap::BootstrapConfig
 impl core::panic::unwind_safe::UnwindSafe for reed_graph::bootstrap::BootstrapConfig
-pub struct reed_graph::BootstrapReport
+#[non_exhaustive] pub struct reed_graph::BootstrapReport
 pub reed_graph::BootstrapReport::replicates: usize
 pub reed_graph::BootstrapReport::support: alloc::vec::Vec<f64>
 impl core::clone::Clone for reed_graph::bootstrap::BootstrapReport
 pub fn reed_graph::bootstrap::BootstrapReport::clone(&self) -> reed_graph::bootstrap::BootstrapReport
+impl core::default::Default for reed_graph::bootstrap::BootstrapReport
+pub fn reed_graph::bootstrap::BootstrapReport::default() -> reed_graph::bootstrap::BootstrapReport
 impl core::fmt::Debug for reed_graph::bootstrap::BootstrapReport
 pub fn reed_graph::bootstrap::BootstrapReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed_graph::bootstrap::BootstrapReport

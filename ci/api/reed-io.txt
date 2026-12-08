@@ -708,7 +708,7 @@ impl<R> core::marker::Unpin for reed_io::chunk::region::RegionChunkSource<R> whe
 impl<R> core::marker::UnsafeUnpin for reed_io::chunk::region::RegionChunkSource<R> where R: core::marker::UnsafeUnpin
 impl<R> core::panic::unwind_safe::RefUnwindSafe for reed_io::chunk::region::RegionChunkSource<R> where R: core::panic::unwind_safe::RefUnwindSafe
 impl<R> core::panic::unwind_safe::UnwindSafe for reed_io::chunk::region::RegionChunkSource<R> where R: core::panic::unwind_safe::UnwindSafe
-pub trait reed_io::chunk::region::IndexQuery
+pub trait reed_io::chunk::region::IndexQuery: reed_io::chunk::region::private::Sealed
 pub fn reed_io::chunk::region::IndexQuery::has_reference_names(&self) -> bool
 pub fn reed_io::chunk::region::IndexQuery::query(&self, usize, core::option::Option<u64>, core::option::Option<u64>) -> core::result::Result<alloc::vec::Vec<(u64, u64)>, reed_io::error::IoError>
 pub fn reed_io::chunk::region::IndexQuery::query_range(&self, &[reed_io::chunk::region::Region], &[alloc::string::String]) -> core::result::Result<core::option::Option<(u64, u64)>, reed_io::error::IoError>
@@ -818,39 +818,41 @@ pub reed_io::error::IoError::Capability
 pub reed_io::error::IoError::Capability::fix: &'static str
 pub reed_io::error::IoError::Capability::needed: reed_io::error::Needed
 pub reed_io::error::IoError::Header(alloc::string::String)
-pub reed_io::error::IoError::Io(alloc::string::String)
+pub reed_io::error::IoError::Io(std::io::error::Error)
 pub reed_io::error::IoError::MalformedBgzf
 pub reed_io::error::IoError::MalformedBgzf::locus: core::option::Option<reed_io::error::Locus>
 pub reed_io::error::IoError::MalformedBgzf::reason: alloc::string::String
+pub reed_io::error::IoError::MalformedBgzfDecompress
+pub reed_io::error::IoError::MalformedBgzfDecompress::locus: core::option::Option<reed_io::error::Locus>
+pub reed_io::error::IoError::MalformedBgzfDecompress::reason: &'static str
+pub reed_io::error::IoError::MalformedBgzfDecompress::source: libdeflater::DecompressionError
 pub reed_io::error::IoError::MalformedRecord
+pub reed_io::error::IoError::MalformedRecord::byte_offset: core::option::Option<u64>
+pub reed_io::error::IoError::MalformedRecord::line_no: core::option::Option<u64>
 pub reed_io::error::IoError::MalformedRecord::locus: reed_io::error::Locus
 pub reed_io::error::IoError::MalformedRecord::reason: alloc::string::String
+pub reed_io::error::IoError::Message(alloc::string::String)
 pub reed_io::error::IoError::PolicyRejected
 pub reed_io::error::IoError::PolicyRejected::locus: reed_io::error::Locus
 pub reed_io::error::IoError::PolicyRejected::reason: &'static str
 pub reed_io::error::IoError::UnsupportedInput(&'static str)
-impl core::clone::Clone for reed_io::error::IoError
-pub fn reed_io::error::IoError::clone(&self) -> reed_io::error::IoError
-impl core::cmp::Eq for reed_io::error::IoError
-impl core::cmp::PartialEq for reed_io::error::IoError
-pub fn reed_io::error::IoError::eq(&self, &reed_io::error::IoError) -> bool
 impl core::convert::From<libdeflater::DecompressionError> for reed_io::error::IoError
 pub fn reed_io::error::IoError::from(libdeflater::DecompressionError) -> Self
 impl core::convert::From<std::io::error::Error> for reed_io::error::IoError
 pub fn reed_io::error::IoError::from(std::io::error::Error) -> Self
 impl core::error::Error for reed_io::error::IoError
+pub fn reed_io::error::IoError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_io::error::IoError
 pub fn reed_io::error::IoError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_io::error::IoError
 pub fn reed_io::error::IoError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_io::error::IoError
 impl core::marker::Freeze for reed_io::error::IoError
 impl core::marker::Send for reed_io::error::IoError
 impl core::marker::Sync for reed_io::error::IoError
 impl core::marker::Unpin for reed_io::error::IoError
 impl core::marker::UnsafeUnpin for reed_io::error::IoError
-impl core::panic::unwind_safe::RefUnwindSafe for reed_io::error::IoError
-impl core::panic::unwind_safe::UnwindSafe for reed_io::error::IoError
+impl !core::panic::unwind_safe::RefUnwindSafe for reed_io::error::IoError
+impl !core::panic::unwind_safe::UnwindSafe for reed_io::error::IoError
 #[non_exhaustive] pub enum reed_io::error::Needed
 pub reed_io::error::Needed::Bgzf
 pub reed_io::error::Needed::Index
@@ -1087,7 +1089,7 @@ impl<'s> core::marker::UnsafeUnpin for reed_io::vcf::genotype_scan::ScanOutput<'
 impl<'s> core::panic::unwind_safe::RefUnwindSafe for reed_io::vcf::genotype_scan::ScanOutput<'s>
 impl<'s> core::panic::unwind_safe::UnwindSafe for reed_io::vcf::genotype_scan::ScanOutput<'s>
 pub const reed_io::vcf::genotype_scan::INT_MISSING: u32
-pub trait reed_io::vcf::genotype_scan::LocusSource
+pub trait reed_io::vcf::genotype_scan::LocusSource: reed_io::vcf::genotype_scan::private::Sealed
 pub fn reed_io::vcf::genotype_scan::LocusSource::error_locus(&self) -> reed_io::error::Locus
 impl reed_io::vcf::genotype_scan::LocusSource for (&[u8], u64)
 pub fn (&[u8], u64)::error_locus(&self) -> reed_io::error::Locus
@@ -1550,39 +1552,41 @@ pub reed_io::IoError::Capability
 pub reed_io::IoError::Capability::fix: &'static str
 pub reed_io::IoError::Capability::needed: reed_io::error::Needed
 pub reed_io::IoError::Header(alloc::string::String)
-pub reed_io::IoError::Io(alloc::string::String)
+pub reed_io::IoError::Io(std::io::error::Error)
 pub reed_io::IoError::MalformedBgzf
 pub reed_io::IoError::MalformedBgzf::locus: core::option::Option<reed_io::error::Locus>
 pub reed_io::IoError::MalformedBgzf::reason: alloc::string::String
+pub reed_io::IoError::MalformedBgzfDecompress
+pub reed_io::IoError::MalformedBgzfDecompress::locus: core::option::Option<reed_io::error::Locus>
+pub reed_io::IoError::MalformedBgzfDecompress::reason: &'static str
+pub reed_io::IoError::MalformedBgzfDecompress::source: libdeflater::DecompressionError
 pub reed_io::IoError::MalformedRecord
+pub reed_io::IoError::MalformedRecord::byte_offset: core::option::Option<u64>
+pub reed_io::IoError::MalformedRecord::line_no: core::option::Option<u64>
 pub reed_io::IoError::MalformedRecord::locus: reed_io::error::Locus
 pub reed_io::IoError::MalformedRecord::reason: alloc::string::String
+pub reed_io::IoError::Message(alloc::string::String)
 pub reed_io::IoError::PolicyRejected
 pub reed_io::IoError::PolicyRejected::locus: reed_io::error::Locus
 pub reed_io::IoError::PolicyRejected::reason: &'static str
 pub reed_io::IoError::UnsupportedInput(&'static str)
-impl core::clone::Clone for reed_io::error::IoError
-pub fn reed_io::error::IoError::clone(&self) -> reed_io::error::IoError
-impl core::cmp::Eq for reed_io::error::IoError
-impl core::cmp::PartialEq for reed_io::error::IoError
-pub fn reed_io::error::IoError::eq(&self, &reed_io::error::IoError) -> bool
 impl core::convert::From<libdeflater::DecompressionError> for reed_io::error::IoError
 pub fn reed_io::error::IoError::from(libdeflater::DecompressionError) -> Self
 impl core::convert::From<std::io::error::Error> for reed_io::error::IoError
 pub fn reed_io::error::IoError::from(std::io::error::Error) -> Self
 impl core::error::Error for reed_io::error::IoError
+pub fn reed_io::error::IoError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_io::error::IoError
 pub fn reed_io::error::IoError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_io::error::IoError
 pub fn reed_io::error::IoError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_io::error::IoError
 impl core::marker::Freeze for reed_io::error::IoError
 impl core::marker::Send for reed_io::error::IoError
 impl core::marker::Sync for reed_io::error::IoError
 impl core::marker::Unpin for reed_io::error::IoError
 impl core::marker::UnsafeUnpin for reed_io::error::IoError
-impl core::panic::unwind_safe::RefUnwindSafe for reed_io::error::IoError
-impl core::panic::unwind_safe::UnwindSafe for reed_io::error::IoError
+impl !core::panic::unwind_safe::RefUnwindSafe for reed_io::error::IoError
+impl !core::panic::unwind_safe::UnwindSafe for reed_io::error::IoError
 #[non_exhaustive] pub enum reed_io::Needed
 pub reed_io::Needed::Bgzf
 pub reed_io::Needed::Index

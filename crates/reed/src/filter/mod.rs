@@ -150,7 +150,7 @@ impl FilterOptions {
     ///
     /// # Errors
     ///
-    /// [`crate::ErrorKind::Usage`] for a name outside the three variants.
+    /// Returns a usage-classed [`crate::Error`] for a name outside the three variants.
     pub fn set_strategy_name(&mut self, name: &str) -> Result<(), crate::Error> {
         self.strategy = Some(match name {
             "single_pass" => ExecStrategy::SinglePass,

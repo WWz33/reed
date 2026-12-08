@@ -21,7 +21,7 @@ pub struct Mat {
 ///
 /// Returned by [`Mat::from_vec`] when `rows * cols` differs from the length of
 /// the supplied values (or when `rows * cols` overflows `usize`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
 #[non_exhaustive]
 pub struct MatShapeError {
     rows: usize,

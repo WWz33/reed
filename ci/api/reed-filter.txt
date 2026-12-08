@@ -1,17 +1,22 @@
 pub mod reed_filter
 pub mod reed_filter::error
-pub enum reed_filter::error::FilterError
+#[non_exhaustive] pub enum reed_filter::error::FilterError
+pub reed_filter::error::FilterError::Core(reed_core::error::CoreError)
 pub reed_filter::error::FilterError::Decode
 pub reed_filter::error::FilterError::Decode::contig: alloc::string::String
 pub reed_filter::error::FilterError::Decode::msg: alloc::string::String
 pub reed_filter::error::FilterError::Decode::pos: u64
 pub reed_filter::error::FilterError::Format(alloc::string::String)
 pub reed_filter::error::FilterError::Io(std::io::error::Error)
+pub reed_filter::error::FilterError::Json
+pub reed_filter::error::FilterError::Json::context: &'static str
+pub reed_filter::error::FilterError::Json::source: serde_json::error::Error
 pub reed_filter::error::FilterError::Spec(alloc::string::String)
 pub reed_filter::error::FilterError::Usage(alloc::string::String)
 impl core::convert::From<std::io::error::Error> for reed_filter::error::FilterError
 pub fn reed_filter::error::FilterError::from(std::io::error::Error) -> Self
 impl core::error::Error for reed_filter::error::FilterError
+pub fn reed_filter::error::FilterError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_filter::error::FilterError
 pub fn reed_filter::error::FilterError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_filter::error::FilterError
@@ -441,7 +446,7 @@ pub fn reed_filter::expr::parse_and_check(&str, &reed_core::tag_table::TagTable)
 pub fn reed_filter::expr::parse_and_check_fmt(&str, &reed_core::tag_table::TagTable, &[alloc::string::String]) -> core::result::Result<reed_filter::expr::parser::Expr, alloc::string::String>
 pub mod reed_filter::funnel
 pub use reed_filter::funnel::PolicyCounters
-pub struct reed_filter::funnel::FilterReport
+#[non_exhaustive] pub struct reed_filter::funnel::FilterReport
 pub reed_filter::funnel::FilterReport::elapsed_secs: f64
 pub reed_filter::funnel::FilterReport::funnel: alloc::vec::Vec<reed_filter::funnel::FunnelStage>
 pub reed_filter::funnel::FilterReport::ld_prune: core::option::Option<(u64, u64)>
@@ -459,6 +464,8 @@ impl reed_filter::funnel::FilterReport
 pub fn reed_filter::funnel::FilterReport::timing_text(&self) -> alloc::string::String
 impl core::clone::Clone for reed_filter::funnel::FilterReport
 pub fn reed_filter::funnel::FilterReport::clone(&self) -> reed_filter::funnel::FilterReport
+impl core::default::Default for reed_filter::funnel::FilterReport
+pub fn reed_filter::funnel::FilterReport::default() -> reed_filter::funnel::FilterReport
 impl core::fmt::Debug for reed_filter::funnel::FilterReport
 pub fn reed_filter::funnel::FilterReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl serde_core::ser::Serialize for reed_filter::funnel::FilterReport
@@ -533,7 +540,7 @@ impl core::marker::Unpin for reed_filter::funnel::MaskedBy
 impl core::marker::UnsafeUnpin for reed_filter::funnel::MaskedBy
 impl core::panic::unwind_safe::RefUnwindSafe for reed_filter::funnel::MaskedBy
 impl core::panic::unwind_safe::UnwindSafe for reed_filter::funnel::MaskedBy
-pub struct reed_filter::funnel::SampleRuleReport
+#[non_exhaustive] pub struct reed_filter::funnel::SampleRuleReport
 pub reed_filter::funnel::SampleRuleReport::n_dropped: u64
 pub reed_filter::funnel::SampleRuleReport::rule: reed_filter::funnel::RuleId
 pub reed_filter::funnel::SampleRuleReport::threshold: alloc::string::String
@@ -541,6 +548,8 @@ impl core::clone::Clone for reed_filter::funnel::SampleRuleReport
 pub fn reed_filter::funnel::SampleRuleReport::clone(&self) -> reed_filter::funnel::SampleRuleReport
 impl core::cmp::PartialEq for reed_filter::funnel::SampleRuleReport
 pub fn reed_filter::funnel::SampleRuleReport::eq(&self, &reed_filter::funnel::SampleRuleReport) -> bool
+impl core::default::Default for reed_filter::funnel::SampleRuleReport
+pub fn reed_filter::funnel::SampleRuleReport::default() -> reed_filter::funnel::SampleRuleReport
 impl core::fmt::Debug for reed_filter::funnel::SampleRuleReport
 pub fn reed_filter::funnel::SampleRuleReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed_filter::funnel::SampleRuleReport
@@ -553,7 +562,7 @@ impl core::marker::Unpin for reed_filter::funnel::SampleRuleReport
 impl core::marker::UnsafeUnpin for reed_filter::funnel::SampleRuleReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed_filter::funnel::SampleRuleReport
 impl core::panic::unwind_safe::UnwindSafe for reed_filter::funnel::SampleRuleReport
-pub struct reed_filter::funnel::TimingReport
+#[non_exhaustive] pub struct reed_filter::funnel::TimingReport
 pub reed_filter::funnel::TimingReport::chain_wait_secs: f64
 pub reed_filter::funnel::TimingReport::chunks: u64
 pub reed_filter::funnel::TimingReport::chunks_read: u64
@@ -591,7 +600,6 @@ pub type reed_filter::funnel::RuleId = alloc::string::String
 pub mod reed_filter::plan
 pub use reed_filter::plan::provenance
 pub mod reed_filter::plan::strategy
-pub fn reed_filter::plan::strategy::choose_for_mind(u64, usize, usize, u64) -> ExecStrategy
 pub fn reed_filter::plan::strategy::sketch_size_bytes(u64, usize, usize) -> u64
 pub enum reed_filter::plan::HeadRule
 pub reed_filter::plan::HeadRule::BiallelicGate
@@ -1425,7 +1433,7 @@ impl core::marker::Unpin for reed_filter::spec::predicate::Cmp
 impl core::marker::UnsafeUnpin for reed_filter::spec::predicate::Cmp
 impl core::panic::unwind_safe::RefUnwindSafe for reed_filter::spec::predicate::Cmp
 impl core::panic::unwind_safe::UnwindSafe for reed_filter::spec::predicate::Cmp
-pub struct reed_filter::spec::FilterSpec
+#[non_exhaustive] pub struct reed_filter::spec::FilterSpec
 pub reed_filter::spec::FilterSpec::genotype: reed_filter::spec::GenotypeRules
 pub reed_filter::spec::FilterSpec::ld_prune: core::option::Option<reed_filter::spec::LdPruneSpec>
 pub reed_filter::spec::FilterSpec::mind: core::option::Option<reed_filter::spec::missing_rate::MissingRate>
@@ -1802,18 +1810,23 @@ impl core::marker::Unpin for reed_filter::spec::TailRules
 impl core::marker::UnsafeUnpin for reed_filter::spec::TailRules
 impl core::panic::unwind_safe::RefUnwindSafe for reed_filter::spec::TailRules
 impl core::panic::unwind_safe::UnwindSafe for reed_filter::spec::TailRules
-pub enum reed_filter::FilterError
+#[non_exhaustive] pub enum reed_filter::FilterError
+pub reed_filter::FilterError::Core(reed_core::error::CoreError)
 pub reed_filter::FilterError::Decode
 pub reed_filter::FilterError::Decode::contig: alloc::string::String
 pub reed_filter::FilterError::Decode::msg: alloc::string::String
 pub reed_filter::FilterError::Decode::pos: u64
 pub reed_filter::FilterError::Format(alloc::string::String)
 pub reed_filter::FilterError::Io(std::io::error::Error)
+pub reed_filter::FilterError::Json
+pub reed_filter::FilterError::Json::context: &'static str
+pub reed_filter::FilterError::Json::source: serde_json::error::Error
 pub reed_filter::FilterError::Spec(alloc::string::String)
 pub reed_filter::FilterError::Usage(alloc::string::String)
 impl core::convert::From<std::io::error::Error> for reed_filter::error::FilterError
 pub fn reed_filter::error::FilterError::from(std::io::error::Error) -> Self
 impl core::error::Error for reed_filter::error::FilterError
+pub fn reed_filter::error::FilterError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_filter::error::FilterError
 pub fn reed_filter::error::FilterError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_filter::error::FilterError
@@ -1825,7 +1838,7 @@ impl core::marker::Unpin for reed_filter::error::FilterError
 impl core::marker::UnsafeUnpin for reed_filter::error::FilterError
 impl !core::panic::unwind_safe::RefUnwindSafe for reed_filter::error::FilterError
 impl !core::panic::unwind_safe::UnwindSafe for reed_filter::error::FilterError
-pub struct reed_filter::FilterSpec
+#[non_exhaustive] pub struct reed_filter::FilterSpec
 pub reed_filter::FilterSpec::genotype: reed_filter::spec::GenotypeRules
 pub reed_filter::FilterSpec::ld_prune: core::option::Option<reed_filter::spec::LdPruneSpec>
 pub reed_filter::FilterSpec::mind: core::option::Option<reed_filter::spec::missing_rate::MissingRate>

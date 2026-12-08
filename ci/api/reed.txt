@@ -15,8 +15,10 @@ pub use reed::InfoDefinition
 pub use reed::InfoNumber
 pub use reed::InfoType
 pub use reed::Interval0
+pub use reed::IntervalError
 pub use reed::IoError
 pub use reed::Mat
+pub use reed::MatShapeError
 pub use reed::MemBudget
 pub use reed::PbsKind
 pub use reed::Pos0
@@ -183,25 +185,6 @@ impl core::marker::Unpin for reed::DistanceKind
 impl core::marker::UnsafeUnpin for reed::DistanceKind
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DistanceKind
 impl core::panic::unwind_safe::UnwindSafe for reed::DistanceKind
-pub enum reed::prelude::ErrorKind
-pub reed::prelude::ErrorKind::Runtime
-pub reed::prelude::ErrorKind::Usage
-impl core::clone::Clone for reed::ErrorKind
-pub fn reed::ErrorKind::clone(&self) -> reed::ErrorKind
-impl core::cmp::Eq for reed::ErrorKind
-impl core::cmp::PartialEq for reed::ErrorKind
-pub fn reed::ErrorKind::eq(&self, &reed::ErrorKind) -> bool
-impl core::fmt::Debug for reed::ErrorKind
-pub fn reed::ErrorKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::Copy for reed::ErrorKind
-impl core::marker::StructuralPartialEq for reed::ErrorKind
-impl core::marker::Freeze for reed::ErrorKind
-impl core::marker::Send for reed::ErrorKind
-impl core::marker::Sync for reed::ErrorKind
-impl core::marker::Unpin for reed::ErrorKind
-impl core::marker::UnsafeUnpin for reed::ErrorKind
-impl core::panic::unwind_safe::RefUnwindSafe for reed::ErrorKind
-impl core::panic::unwind_safe::UnwindSafe for reed::ErrorKind
 pub enum reed::prelude::FStatTest
 pub reed::prelude::FStatTest::Dstat
 pub reed::prelude::FStatTest::Dstat::a: usize
@@ -480,7 +463,7 @@ impl core::marker::Unpin for reed::ConvertCounters
 impl core::marker::UnsafeUnpin for reed::ConvertCounters
 impl core::panic::unwind_safe::RefUnwindSafe for reed::ConvertCounters
 impl core::panic::unwind_safe::UnwindSafe for reed::ConvertCounters
-pub struct reed::prelude::ConvertReport
+#[non_exhaustive] pub struct reed::prelude::ConvertReport
 pub reed::prelude::ConvertReport::counters: core::option::Option<reed::ConvertCounters>
 pub reed::prelude::ConvertReport::elapsed: core::time::Duration
 pub reed::prelude::ConvertReport::files: alloc::vec::Vec<std::path::PathBuf>
@@ -488,6 +471,8 @@ pub reed::prelude::ConvertReport::metrics: reed_engine::metrics::StageMetrics
 pub reed::prelude::ConvertReport::n_records: u64
 pub reed::prelude::ConvertReport::polyploid: u64
 pub reed::prelude::ConvertReport::sfs: core::option::Option<reed::SfsReport>
+impl core::default::Default for reed::ConvertReport
+pub fn reed::ConvertReport::default() -> reed::ConvertReport
 impl core::fmt::Debug for reed::ConvertReport
 pub fn reed::ConvertReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::ConvertReport
@@ -497,7 +482,7 @@ impl core::marker::Unpin for reed::ConvertReport
 impl core::marker::UnsafeUnpin for reed::ConvertReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::ConvertReport
 impl core::panic::unwind_safe::UnwindSafe for reed::ConvertReport
-pub struct reed::prelude::ConvertRequest
+#[non_exhaustive] pub struct reed::prelude::ConvertRequest
 pub reed::prelude::ConvertRequest::force_samples: bool
 pub reed::prelude::ConvertRequest::keep_samples: core::option::Option<alloc::vec::Vec<bool>>
 pub reed::prelude::ConvertRequest::min_samples_locus: core::option::Option<u32>
@@ -525,7 +510,7 @@ impl core::marker::Unpin for reed::ConvertRequest
 impl core::marker::UnsafeUnpin for reed::ConvertRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::ConvertRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::ConvertRequest
-pub struct reed::prelude::DapcReport
+#[non_exhaustive] pub struct reed::prelude::DapcReport
 pub reed::prelude::DapcReport::eig: alloc::vec::Vec<f64>
 pub reed::prelude::DapcReport::elapsed: core::time::Duration
 pub reed::prelude::DapcReport::n_da: usize
@@ -537,6 +522,8 @@ pub reed::prelude::DapcReport::var: f64
 pub reed::prelude::DapcReport::xval: core::option::Option<reed::XvalOutcome>
 impl core::clone::Clone for reed::DapcReport
 pub fn reed::DapcReport::clone(&self) -> reed::DapcReport
+impl core::default::Default for reed::DapcReport
+pub fn reed::DapcReport::default() -> reed::DapcReport
 impl core::fmt::Debug for reed::DapcReport
 pub fn reed::DapcReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::DapcReport
@@ -546,7 +533,7 @@ impl core::marker::Unpin for reed::DapcReport
 impl core::marker::UnsafeUnpin for reed::DapcReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DapcReport
 impl core::panic::unwind_safe::UnwindSafe for reed::DapcReport
-pub struct reed::prelude::DapcRequest
+#[non_exhaustive] pub struct reed::prelude::DapcRequest
 pub reed::prelude::DapcRequest::force_samples: bool
 pub reed::prelude::DapcRequest::keep_samples: core::option::Option<alloc::vec::Vec<bool>>
 pub reed::prelude::DapcRequest::missing: reed::MissingPolicy
@@ -570,7 +557,7 @@ impl core::marker::Unpin for reed::DapcRequest
 impl core::marker::UnsafeUnpin for reed::DapcRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DapcRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::DapcRequest
-pub struct reed::prelude::DistanceReport
+#[non_exhaustive] pub struct reed::prelude::DistanceReport
 pub reed::prelude::DistanceReport::bootstrap_support: core::option::Option<alloc::vec::Vec<f64>>
 pub reed::prelude::DistanceReport::elapsed: core::time::Duration
 pub reed::prelude::DistanceReport::files: alloc::vec::Vec<std::path::PathBuf>
@@ -580,6 +567,8 @@ pub reed::prelude::DistanceReport::n_samples: usize
 pub reed::prelude::DistanceReport::n_sites: usize
 impl core::clone::Clone for reed::DistanceReport
 pub fn reed::DistanceReport::clone(&self) -> reed::DistanceReport
+impl core::default::Default for reed::DistanceReport
+pub fn reed::DistanceReport::default() -> reed::DistanceReport
 impl core::fmt::Debug for reed::DistanceReport
 pub fn reed::DistanceReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::DistanceReport
@@ -589,7 +578,7 @@ impl core::marker::Unpin for reed::DistanceReport
 impl core::marker::UnsafeUnpin for reed::DistanceReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DistanceReport
 impl core::panic::unwind_safe::UnwindSafe for reed::DistanceReport
-pub struct reed::prelude::DistanceRequest
+#[non_exhaustive] pub struct reed::prelude::DistanceRequest
 pub reed::prelude::DistanceRequest::bootstrap: core::option::Option<usize>
 pub reed::prelude::DistanceRequest::bootstrap_cutoff: f64
 pub reed::prelude::DistanceRequest::bootstrap_seed: u64
@@ -621,7 +610,9 @@ impl core::panic::unwind_safe::UnwindSafe for reed::DistanceRequest
 pub struct reed::prelude::Error(_)
 impl reed::Error
 pub fn reed::Error::foreign(impl core::error::Error + core::marker::Send + core::marker::Sync + 'static) -> Self
-pub fn reed::Error::kind(&self) -> reed::ErrorKind
+pub fn reed::Error::is_io(&self) -> bool
+pub fn reed::Error::is_runtime(&self) -> bool
+pub fn reed::Error::is_usage(&self) -> bool
 pub fn reed::Error::usage(impl core::convert::Into<alloc::string::String>) -> Self
 impl core::convert::From<reed_core::error::CoreError> for reed::Error
 pub fn reed::Error::from(reed_core::error::CoreError) -> Self
@@ -646,7 +637,7 @@ impl core::marker::Unpin for reed::Error
 impl core::marker::UnsafeUnpin for reed::Error
 impl !core::panic::unwind_safe::RefUnwindSafe for reed::Error
 impl !core::panic::unwind_safe::UnwindSafe for reed::Error
-pub struct reed::prelude::FStatRow
+#[non_exhaustive] pub struct reed::prelude::FStatRow
 pub reed::prelude::FStatRow::estimate: f64
 pub reed::prelude::FStatRow::n_blocks: usize
 pub reed::prelude::FStatRow::n_sites: u64
@@ -655,6 +646,8 @@ pub reed::prelude::FStatRow::test: reed::FStatTest
 pub reed::prelude::FStatRow::z: f64
 impl core::clone::Clone for reed::FStatRow
 pub fn reed::FStatRow::clone(&self) -> reed::FStatRow
+impl core::default::Default for reed::FStatRow
+pub fn reed::FStatRow::default() -> Self
 impl core::fmt::Debug for reed::FStatRow
 pub fn reed::FStatRow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::FStatRow
@@ -664,10 +657,12 @@ impl core::marker::Unpin for reed::FStatRow
 impl core::marker::UnsafeUnpin for reed::FStatRow
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FStatRow
 impl core::panic::unwind_safe::UnwindSafe for reed::FStatRow
-pub struct reed::prelude::FStatsReport
+#[non_exhaustive] pub struct reed::prelude::FStatsReport
 pub reed::prelude::FStatsReport::rows: alloc::vec::Vec<reed::FStatRow>
 impl core::clone::Clone for reed::FStatsReport
 pub fn reed::FStatsReport::clone(&self) -> reed::FStatsReport
+impl core::default::Default for reed::FStatsReport
+pub fn reed::FStatsReport::default() -> reed::FStatsReport
 impl core::fmt::Debug for reed::FStatsReport
 pub fn reed::FStatsReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::FStatsReport
@@ -677,7 +672,7 @@ impl core::marker::Unpin for reed::FStatsReport
 impl core::marker::UnsafeUnpin for reed::FStatsReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FStatsReport
 impl core::panic::unwind_safe::UnwindSafe for reed::FStatsReport
-pub struct reed::prelude::FStatsRequest
+#[non_exhaustive] pub struct reed::prelude::FStatsRequest
 pub reed::prelude::FStatsRequest::block_bp: u64
 pub reed::prelude::FStatsRequest::tests: alloc::vec::Vec<reed::FStatTest>
 impl core::clone::Clone for reed::FStatsRequest
@@ -685,6 +680,8 @@ pub fn reed::FStatsRequest::clone(&self) -> reed::FStatsRequest
 impl core::cmp::Eq for reed::FStatsRequest
 impl core::cmp::PartialEq for reed::FStatsRequest
 pub fn reed::FStatsRequest::eq(&self, &reed::FStatsRequest) -> bool
+impl core::default::Default for reed::FStatsRequest
+pub fn reed::FStatsRequest::default() -> Self
 impl core::fmt::Debug for reed::FStatsRequest
 pub fn reed::FStatsRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed::FStatsRequest
@@ -695,7 +692,7 @@ impl core::marker::Unpin for reed::FStatsRequest
 impl core::marker::UnsafeUnpin for reed::FStatsRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FStatsRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::FStatsRequest
-pub struct reed::prelude::FilterOptions
+#[non_exhaustive] pub struct reed::prelude::FilterOptions
 pub reed::prelude::FilterOptions::command_line: alloc::string::String
 pub reed::prelude::FilterOptions::compress_level: u8
 pub reed::prelude::FilterOptions::force_samples: bool
@@ -709,6 +706,8 @@ pub reed::prelude::FilterOptions::report_json: core::option::Option<std::path::P
 pub reed::prelude::FilterOptions::timing: core::option::Option<std::path::PathBuf>
 pub reed::prelude::FilterOptions::tmp_dir: core::option::Option<std::path::PathBuf>
 pub reed::prelude::FilterOptions::write_index: reed_io::write::index::WriteIndex
+impl reed::FilterOptions
+pub fn reed::FilterOptions::set_strategy_name(&mut self, &str) -> core::result::Result<(), reed::Error>
 impl core::clone::Clone for reed::FilterOptions
 pub fn reed::FilterOptions::clone(&self) -> reed::FilterOptions
 impl core::default::Default for reed::FilterOptions
@@ -722,12 +721,14 @@ impl core::marker::Unpin for reed::FilterOptions
 impl core::marker::UnsafeUnpin for reed::FilterOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FilterOptions
 impl core::panic::unwind_safe::UnwindSafe for reed::FilterOptions
-pub struct reed::prelude::IndexOutcome
+#[non_exhaustive] pub struct reed::prelude::IndexOutcome
 pub reed::prelude::IndexOutcome::metrics: reed_engine::metrics::StageMetrics
 pub reed::prelude::IndexOutcome::n_records: u64
 pub reed::prelude::IndexOutcome::path: std::path::PathBuf
 impl core::clone::Clone for reed::IndexOutcome
 pub fn reed::IndexOutcome::clone(&self) -> reed::IndexOutcome
+impl core::default::Default for reed::IndexOutcome
+pub fn reed::IndexOutcome::default() -> reed::IndexOutcome
 impl core::fmt::Debug for reed::IndexOutcome
 pub fn reed::IndexOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::IndexOutcome
@@ -737,7 +738,7 @@ impl core::marker::Unpin for reed::IndexOutcome
 impl core::marker::UnsafeUnpin for reed::IndexOutcome
 impl core::panic::unwind_safe::RefUnwindSafe for reed::IndexOutcome
 impl core::panic::unwind_safe::UnwindSafe for reed::IndexOutcome
-pub struct reed::prelude::JointSfsReport
+#[non_exhaustive] pub struct reed::prelude::JointSfsReport
 pub reed::prelude::JointSfsReport::folded: bool
 pub reed::prelude::JointSfsReport::n_sites: alloc::vec::Vec<u64>
 pub reed::prelude::JointSfsReport::n_skipped_m_lt_n: alloc::vec::Vec<u64>
@@ -746,6 +747,8 @@ pub reed::prelude::JointSfsReport::projections: alloc::vec::Vec<(u32, u32)>
 pub reed::prelude::JointSfsReport::spectra: alloc::vec::Vec<alloc::vec::Vec<f64>>
 impl core::clone::Clone for reed::JointSfsReport
 pub fn reed::JointSfsReport::clone(&self) -> reed::JointSfsReport
+impl core::default::Default for reed::JointSfsReport
+pub fn reed::JointSfsReport::default() -> reed::JointSfsReport
 impl core::fmt::Debug for reed::JointSfsReport
 pub fn reed::JointSfsReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::JointSfsReport
@@ -755,7 +758,7 @@ impl core::marker::Unpin for reed::JointSfsReport
 impl core::marker::UnsafeUnpin for reed::JointSfsReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::JointSfsReport
 impl core::panic::unwind_safe::UnwindSafe for reed::JointSfsReport
-pub struct reed::prelude::LdReport
+#[non_exhaustive] pub struct reed::prelude::LdReport
 pub reed::prelude::LdReport::decay: alloc::vec::Vec<reed::DecayBin>
 pub reed::prelude::LdReport::group_decay: alloc::vec::Vec<alloc::vec::Vec<reed::DecayBin>>
 pub reed::prelude::LdReport::pairs: alloc::vec::Vec<(alloc::string::String, u64, u64, f64)>
@@ -772,7 +775,7 @@ impl core::marker::Unpin for reed::LdReport
 impl core::marker::UnsafeUnpin for reed::LdReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::LdReport
 impl core::panic::unwind_safe::UnwindSafe for reed::LdReport
-pub struct reed::prelude::LdRequest
+#[non_exhaustive] pub struct reed::prelude::LdRequest
 pub reed::prelude::LdRequest::decay_bin_bp: u64
 pub reed::prelude::LdRequest::decay_max_bp: core::option::Option<u64>
 pub reed::prelude::LdRequest::pairs: bool
@@ -781,6 +784,8 @@ impl core::clone::Clone for reed::LdRequest
 pub fn reed::LdRequest::clone(&self) -> reed::LdRequest
 impl core::cmp::PartialEq for reed::LdRequest
 pub fn reed::LdRequest::eq(&self, &reed::LdRequest) -> bool
+impl core::default::Default for reed::LdRequest
+pub fn reed::LdRequest::default() -> Self
 impl core::fmt::Debug for reed::LdRequest
 pub fn reed::LdRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed::LdRequest
@@ -791,7 +796,7 @@ impl core::marker::Unpin for reed::LdRequest
 impl core::marker::UnsafeUnpin for reed::LdRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::LdRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::LdRequest
-pub struct reed::prelude::Levels
+#[non_exhaustive] pub struct reed::prelude::Levels
 pub reed::prelude::Levels::contig: bool
 pub reed::prelude::Levels::genome: bool
 pub reed::prelude::Levels::window: bool
@@ -815,7 +820,7 @@ impl core::marker::Unpin for reed::Levels
 impl core::marker::UnsafeUnpin for reed::Levels
 impl core::panic::unwind_safe::RefUnwindSafe for reed::Levels
 impl core::panic::unwind_safe::UnwindSafe for reed::Levels
-pub struct reed::prelude::PcaReport
+#[non_exhaustive] pub struct reed::prelude::PcaReport
 pub reed::prelude::PcaReport::eigenvalues: alloc::vec::Vec<f64>
 pub reed::prelude::PcaReport::elapsed: core::time::Duration
 pub reed::prelude::PcaReport::n_pcs: usize
@@ -825,6 +830,8 @@ pub reed::prelude::PcaReport::solver: alloc::string::String
 pub reed::prelude::PcaReport::stream_max_residual: core::option::Option<f64>
 impl core::clone::Clone for reed::PcaReport
 pub fn reed::PcaReport::clone(&self) -> reed::PcaReport
+impl core::default::Default for reed::PcaReport
+pub fn reed::PcaReport::default() -> reed::PcaReport
 impl core::fmt::Debug for reed::PcaReport
 pub fn reed::PcaReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::PcaReport
@@ -834,7 +841,7 @@ impl core::marker::Unpin for reed::PcaReport
 impl core::marker::UnsafeUnpin for reed::PcaReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PcaReport
 impl core::panic::unwind_safe::UnwindSafe for reed::PcaReport
-pub struct reed::prelude::PcaRequest
+#[non_exhaustive] pub struct reed::prelude::PcaRequest
 pub reed::prelude::PcaRequest::keep_samples: core::option::Option<alloc::vec::Vec<bool>>
 pub reed::prelude::PcaRequest::missing: reed::MissingPolicy
 pub reed::prelude::PcaRequest::pcs: usize
@@ -878,7 +885,7 @@ impl core::marker::Unpin for reed::PhyloFormats
 impl core::marker::UnsafeUnpin for reed::PhyloFormats
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PhyloFormats
 impl core::panic::unwind_safe::UnwindSafe for reed::PhyloFormats
-pub struct reed::prelude::PhyloOptions
+#[non_exhaustive] pub struct reed::prelude::PhyloOptions
 pub reed::prelude::PhyloOptions::outgroup: core::option::Option<alloc::string::String>
 pub reed::prelude::PhyloOptions::resolve_iupac: bool
 pub reed::prelude::PhyloOptions::write_used_sites: bool
@@ -899,7 +906,7 @@ impl core::marker::Unpin for reed::PhyloOptions
 impl core::marker::UnsafeUnpin for reed::PhyloOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PhyloOptions
 impl core::panic::unwind_safe::UnwindSafe for reed::PhyloOptions
-pub struct reed::prelude::PopgenReport
+#[non_exhaustive] pub struct reed::prelude::PopgenReport
 pub reed::prelude::PopgenReport::elapsed: core::time::Duration
 pub reed::prelude::PopgenReport::fstats: core::option::Option<reed::FStatsReport>
 pub reed::prelude::PopgenReport::ld: core::option::Option<reed::LdReport>
@@ -916,6 +923,8 @@ pub reed::prelude::PopgenReport::window_files: alloc::vec::Vec<std::path::PathBu
 pub reed::prelude::PopgenReport::windows: alloc::vec::Vec<reed::WindowRow>
 impl core::clone::Clone for reed::PopgenReport
 pub fn reed::PopgenReport::clone(&self) -> reed::PopgenReport
+impl core::default::Default for reed::PopgenReport
+pub fn reed::PopgenReport::default() -> reed::PopgenReport
 impl core::fmt::Debug for reed::PopgenReport
 pub fn reed::PopgenReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::PopgenReport
@@ -925,7 +934,7 @@ impl core::marker::Unpin for reed::PopgenReport
 impl core::marker::UnsafeUnpin for reed::PopgenReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PopgenReport
 impl core::panic::unwind_safe::UnwindSafe for reed::PopgenReport
-pub struct reed::prelude::PopgenRequest
+#[non_exhaustive] pub struct reed::prelude::PopgenRequest
 pub reed::prelude::PopgenRequest::compact_window_accumulators: bool
 pub reed::prelude::PopgenRequest::contig_lengths: std::collections::hash::map::HashMap<alloc::vec::Vec<u8>, u64>
 pub reed::prelude::PopgenRequest::force_samples: bool
@@ -958,7 +967,7 @@ impl core::marker::Unpin for reed::PopgenRequest
 impl core::marker::UnsafeUnpin for reed::PopgenRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PopgenRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::PopgenRequest
-pub struct reed::prelude::RenameOutput
+#[non_exhaustive] pub struct reed::prelude::RenameOutput
 pub reed::prelude::RenameOutput::command_line: alloc::string::String
 pub reed::prelude::RenameOutput::compressed: bool
 pub reed::prelude::RenameOutput::level: u8
@@ -968,6 +977,8 @@ pub reed::prelude::RenameOutput::path: core::option::Option<std::path::PathBuf>
 pub reed::prelude::RenameOutput::write_index: core::option::Option<reed_io::write::index::WriteIndex>
 impl core::clone::Clone for reed::RenameOutput
 pub fn reed::RenameOutput::clone(&self) -> reed::RenameOutput
+impl core::default::Default for reed::RenameOutput
+pub fn reed::RenameOutput::default() -> Self
 impl core::fmt::Debug for reed::RenameOutput
 pub fn reed::RenameOutput::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::RenameOutput
@@ -977,7 +988,7 @@ impl core::marker::Unpin for reed::RenameOutput
 impl core::marker::UnsafeUnpin for reed::RenameOutput
 impl core::panic::unwind_safe::RefUnwindSafe for reed::RenameOutput
 impl core::panic::unwind_safe::UnwindSafe for reed::RenameOutput
-pub struct reed::prelude::RenameReport
+#[non_exhaustive] pub struct reed::prelude::RenameReport
 pub reed::prelude::RenameReport::files: alloc::vec::Vec<std::path::PathBuf>
 pub reed::prelude::RenameReport::n_contigs: u64
 pub reed::prelude::RenameReport::n_dup_ids: u64
@@ -998,7 +1009,7 @@ impl core::marker::Unpin for reed::RenameReport
 impl core::marker::UnsafeUnpin for reed::RenameReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::RenameReport
 impl core::panic::unwind_safe::UnwindSafe for reed::RenameReport
-pub struct reed::prelude::RenameSpec
+#[non_exhaustive] pub struct reed::prelude::RenameSpec
 pub reed::prelude::RenameSpec::add_meta: alloc::vec::Vec<alloc::string::String>
 pub reed::prelude::RenameSpec::chr_style: core::option::Option<reed::ChrStyle>
 pub reed::prelude::RenameSpec::clear_ids: bool
@@ -1045,7 +1056,7 @@ impl<'a> core::marker::Unpin for reed::RunContext<'a>
 impl<'a> core::marker::UnsafeUnpin for reed::RunContext<'a>
 impl<'a> core::panic::unwind_safe::RefUnwindSafe for reed::RunContext<'a>
 impl<'a> core::panic::unwind_safe::UnwindSafe for reed::RunContext<'a>
-pub struct reed::prelude::SfsReport
+#[non_exhaustive] pub struct reed::prelude::SfsReport
 pub reed::prelude::SfsReport::folded: bool
 pub reed::prelude::SfsReport::joint: core::option::Option<reed::JointSfsReport>
 pub reed::prelude::SfsReport::n_sites: alloc::vec::Vec<u64>
@@ -1054,6 +1065,8 @@ pub reed::prelude::SfsReport::projections: alloc::vec::Vec<u32>
 pub reed::prelude::SfsReport::spectra: alloc::vec::Vec<alloc::vec::Vec<f64>>
 impl core::clone::Clone for reed::SfsReport
 pub fn reed::SfsReport::clone(&self) -> reed::SfsReport
+impl core::default::Default for reed::SfsReport
+pub fn reed::SfsReport::default() -> reed::SfsReport
 impl core::fmt::Debug for reed::SfsReport
 pub fn reed::SfsReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::SfsReport
@@ -1063,7 +1076,7 @@ impl core::marker::Unpin for reed::SfsReport
 impl core::marker::UnsafeUnpin for reed::SfsReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::SfsReport
 impl core::panic::unwind_safe::UnwindSafe for reed::SfsReport
-pub struct reed::prelude::SfsRequest
+#[non_exhaustive] pub struct reed::prelude::SfsRequest
 pub reed::prelude::SfsRequest::folded: bool
 pub reed::prelude::SfsRequest::projections: alloc::vec::Vec<u32>
 impl core::clone::Clone for reed::SfsRequest
@@ -1071,6 +1084,8 @@ pub fn reed::SfsRequest::clone(&self) -> reed::SfsRequest
 impl core::cmp::Eq for reed::SfsRequest
 impl core::cmp::PartialEq for reed::SfsRequest
 pub fn reed::SfsRequest::eq(&self, &reed::SfsRequest) -> bool
+impl core::default::Default for reed::SfsRequest
+pub fn reed::SfsRequest::default() -> reed::SfsRequest
 impl core::fmt::Debug for reed::SfsRequest
 pub fn reed::SfsRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed::SfsRequest
@@ -1081,7 +1096,7 @@ impl core::marker::Unpin for reed::SfsRequest
 impl core::marker::UnsafeUnpin for reed::SfsRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::SfsRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::SfsRequest
-pub struct reed::prelude::StatsOutcome
+#[non_exhaustive] pub struct reed::prelude::StatsOutcome
 pub reed::prelude::StatsOutcome::files: alloc::vec::Vec<std::path::PathBuf>
 pub reed::prelude::StatsOutcome::hist: alloc::vec::Vec<reed::stats::writers::histogram::HistOut>
 pub reed::prelude::StatsOutcome::metrics: reed_engine::metrics::StageMetrics
@@ -1090,6 +1105,8 @@ pub reed::prelude::StatsOutcome::n_records: u64
 pub reed::prelude::StatsOutcome::qc: core::option::Option<reed_stats::summary::report::QcReportAcc>
 impl core::clone::Clone for reed::StatsOutcome
 pub fn reed::StatsOutcome::clone(&self) -> reed::StatsOutcome
+impl core::default::Default for reed::StatsOutcome
+pub fn reed::StatsOutcome::default() -> reed::StatsOutcome
 impl core::fmt::Debug for reed::StatsOutcome
 pub fn reed::StatsOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::StatsOutcome
@@ -1099,7 +1116,7 @@ impl core::marker::Unpin for reed::StatsOutcome
 impl core::marker::UnsafeUnpin for reed::StatsOutcome
 impl core::panic::unwind_safe::RefUnwindSafe for reed::StatsOutcome
 impl core::panic::unwind_safe::UnwindSafe for reed::StatsOutcome
-pub struct reed::prelude::StatsReportRequest
+#[non_exhaustive] pub struct reed::prelude::StatsReportRequest
 pub reed::prelude::StatsReportRequest::depth: bool
 pub reed::prelude::StatsReportRequest::force_samples: bool
 pub reed::prelude::StatsReportRequest::freq: bool
@@ -1127,10 +1144,12 @@ impl core::marker::Unpin for reed::StatsReportRequest
 impl core::marker::UnsafeUnpin for reed::StatsReportRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::StatsReportRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::StatsReportRequest
-pub struct reed::prelude::WindowLayoutOptions
+#[non_exhaustive] pub struct reed::prelude::WindowLayoutOptions
 pub reed::prelude::WindowLayoutOptions::invariant: reed::InvariantMode
 impl core::clone::Clone for reed::WindowLayoutOptions
 pub fn reed::WindowLayoutOptions::clone(&self) -> reed::WindowLayoutOptions
+impl core::default::Default for reed::WindowLayoutOptions
+pub fn reed::WindowLayoutOptions::default() -> Self
 impl core::fmt::Debug for reed::WindowLayoutOptions
 pub fn reed::WindowLayoutOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed::WindowLayoutOptions
@@ -1141,7 +1160,7 @@ impl core::marker::Unpin for reed::WindowLayoutOptions
 impl core::marker::UnsafeUnpin for reed::WindowLayoutOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed::WindowLayoutOptions
 impl core::panic::unwind_safe::UnwindSafe for reed::WindowLayoutOptions
-pub struct reed::prelude::WindowOutputConfig
+#[non_exhaustive] pub struct reed::prelude::WindowOutputConfig
 pub reed::prelude::WindowOutputConfig::command: alloc::string::String
 pub reed::prelude::WindowOutputConfig::fstats: bool
 pub reed::prelude::WindowOutputConfig::ld: bool
@@ -1150,6 +1169,8 @@ pub reed::prelude::WindowOutputConfig::sfs: bool
 pub reed::prelude::WindowOutputConfig::version: alloc::string::String
 impl core::clone::Clone for reed::WindowOutputConfig
 pub fn reed::WindowOutputConfig::clone(&self) -> reed::WindowOutputConfig
+impl core::default::Default for reed::WindowOutputConfig
+pub fn reed::WindowOutputConfig::default() -> reed::WindowOutputConfig
 impl core::fmt::Debug for reed::WindowOutputConfig
 pub fn reed::WindowOutputConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::WindowOutputConfig
@@ -1159,7 +1180,7 @@ impl core::marker::Unpin for reed::WindowOutputConfig
 impl core::marker::UnsafeUnpin for reed::WindowOutputConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed::WindowOutputConfig
 impl core::panic::unwind_safe::UnwindSafe for reed::WindowOutputConfig
-pub struct reed::prelude::WindowRow
+#[non_exhaustive] pub struct reed::prelude::WindowRow
 pub reed::prelude::WindowRow::accs: alloc::vec::Vec<reed_stats::request::StatAcc>
 pub reed::prelude::WindowRow::bp: u64
 pub reed::prelude::WindowRow::contig: alloc::string::String
@@ -1169,6 +1190,8 @@ pub reed::prelude::WindowRow::outputs: alloc::vec::Vec<reed_stats::request::Stat
 pub reed::prelude::WindowRow::start1: u64
 impl core::clone::Clone for reed::WindowRow
 pub fn reed::WindowRow::clone(&self) -> reed::WindowRow
+impl core::default::Default for reed::WindowRow
+pub fn reed::WindowRow::default() -> reed::WindowRow
 impl core::fmt::Debug for reed::WindowRow
 pub fn reed::WindowRow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::WindowRow
@@ -1178,13 +1201,15 @@ impl core::marker::Unpin for reed::WindowRow
 impl core::marker::UnsafeUnpin for reed::WindowRow
 impl core::panic::unwind_safe::RefUnwindSafe for reed::WindowRow
 impl core::panic::unwind_safe::UnwindSafe for reed::WindowRow
-pub struct reed::prelude::XvalOutcome
+#[non_exhaustive] pub struct reed::prelude::XvalOutcome
 pub reed::prelude::XvalOutcome::best_mean_success_n_pca: usize
 pub reed::prelude::XvalOutcome::best_n_pca: usize
 pub reed::prelude::XvalOutcome::candidates: alloc::vec::Vec<(usize, f64)>
 pub reed::prelude::XvalOutcome::random_chance: f64
 impl core::clone::Clone for reed::XvalOutcome
 pub fn reed::XvalOutcome::clone(&self) -> reed::XvalOutcome
+impl core::default::Default for reed::XvalOutcome
+pub fn reed::XvalOutcome::default() -> reed::XvalOutcome
 impl core::fmt::Debug for reed::XvalOutcome
 pub fn reed::XvalOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::XvalOutcome
@@ -1194,7 +1219,7 @@ impl core::marker::Unpin for reed::XvalOutcome
 impl core::marker::UnsafeUnpin for reed::XvalOutcome
 impl core::panic::unwind_safe::RefUnwindSafe for reed::XvalOutcome
 impl core::panic::unwind_safe::UnwindSafe for reed::XvalOutcome
-pub struct reed::prelude::XvalRequest
+#[non_exhaustive] pub struct reed::prelude::XvalRequest
 pub reed::prelude::XvalRequest::n_pca: core::option::Option<alloc::vec::Vec<usize>>
 pub reed::prelude::XvalRequest::n_rep: usize
 pub reed::prelude::XvalRequest::result: reed::XvalResultMode
@@ -1361,25 +1386,6 @@ impl core::marker::Unpin for reed::DistanceKind
 impl core::marker::UnsafeUnpin for reed::DistanceKind
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DistanceKind
 impl core::panic::unwind_safe::UnwindSafe for reed::DistanceKind
-pub enum reed::ErrorKind
-pub reed::ErrorKind::Runtime
-pub reed::ErrorKind::Usage
-impl core::clone::Clone for reed::ErrorKind
-pub fn reed::ErrorKind::clone(&self) -> reed::ErrorKind
-impl core::cmp::Eq for reed::ErrorKind
-impl core::cmp::PartialEq for reed::ErrorKind
-pub fn reed::ErrorKind::eq(&self, &reed::ErrorKind) -> bool
-impl core::fmt::Debug for reed::ErrorKind
-pub fn reed::ErrorKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::Copy for reed::ErrorKind
-impl core::marker::StructuralPartialEq for reed::ErrorKind
-impl core::marker::Freeze for reed::ErrorKind
-impl core::marker::Send for reed::ErrorKind
-impl core::marker::Sync for reed::ErrorKind
-impl core::marker::Unpin for reed::ErrorKind
-impl core::marker::UnsafeUnpin for reed::ErrorKind
-impl core::panic::unwind_safe::RefUnwindSafe for reed::ErrorKind
-impl core::panic::unwind_safe::UnwindSafe for reed::ErrorKind
 pub enum reed::FStatTest
 pub reed::FStatTest::Dstat
 pub reed::FStatTest::Dstat::a: usize
@@ -1697,7 +1703,7 @@ impl core::marker::Unpin for reed::ConvertCounters
 impl core::marker::UnsafeUnpin for reed::ConvertCounters
 impl core::panic::unwind_safe::RefUnwindSafe for reed::ConvertCounters
 impl core::panic::unwind_safe::UnwindSafe for reed::ConvertCounters
-pub struct reed::ConvertReport
+#[non_exhaustive] pub struct reed::ConvertReport
 pub reed::ConvertReport::counters: core::option::Option<reed::ConvertCounters>
 pub reed::ConvertReport::elapsed: core::time::Duration
 pub reed::ConvertReport::files: alloc::vec::Vec<std::path::PathBuf>
@@ -1705,6 +1711,8 @@ pub reed::ConvertReport::metrics: reed_engine::metrics::StageMetrics
 pub reed::ConvertReport::n_records: u64
 pub reed::ConvertReport::polyploid: u64
 pub reed::ConvertReport::sfs: core::option::Option<reed::SfsReport>
+impl core::default::Default for reed::ConvertReport
+pub fn reed::ConvertReport::default() -> reed::ConvertReport
 impl core::fmt::Debug for reed::ConvertReport
 pub fn reed::ConvertReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::ConvertReport
@@ -1714,7 +1722,7 @@ impl core::marker::Unpin for reed::ConvertReport
 impl core::marker::UnsafeUnpin for reed::ConvertReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::ConvertReport
 impl core::panic::unwind_safe::UnwindSafe for reed::ConvertReport
-pub struct reed::ConvertRequest
+#[non_exhaustive] pub struct reed::ConvertRequest
 pub reed::ConvertRequest::force_samples: bool
 pub reed::ConvertRequest::keep_samples: core::option::Option<alloc::vec::Vec<bool>>
 pub reed::ConvertRequest::min_samples_locus: core::option::Option<u32>
@@ -1742,7 +1750,7 @@ impl core::marker::Unpin for reed::ConvertRequest
 impl core::marker::UnsafeUnpin for reed::ConvertRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::ConvertRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::ConvertRequest
-pub struct reed::DapcReport
+#[non_exhaustive] pub struct reed::DapcReport
 pub reed::DapcReport::eig: alloc::vec::Vec<f64>
 pub reed::DapcReport::elapsed: core::time::Duration
 pub reed::DapcReport::n_da: usize
@@ -1754,6 +1762,8 @@ pub reed::DapcReport::var: f64
 pub reed::DapcReport::xval: core::option::Option<reed::XvalOutcome>
 impl core::clone::Clone for reed::DapcReport
 pub fn reed::DapcReport::clone(&self) -> reed::DapcReport
+impl core::default::Default for reed::DapcReport
+pub fn reed::DapcReport::default() -> reed::DapcReport
 impl core::fmt::Debug for reed::DapcReport
 pub fn reed::DapcReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::DapcReport
@@ -1763,7 +1773,7 @@ impl core::marker::Unpin for reed::DapcReport
 impl core::marker::UnsafeUnpin for reed::DapcReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DapcReport
 impl core::panic::unwind_safe::UnwindSafe for reed::DapcReport
-pub struct reed::DapcRequest
+#[non_exhaustive] pub struct reed::DapcRequest
 pub reed::DapcRequest::force_samples: bool
 pub reed::DapcRequest::keep_samples: core::option::Option<alloc::vec::Vec<bool>>
 pub reed::DapcRequest::missing: reed::MissingPolicy
@@ -1787,7 +1797,7 @@ impl core::marker::Unpin for reed::DapcRequest
 impl core::marker::UnsafeUnpin for reed::DapcRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DapcRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::DapcRequest
-pub struct reed::DistanceReport
+#[non_exhaustive] pub struct reed::DistanceReport
 pub reed::DistanceReport::bootstrap_support: core::option::Option<alloc::vec::Vec<f64>>
 pub reed::DistanceReport::elapsed: core::time::Duration
 pub reed::DistanceReport::files: alloc::vec::Vec<std::path::PathBuf>
@@ -1797,6 +1807,8 @@ pub reed::DistanceReport::n_samples: usize
 pub reed::DistanceReport::n_sites: usize
 impl core::clone::Clone for reed::DistanceReport
 pub fn reed::DistanceReport::clone(&self) -> reed::DistanceReport
+impl core::default::Default for reed::DistanceReport
+pub fn reed::DistanceReport::default() -> reed::DistanceReport
 impl core::fmt::Debug for reed::DistanceReport
 pub fn reed::DistanceReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::DistanceReport
@@ -1806,7 +1818,7 @@ impl core::marker::Unpin for reed::DistanceReport
 impl core::marker::UnsafeUnpin for reed::DistanceReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::DistanceReport
 impl core::panic::unwind_safe::UnwindSafe for reed::DistanceReport
-pub struct reed::DistanceRequest
+#[non_exhaustive] pub struct reed::DistanceRequest
 pub reed::DistanceRequest::bootstrap: core::option::Option<usize>
 pub reed::DistanceRequest::bootstrap_cutoff: f64
 pub reed::DistanceRequest::bootstrap_seed: u64
@@ -1838,7 +1850,9 @@ impl core::panic::unwind_safe::UnwindSafe for reed::DistanceRequest
 pub struct reed::Error(_)
 impl reed::Error
 pub fn reed::Error::foreign(impl core::error::Error + core::marker::Send + core::marker::Sync + 'static) -> Self
-pub fn reed::Error::kind(&self) -> reed::ErrorKind
+pub fn reed::Error::is_io(&self) -> bool
+pub fn reed::Error::is_runtime(&self) -> bool
+pub fn reed::Error::is_usage(&self) -> bool
 pub fn reed::Error::usage(impl core::convert::Into<alloc::string::String>) -> Self
 impl core::convert::From<reed_core::error::CoreError> for reed::Error
 pub fn reed::Error::from(reed_core::error::CoreError) -> Self
@@ -1863,7 +1877,7 @@ impl core::marker::Unpin for reed::Error
 impl core::marker::UnsafeUnpin for reed::Error
 impl !core::panic::unwind_safe::RefUnwindSafe for reed::Error
 impl !core::panic::unwind_safe::UnwindSafe for reed::Error
-pub struct reed::FStatRow
+#[non_exhaustive] pub struct reed::FStatRow
 pub reed::FStatRow::estimate: f64
 pub reed::FStatRow::n_blocks: usize
 pub reed::FStatRow::n_sites: u64
@@ -1872,6 +1886,8 @@ pub reed::FStatRow::test: reed::FStatTest
 pub reed::FStatRow::z: f64
 impl core::clone::Clone for reed::FStatRow
 pub fn reed::FStatRow::clone(&self) -> reed::FStatRow
+impl core::default::Default for reed::FStatRow
+pub fn reed::FStatRow::default() -> Self
 impl core::fmt::Debug for reed::FStatRow
 pub fn reed::FStatRow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::FStatRow
@@ -1881,10 +1897,12 @@ impl core::marker::Unpin for reed::FStatRow
 impl core::marker::UnsafeUnpin for reed::FStatRow
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FStatRow
 impl core::panic::unwind_safe::UnwindSafe for reed::FStatRow
-pub struct reed::FStatsReport
+#[non_exhaustive] pub struct reed::FStatsReport
 pub reed::FStatsReport::rows: alloc::vec::Vec<reed::FStatRow>
 impl core::clone::Clone for reed::FStatsReport
 pub fn reed::FStatsReport::clone(&self) -> reed::FStatsReport
+impl core::default::Default for reed::FStatsReport
+pub fn reed::FStatsReport::default() -> reed::FStatsReport
 impl core::fmt::Debug for reed::FStatsReport
 pub fn reed::FStatsReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::FStatsReport
@@ -1894,7 +1912,7 @@ impl core::marker::Unpin for reed::FStatsReport
 impl core::marker::UnsafeUnpin for reed::FStatsReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FStatsReport
 impl core::panic::unwind_safe::UnwindSafe for reed::FStatsReport
-pub struct reed::FStatsRequest
+#[non_exhaustive] pub struct reed::FStatsRequest
 pub reed::FStatsRequest::block_bp: u64
 pub reed::FStatsRequest::tests: alloc::vec::Vec<reed::FStatTest>
 impl core::clone::Clone for reed::FStatsRequest
@@ -1902,6 +1920,8 @@ pub fn reed::FStatsRequest::clone(&self) -> reed::FStatsRequest
 impl core::cmp::Eq for reed::FStatsRequest
 impl core::cmp::PartialEq for reed::FStatsRequest
 pub fn reed::FStatsRequest::eq(&self, &reed::FStatsRequest) -> bool
+impl core::default::Default for reed::FStatsRequest
+pub fn reed::FStatsRequest::default() -> Self
 impl core::fmt::Debug for reed::FStatsRequest
 pub fn reed::FStatsRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed::FStatsRequest
@@ -1912,7 +1932,7 @@ impl core::marker::Unpin for reed::FStatsRequest
 impl core::marker::UnsafeUnpin for reed::FStatsRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FStatsRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::FStatsRequest
-pub struct reed::FilterOptions
+#[non_exhaustive] pub struct reed::FilterOptions
 pub reed::FilterOptions::command_line: alloc::string::String
 pub reed::FilterOptions::compress_level: u8
 pub reed::FilterOptions::force_samples: bool
@@ -1926,6 +1946,8 @@ pub reed::FilterOptions::report_json: core::option::Option<std::path::PathBuf>
 pub reed::FilterOptions::timing: core::option::Option<std::path::PathBuf>
 pub reed::FilterOptions::tmp_dir: core::option::Option<std::path::PathBuf>
 pub reed::FilterOptions::write_index: reed_io::write::index::WriteIndex
+impl reed::FilterOptions
+pub fn reed::FilterOptions::set_strategy_name(&mut self, &str) -> core::result::Result<(), reed::Error>
 impl core::clone::Clone for reed::FilterOptions
 pub fn reed::FilterOptions::clone(&self) -> reed::FilterOptions
 impl core::default::Default for reed::FilterOptions
@@ -1939,12 +1961,14 @@ impl core::marker::Unpin for reed::FilterOptions
 impl core::marker::UnsafeUnpin for reed::FilterOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed::FilterOptions
 impl core::panic::unwind_safe::UnwindSafe for reed::FilterOptions
-pub struct reed::IndexOutcome
+#[non_exhaustive] pub struct reed::IndexOutcome
 pub reed::IndexOutcome::metrics: reed_engine::metrics::StageMetrics
 pub reed::IndexOutcome::n_records: u64
 pub reed::IndexOutcome::path: std::path::PathBuf
 impl core::clone::Clone for reed::IndexOutcome
 pub fn reed::IndexOutcome::clone(&self) -> reed::IndexOutcome
+impl core::default::Default for reed::IndexOutcome
+pub fn reed::IndexOutcome::default() -> reed::IndexOutcome
 impl core::fmt::Debug for reed::IndexOutcome
 pub fn reed::IndexOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::IndexOutcome
@@ -1969,7 +1993,7 @@ impl core::marker::Unpin for reed::InputMeta
 impl core::marker::UnsafeUnpin for reed::InputMeta
 impl core::panic::unwind_safe::RefUnwindSafe for reed::InputMeta
 impl core::panic::unwind_safe::UnwindSafe for reed::InputMeta
-pub struct reed::JointSfsReport
+#[non_exhaustive] pub struct reed::JointSfsReport
 pub reed::JointSfsReport::folded: bool
 pub reed::JointSfsReport::n_sites: alloc::vec::Vec<u64>
 pub reed::JointSfsReport::n_skipped_m_lt_n: alloc::vec::Vec<u64>
@@ -1978,6 +2002,8 @@ pub reed::JointSfsReport::projections: alloc::vec::Vec<(u32, u32)>
 pub reed::JointSfsReport::spectra: alloc::vec::Vec<alloc::vec::Vec<f64>>
 impl core::clone::Clone for reed::JointSfsReport
 pub fn reed::JointSfsReport::clone(&self) -> reed::JointSfsReport
+impl core::default::Default for reed::JointSfsReport
+pub fn reed::JointSfsReport::default() -> reed::JointSfsReport
 impl core::fmt::Debug for reed::JointSfsReport
 pub fn reed::JointSfsReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::JointSfsReport
@@ -1987,7 +2013,7 @@ impl core::marker::Unpin for reed::JointSfsReport
 impl core::marker::UnsafeUnpin for reed::JointSfsReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::JointSfsReport
 impl core::panic::unwind_safe::UnwindSafe for reed::JointSfsReport
-pub struct reed::LdReport
+#[non_exhaustive] pub struct reed::LdReport
 pub reed::LdReport::decay: alloc::vec::Vec<reed::DecayBin>
 pub reed::LdReport::group_decay: alloc::vec::Vec<alloc::vec::Vec<reed::DecayBin>>
 pub reed::LdReport::pairs: alloc::vec::Vec<(alloc::string::String, u64, u64, f64)>
@@ -2004,7 +2030,7 @@ impl core::marker::Unpin for reed::LdReport
 impl core::marker::UnsafeUnpin for reed::LdReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::LdReport
 impl core::panic::unwind_safe::UnwindSafe for reed::LdReport
-pub struct reed::LdRequest
+#[non_exhaustive] pub struct reed::LdRequest
 pub reed::LdRequest::decay_bin_bp: u64
 pub reed::LdRequest::decay_max_bp: core::option::Option<u64>
 pub reed::LdRequest::pairs: bool
@@ -2013,6 +2039,8 @@ impl core::clone::Clone for reed::LdRequest
 pub fn reed::LdRequest::clone(&self) -> reed::LdRequest
 impl core::cmp::PartialEq for reed::LdRequest
 pub fn reed::LdRequest::eq(&self, &reed::LdRequest) -> bool
+impl core::default::Default for reed::LdRequest
+pub fn reed::LdRequest::default() -> Self
 impl core::fmt::Debug for reed::LdRequest
 pub fn reed::LdRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed::LdRequest
@@ -2023,7 +2051,7 @@ impl core::marker::Unpin for reed::LdRequest
 impl core::marker::UnsafeUnpin for reed::LdRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::LdRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::LdRequest
-pub struct reed::Levels
+#[non_exhaustive] pub struct reed::Levels
 pub reed::Levels::contig: bool
 pub reed::Levels::genome: bool
 pub reed::Levels::window: bool
@@ -2047,7 +2075,7 @@ impl core::marker::Unpin for reed::Levels
 impl core::marker::UnsafeUnpin for reed::Levels
 impl core::panic::unwind_safe::RefUnwindSafe for reed::Levels
 impl core::panic::unwind_safe::UnwindSafe for reed::Levels
-pub struct reed::PcaReport
+#[non_exhaustive] pub struct reed::PcaReport
 pub reed::PcaReport::eigenvalues: alloc::vec::Vec<f64>
 pub reed::PcaReport::elapsed: core::time::Duration
 pub reed::PcaReport::n_pcs: usize
@@ -2057,6 +2085,8 @@ pub reed::PcaReport::solver: alloc::string::String
 pub reed::PcaReport::stream_max_residual: core::option::Option<f64>
 impl core::clone::Clone for reed::PcaReport
 pub fn reed::PcaReport::clone(&self) -> reed::PcaReport
+impl core::default::Default for reed::PcaReport
+pub fn reed::PcaReport::default() -> reed::PcaReport
 impl core::fmt::Debug for reed::PcaReport
 pub fn reed::PcaReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::PcaReport
@@ -2066,7 +2096,7 @@ impl core::marker::Unpin for reed::PcaReport
 impl core::marker::UnsafeUnpin for reed::PcaReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PcaReport
 impl core::panic::unwind_safe::UnwindSafe for reed::PcaReport
-pub struct reed::PcaRequest
+#[non_exhaustive] pub struct reed::PcaRequest
 pub reed::PcaRequest::keep_samples: core::option::Option<alloc::vec::Vec<bool>>
 pub reed::PcaRequest::missing: reed::MissingPolicy
 pub reed::PcaRequest::pcs: usize
@@ -2110,7 +2140,7 @@ impl core::marker::Unpin for reed::PhyloFormats
 impl core::marker::UnsafeUnpin for reed::PhyloFormats
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PhyloFormats
 impl core::panic::unwind_safe::UnwindSafe for reed::PhyloFormats
-pub struct reed::PhyloOptions
+#[non_exhaustive] pub struct reed::PhyloOptions
 pub reed::PhyloOptions::outgroup: core::option::Option<alloc::string::String>
 pub reed::PhyloOptions::resolve_iupac: bool
 pub reed::PhyloOptions::write_used_sites: bool
@@ -2131,7 +2161,7 @@ impl core::marker::Unpin for reed::PhyloOptions
 impl core::marker::UnsafeUnpin for reed::PhyloOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PhyloOptions
 impl core::panic::unwind_safe::UnwindSafe for reed::PhyloOptions
-pub struct reed::PopgenReport
+#[non_exhaustive] pub struct reed::PopgenReport
 pub reed::PopgenReport::elapsed: core::time::Duration
 pub reed::PopgenReport::fstats: core::option::Option<reed::FStatsReport>
 pub reed::PopgenReport::ld: core::option::Option<reed::LdReport>
@@ -2148,6 +2178,8 @@ pub reed::PopgenReport::window_files: alloc::vec::Vec<std::path::PathBuf>
 pub reed::PopgenReport::windows: alloc::vec::Vec<reed::WindowRow>
 impl core::clone::Clone for reed::PopgenReport
 pub fn reed::PopgenReport::clone(&self) -> reed::PopgenReport
+impl core::default::Default for reed::PopgenReport
+pub fn reed::PopgenReport::default() -> reed::PopgenReport
 impl core::fmt::Debug for reed::PopgenReport
 pub fn reed::PopgenReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::PopgenReport
@@ -2157,7 +2189,7 @@ impl core::marker::Unpin for reed::PopgenReport
 impl core::marker::UnsafeUnpin for reed::PopgenReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PopgenReport
 impl core::panic::unwind_safe::UnwindSafe for reed::PopgenReport
-pub struct reed::PopgenRequest
+#[non_exhaustive] pub struct reed::PopgenRequest
 pub reed::PopgenRequest::compact_window_accumulators: bool
 pub reed::PopgenRequest::contig_lengths: std::collections::hash::map::HashMap<alloc::vec::Vec<u8>, u64>
 pub reed::PopgenRequest::force_samples: bool
@@ -2190,7 +2222,7 @@ impl core::marker::Unpin for reed::PopgenRequest
 impl core::marker::UnsafeUnpin for reed::PopgenRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::PopgenRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::PopgenRequest
-pub struct reed::RenameOutput
+#[non_exhaustive] pub struct reed::RenameOutput
 pub reed::RenameOutput::command_line: alloc::string::String
 pub reed::RenameOutput::compressed: bool
 pub reed::RenameOutput::level: u8
@@ -2200,6 +2232,8 @@ pub reed::RenameOutput::path: core::option::Option<std::path::PathBuf>
 pub reed::RenameOutput::write_index: core::option::Option<reed_io::write::index::WriteIndex>
 impl core::clone::Clone for reed::RenameOutput
 pub fn reed::RenameOutput::clone(&self) -> reed::RenameOutput
+impl core::default::Default for reed::RenameOutput
+pub fn reed::RenameOutput::default() -> Self
 impl core::fmt::Debug for reed::RenameOutput
 pub fn reed::RenameOutput::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::RenameOutput
@@ -2209,7 +2243,7 @@ impl core::marker::Unpin for reed::RenameOutput
 impl core::marker::UnsafeUnpin for reed::RenameOutput
 impl core::panic::unwind_safe::RefUnwindSafe for reed::RenameOutput
 impl core::panic::unwind_safe::UnwindSafe for reed::RenameOutput
-pub struct reed::RenameReport
+#[non_exhaustive] pub struct reed::RenameReport
 pub reed::RenameReport::files: alloc::vec::Vec<std::path::PathBuf>
 pub reed::RenameReport::n_contigs: u64
 pub reed::RenameReport::n_dup_ids: u64
@@ -2230,7 +2264,7 @@ impl core::marker::Unpin for reed::RenameReport
 impl core::marker::UnsafeUnpin for reed::RenameReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::RenameReport
 impl core::panic::unwind_safe::UnwindSafe for reed::RenameReport
-pub struct reed::RenameSpec
+#[non_exhaustive] pub struct reed::RenameSpec
 pub reed::RenameSpec::add_meta: alloc::vec::Vec<alloc::string::String>
 pub reed::RenameSpec::chr_style: core::option::Option<reed::ChrStyle>
 pub reed::RenameSpec::clear_ids: bool
@@ -2301,7 +2335,7 @@ impl core::marker::Unpin for reed::SeekableInput
 impl core::marker::UnsafeUnpin for reed::SeekableInput
 impl core::panic::unwind_safe::RefUnwindSafe for reed::SeekableInput
 impl core::panic::unwind_safe::UnwindSafe for reed::SeekableInput
-pub struct reed::SfsReport
+#[non_exhaustive] pub struct reed::SfsReport
 pub reed::SfsReport::folded: bool
 pub reed::SfsReport::joint: core::option::Option<reed::JointSfsReport>
 pub reed::SfsReport::n_sites: alloc::vec::Vec<u64>
@@ -2310,6 +2344,8 @@ pub reed::SfsReport::projections: alloc::vec::Vec<u32>
 pub reed::SfsReport::spectra: alloc::vec::Vec<alloc::vec::Vec<f64>>
 impl core::clone::Clone for reed::SfsReport
 pub fn reed::SfsReport::clone(&self) -> reed::SfsReport
+impl core::default::Default for reed::SfsReport
+pub fn reed::SfsReport::default() -> reed::SfsReport
 impl core::fmt::Debug for reed::SfsReport
 pub fn reed::SfsReport::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::SfsReport
@@ -2319,7 +2355,7 @@ impl core::marker::Unpin for reed::SfsReport
 impl core::marker::UnsafeUnpin for reed::SfsReport
 impl core::panic::unwind_safe::RefUnwindSafe for reed::SfsReport
 impl core::panic::unwind_safe::UnwindSafe for reed::SfsReport
-pub struct reed::SfsRequest
+#[non_exhaustive] pub struct reed::SfsRequest
 pub reed::SfsRequest::folded: bool
 pub reed::SfsRequest::projections: alloc::vec::Vec<u32>
 impl core::clone::Clone for reed::SfsRequest
@@ -2327,6 +2363,8 @@ pub fn reed::SfsRequest::clone(&self) -> reed::SfsRequest
 impl core::cmp::Eq for reed::SfsRequest
 impl core::cmp::PartialEq for reed::SfsRequest
 pub fn reed::SfsRequest::eq(&self, &reed::SfsRequest) -> bool
+impl core::default::Default for reed::SfsRequest
+pub fn reed::SfsRequest::default() -> reed::SfsRequest
 impl core::fmt::Debug for reed::SfsRequest
 pub fn reed::SfsRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::StructuralPartialEq for reed::SfsRequest
@@ -2337,7 +2375,7 @@ impl core::marker::Unpin for reed::SfsRequest
 impl core::marker::UnsafeUnpin for reed::SfsRequest
 impl core::panic::unwind_safe::RefUnwindSafe for reed::SfsRequest
 impl core::panic::unwind_safe::UnwindSafe for reed::SfsRequest
-pub struct reed::StatsOutcome
+#[non_exhaustive] pub struct reed::StatsOutcome
 pub reed::StatsOutcome::files: alloc::vec::Vec<std::path::PathBuf>
 pub reed::StatsOutcome::hist: alloc::vec::Vec<reed::stats::writers::histogram::HistOut>
 pub reed::StatsOutcome::metrics: reed_engine::metrics::StageMetrics
@@ -2346,6 +2384,8 @@ pub reed::StatsOutcome::n_records: u64
 pub reed::StatsOutcome::qc: core::option::Option<reed_stats::summary::report::QcReportAcc>
 impl core::clone::Clone for reed::StatsOutcome
 pub fn reed::StatsOutcome::clone(&self) -> reed::StatsOutcome
+impl core::default::Default for reed::StatsOutcome
+pub fn reed::StatsOutcome::default() -> reed::StatsOutcome
 impl core::fmt::Debug for reed::StatsOutcome
 pub fn reed::StatsOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::StatsOutcome
@@ -2355,7 +2395,7 @@ impl core::marker::Unpin for reed::StatsOutcome
 impl core::marker::UnsafeUnpin for reed::StatsOutcome
 impl core::panic::unwind_safe::RefUnwindSafe for reed::StatsOutcome
 impl core::panic::unwind_safe::UnwindSafe for reed::StatsOutcome
-pub struct reed::StatsReportRequest
+#[non_exhaustive] pub struct reed::StatsReportRequest
 pub reed::StatsReportRequest::depth: bool
 pub reed::StatsReportRequest::force_samples: bool
 pub reed::StatsReportRequest::freq: bool
@@ -2401,10 +2441,12 @@ impl core::marker::Unpin for reed::StreamedInput
 impl core::marker::UnsafeUnpin for reed::StreamedInput
 impl !core::panic::unwind_safe::RefUnwindSafe for reed::StreamedInput
 impl !core::panic::unwind_safe::UnwindSafe for reed::StreamedInput
-pub struct reed::WindowLayoutOptions
+#[non_exhaustive] pub struct reed::WindowLayoutOptions
 pub reed::WindowLayoutOptions::invariant: reed::InvariantMode
 impl core::clone::Clone for reed::WindowLayoutOptions
 pub fn reed::WindowLayoutOptions::clone(&self) -> reed::WindowLayoutOptions
+impl core::default::Default for reed::WindowLayoutOptions
+pub fn reed::WindowLayoutOptions::default() -> Self
 impl core::fmt::Debug for reed::WindowLayoutOptions
 pub fn reed::WindowLayoutOptions::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed::WindowLayoutOptions
@@ -2415,7 +2457,7 @@ impl core::marker::Unpin for reed::WindowLayoutOptions
 impl core::marker::UnsafeUnpin for reed::WindowLayoutOptions
 impl core::panic::unwind_safe::RefUnwindSafe for reed::WindowLayoutOptions
 impl core::panic::unwind_safe::UnwindSafe for reed::WindowLayoutOptions
-pub struct reed::WindowOutputConfig
+#[non_exhaustive] pub struct reed::WindowOutputConfig
 pub reed::WindowOutputConfig::command: alloc::string::String
 pub reed::WindowOutputConfig::fstats: bool
 pub reed::WindowOutputConfig::ld: bool
@@ -2424,6 +2466,8 @@ pub reed::WindowOutputConfig::sfs: bool
 pub reed::WindowOutputConfig::version: alloc::string::String
 impl core::clone::Clone for reed::WindowOutputConfig
 pub fn reed::WindowOutputConfig::clone(&self) -> reed::WindowOutputConfig
+impl core::default::Default for reed::WindowOutputConfig
+pub fn reed::WindowOutputConfig::default() -> reed::WindowOutputConfig
 impl core::fmt::Debug for reed::WindowOutputConfig
 pub fn reed::WindowOutputConfig::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::WindowOutputConfig
@@ -2433,7 +2477,7 @@ impl core::marker::Unpin for reed::WindowOutputConfig
 impl core::marker::UnsafeUnpin for reed::WindowOutputConfig
 impl core::panic::unwind_safe::RefUnwindSafe for reed::WindowOutputConfig
 impl core::panic::unwind_safe::UnwindSafe for reed::WindowOutputConfig
-pub struct reed::WindowRow
+#[non_exhaustive] pub struct reed::WindowRow
 pub reed::WindowRow::accs: alloc::vec::Vec<reed_stats::request::StatAcc>
 pub reed::WindowRow::bp: u64
 pub reed::WindowRow::contig: alloc::string::String
@@ -2443,6 +2487,8 @@ pub reed::WindowRow::outputs: alloc::vec::Vec<reed_stats::request::StatOutput>
 pub reed::WindowRow::start1: u64
 impl core::clone::Clone for reed::WindowRow
 pub fn reed::WindowRow::clone(&self) -> reed::WindowRow
+impl core::default::Default for reed::WindowRow
+pub fn reed::WindowRow::default() -> reed::WindowRow
 impl core::fmt::Debug for reed::WindowRow
 pub fn reed::WindowRow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::WindowRow
@@ -2452,13 +2498,15 @@ impl core::marker::Unpin for reed::WindowRow
 impl core::marker::UnsafeUnpin for reed::WindowRow
 impl core::panic::unwind_safe::RefUnwindSafe for reed::WindowRow
 impl core::panic::unwind_safe::UnwindSafe for reed::WindowRow
-pub struct reed::XvalOutcome
+#[non_exhaustive] pub struct reed::XvalOutcome
 pub reed::XvalOutcome::best_mean_success_n_pca: usize
 pub reed::XvalOutcome::best_n_pca: usize
 pub reed::XvalOutcome::candidates: alloc::vec::Vec<(usize, f64)>
 pub reed::XvalOutcome::random_chance: f64
 impl core::clone::Clone for reed::XvalOutcome
 pub fn reed::XvalOutcome::clone(&self) -> reed::XvalOutcome
+impl core::default::Default for reed::XvalOutcome
+pub fn reed::XvalOutcome::default() -> reed::XvalOutcome
 impl core::fmt::Debug for reed::XvalOutcome
 pub fn reed::XvalOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Freeze for reed::XvalOutcome
@@ -2468,7 +2516,7 @@ impl core::marker::Unpin for reed::XvalOutcome
 impl core::marker::UnsafeUnpin for reed::XvalOutcome
 impl core::panic::unwind_safe::RefUnwindSafe for reed::XvalOutcome
 impl core::panic::unwind_safe::UnwindSafe for reed::XvalOutcome
-pub struct reed::XvalRequest
+#[non_exhaustive] pub struct reed::XvalRequest
 pub reed::XvalRequest::n_pca: core::option::Option<alloc::vec::Vec<usize>>
 pub reed::XvalRequest::n_rep: usize
 pub reed::XvalRequest::result: reed::XvalResultMode

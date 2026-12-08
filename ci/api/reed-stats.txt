@@ -898,7 +898,7 @@ impl core::marker::Unpin for reed_stats::summary::report::PscAcc
 impl core::marker::UnsafeUnpin for reed_stats::summary::report::PscAcc
 impl core::panic::unwind_safe::RefUnwindSafe for reed_stats::summary::report::PscAcc
 impl core::panic::unwind_safe::UnwindSafe for reed_stats::summary::report::PscAcc
-pub struct reed_stats::summary::report::QcReportAcc
+#[non_exhaustive] pub struct reed_stats::summary::report::QcReportAcc
 pub reed_stats::summary::report::QcReportAcc::af: reed_stats::summary::report::AfAcc
 pub reed_stats::summary::report::QcReportAcc::dp_genotypes: reed_stats::summary::histogram::IntHistogram
 pub reed_stats::summary::report::QcReportAcc::dp_sites: reed_stats::summary::histogram::IntHistogram
@@ -916,6 +916,8 @@ pub fn reed_stats::summary::report::QcReportAcc::merge(&mut self, &Self)
 pub fn reed_stats::summary::report::QcReportAcc::new(u32) -> Self
 impl core::clone::Clone for reed_stats::summary::report::QcReportAcc
 pub fn reed_stats::summary::report::QcReportAcc::clone(&self) -> reed_stats::summary::report::QcReportAcc
+impl core::default::Default for reed_stats::summary::report::QcReportAcc
+pub fn reed_stats::summary::report::QcReportAcc::default() -> Self
 impl core::fmt::Debug for reed_stats::summary::report::QcReportAcc
 pub fn reed_stats::summary::report::QcReportAcc::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl serde_core::ser::Serialize for reed_stats::summary::report::QcReportAcc
