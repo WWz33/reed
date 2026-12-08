@@ -218,7 +218,11 @@ impl Default for ThreadBudget {
 ///
 /// # Panics
 ///
-/// Propagates `f`'s panics.
+/// Propagates `f`'s panics unchanged (contract B5): a panic inside `f`
+/// surfaces from the auxiliary pool rather than being swallowed or converted
+/// into the `Err` this function returns. `run_auxiliary` adds no panic of its
+/// own; a pool-construction failure is the `Err(String)` above.
+#[track_caller]
 pub fn run_auxiliary<T, F>(budget: &ThreadBudget, f: F) -> Result<T, String>
 where
     F: FnOnce(bool) -> T + Send,
