@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! doc_v12 R0: the INFO-field defect fixtures (01-review §1 D12-1…D12-14).
 //!
 //! Every test here reproduces one defect from the review with the smallest

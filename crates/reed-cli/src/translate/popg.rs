@@ -335,7 +335,7 @@ pub(crate) fn run_popg_cli(args: PopgCli) -> Result<(), reed::Error> {
     );
     match args.out.as_deref() {
         Some(path) if path != "-" => {
-            reed::frontend::write_atomic(std::path::Path::new(path), text)?;
+            crate::atomic::write_atomic(std::path::Path::new(path), text)?;
         }
         // `-o -` and no `-o` both stream to stdout; write_all turns a closed
         // pipe into a normal error instead of a panic (doc_v15 D15-14/D15-39).

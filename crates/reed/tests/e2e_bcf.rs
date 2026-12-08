@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! BCF input gates (doc_v3 02-bcf.md B1/B3a): the same file in VCF.gz and
 //! BCF must produce identical statistics, report files and filter output.
 

@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! doc_v4 02-cli-semantics.md 回退版 §7.1–7.2 gates: the missing-rate
 //! boundaries are exact and agree with the reference tools.
 //!

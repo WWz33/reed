@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! LD acceptance (docs/rounds/v5/05-algorithms.md §3.4): the shared
 //! fixture's per-pair r² and the plink2 `--indep-pairwise` prune sets.
 //! `gold/popgen/run_plink2_ld.sh` cross-checks both against plink2; the

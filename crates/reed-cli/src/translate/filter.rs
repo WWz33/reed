@@ -373,15 +373,6 @@ pub(crate) fn run_filter_cli(cli: FilterCli) -> Result<(), reed::Error> {
     } = &cli;
     verbosity.init_tracing();
     let spec = spec_from_flags(&cli).map_err(reed::Error::usage)?;
-    let strategy = strategy
-        .as_deref()
-        .map(|s| match s {
-            "single_pass" => Ok(reed::frontend::ExecStrategy::SinglePass),
-            "two_pass_reparse" => Ok(reed::frontend::ExecStrategy::TwoPassReparse),
-            "sketch_then_emit" => Ok(reed::frontend::ExecStrategy::SketchThenEmit),
-            other => Err(reed::Error::usage(format!("unknown strategy {other:?}"))),
-        })
-        .transpose()?;
     let command_line = crate::params::command_line();
     let budget = ThreadBudget::from_cli(*threads, *memory);
     let abort = reed::abort_for(&budget);
@@ -456,11 +447,10 @@ pub(crate) fn run_filter_cli(cli: FilterCli) -> Result<(), reed::Error> {
             ));
         }
     }
-    let opts = reed::FilterOptions {
+    let mut opts = reed::FilterOptions {
         output,
         write_index: reed::WriteIndex::parse(write_index.as_deref())?,
         compress_level,
-        strategy,
         command_line,
         timing: cli.timing.as_ref().map(PathBuf::from),
         report_json: report.as_ref().map(PathBuf::from),
@@ -471,7 +461,13 @@ pub(crate) fn run_filter_cli(cli: FilterCli) -> Result<(), reed::Error> {
         output_bcf,
         no_version: *no_version,
         no_command: cli.no_command,
+        ..reed::FilterOptions::default()
     };
+    // v0.7 F-04: the strategy enum stays internal; the facade accepts the
+    // stable name (single_pass|two_pass_reparse|sketch_then_emit).
+    if let Some(name) = strategy.as_deref() {
+        opts.set_strategy_name(name)?;
+    }
     tracing::debug!(threads = budget.threads, strategy = ?strategy, "reed filter starting");
     let report = reed::run_filter(input_file.as_deref(), &spec, &opts, &ctx)?;
     if verbosity.shows_summary() {

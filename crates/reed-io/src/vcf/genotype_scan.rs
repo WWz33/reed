@@ -312,10 +312,25 @@ fn split_needed(ranges: &mut Vec<Range<usize>>, field: &[u8], needed: usize) {
 /// [`SiteView`] (no allocation on the happy path), the BCF fast path passes
 /// the pieces of a locus it already has. Implementors build the `Locus`
 /// (and its `String`) only when an error actually carries it.
-pub trait LocusSource {
+///
+/// # Extension contract
+///
+/// **Sealed** (v0.7 F-08): this is an internal dispatch seam between the text
+/// and BCF scanners, not a downstream extension port. The implementor set is
+/// `SiteView`, `Locus` and `(&[u8], u64)`; the private supertrait keeps it
+/// closed so a later expected type cannot become a breaking change.
+pub trait LocusSource: private::Sealed {
     /// The locus for an error message.
     fn error_locus(&self) -> Locus;
 }
+
+/// The sealing marker: unreachable outside this module.
+mod private {
+    /// Implemented only for the scanner's own locus types.
+    pub trait Sealed {}
+}
+
+impl private::Sealed for SiteView<'_> {}
 
 impl LocusSource for SiteView<'_> {
     fn error_locus(&self) -> Locus {
@@ -323,11 +338,15 @@ impl LocusSource for SiteView<'_> {
     }
 }
 
+impl private::Sealed for Locus {}
+
 impl LocusSource for Locus {
     fn error_locus(&self) -> Locus {
         self.clone()
     }
 }
+
+impl private::Sealed for (&[u8], u64) {}
 
 impl LocusSource for (&[u8], u64) {
     fn error_locus(&self) -> Locus {

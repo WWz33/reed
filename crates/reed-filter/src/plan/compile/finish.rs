@@ -5,6 +5,7 @@ use reed_core::tag_table::TagTable;
 
 use super::{HeadOutcome, RuleSet};
 use crate::FilterError;
+#[allow(deprecated)]
 use crate::plan::{ExecStrategy, FilterPlan, RecomputeFlags, TailRule, provenance};
 use crate::spec::FilterSpec;
 
@@ -14,6 +15,9 @@ use crate::spec::FilterSpec;
 /// # Errors
 ///
 /// [`FilterError::Spec`] on strategy/recompute/provenance validation.
+// Internal use point (v0.7 F-04): the plan carries the deprecated strategy
+// hook; this compiler still chooses and writes it.
+#[allow(deprecated)]
 pub(super) fn compile(
     spec: &FilterSpec,
     tags: &TagTable,
