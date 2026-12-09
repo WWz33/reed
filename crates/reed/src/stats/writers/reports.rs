@@ -38,6 +38,7 @@ use crate::stats::request::Populations;
 
 /// Which reports to write.
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct StatsReportRequest {
     /// `--freq`: `PREFIX.afreq`.
     pub freq: bool,
@@ -191,7 +192,8 @@ pub fn validate_report_tags(
 }
 
 /// Files written and records seen.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct StatsOutcome {
     /// Paths written, in the order of the flags.
     pub files: Vec<PathBuf>,

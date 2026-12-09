@@ -28,10 +28,8 @@
 //!
 //! ```
 //! use reed::{StatKind, PopgenRequest};
-//! let request = PopgenRequest {
-//!     kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-//!     ..PopgenRequest::default()
-//! };
+//! let mut request = PopgenRequest::default();
+//! request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
 //! assert_eq!(request.kinds.len(), 1);
 //! ```
 //!
@@ -59,11 +57,9 @@
 //! ```no_run
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use reed::{Populations, StatKind, PopgenRequest};
-//! let request = PopgenRequest {
-//!     kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-//!     populations: Populations::All,
-//!     ..PopgenRequest::default()
-//! };
+//! let mut request = PopgenRequest::default();
+//! request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+//! request.populations = Populations::All;
 //! let budget = reed::ThreadBudget::default();
 //! let abort = reed::abort_for(&budget);
 //! let ctx = reed::RunContext::new(&budget, &abort.signal);
@@ -115,7 +111,7 @@ pub use crate::dapc::{
 };
 /// The individual-by-individual matrix family (doc_v30 P1-5).
 pub use crate::distance::{DistanceReport, DistanceRequest, run_distance, run_distance_opened};
-pub use crate::error::{Error, ErrorKind};
+pub use crate::error::Error;
 pub use crate::filter::{FilterOptions, WriteIndex, run_filter, run_filter_opened};
 pub use crate::index::{IndexOutcome, run_index};
 pub use crate::input::{
@@ -138,6 +134,8 @@ pub use crate::stats::{
 };
 /// Dense row-major matrix, shared with `reed-reduce` and `reed-graph`.
 pub use reed_core::linalg::Mat;
+/// Shape mismatch reported by the checked [`Mat`] constructor.
+pub use reed_core::linalg::MatShapeError;
 pub use reed_engine::abort::{Abort, AbortHandle, AbortSignal, abort_for};
 pub use reed_engine::budget::{MemBudget, ThreadBudget};
 // The convert command's request surface (doc_v13 §8): the typed targets, the
@@ -190,7 +188,7 @@ pub use crate::stats::writers::windows::render_tsv;
 pub use reed_filter::spec;
 
 // Front-end re-exports (08 §6.2): the parallel budgets, the region type and
-pub use reed_core::coord::{Interval0, Pos0};
+pub use reed_core::coord::{Interval0, IntervalError, Pos0};
 pub use reed_core::grid::{ContigRegions, WindowGrid};
 /// The header's declared tag table (doc_v14 §3.3: `--hist` resolves its
 /// `INFO/`/`FMT/` requests against it before the first record).
@@ -201,17 +199,22 @@ pub use reed_io::header::{HeaderFacts, InfoDefinition, InfoNumber, InfoType, Vcf
 
 /// The in-repo front end's escape hatch (doc_v30 P3/P1-8): the curated
 /// items `reed-cli` needs beyond the designed library API — the output
-/// writers, the build-time strategy enum, the expression parser and the
-/// atomic-output primitives. It is a flat, item-level list: no lower crate
-/// or whole writer module is re-exported under an alias, so external code
-/// cannot reach `reed_distance`/`reed_graph`/`reed_reduce` wholesale
+/// writers and the expression parser. It is a flat, item-level list: no lower
+/// crate or whole writer module is re-exported under an alias, so external
+/// code cannot reach `reed_distance`/`reed_graph`/`reed_reduce` wholesale
 /// (doc_v30 T03).
+///
+/// The internal strategy enum and the atomic-output primitive no longer live
+/// here (v0.7 F-04): the CLI selects a strategy through the hidden
+/// [`set_strategy_name`](crate::frontend::set_strategy_name) helper and
+/// writes through its own atomic helper.
 ///
 /// `#[doc(hidden)]`: not part of the documented surface and not covered by
 /// the semver promise (ADR `api-contract` §2). External callers should use
 /// the `run_*` entry points and the request/report types at the root.
 #[doc(hidden)]
 pub mod frontend {
+    pub use crate::filter::set_strategy_name;
     pub use crate::input::PendingInput;
     pub use crate::stats::writers::fstats::write_fstats;
     pub use crate::stats::writers::histogram::{
@@ -225,10 +228,8 @@ pub mod frontend {
     pub use reed_engine::metrics::StageMetrics;
     pub use reed_filter::expr::{Expr, parse as parse_expr};
     pub use reed_filter::funnel::FilterReport;
-    pub use reed_filter::plan::ExecStrategy;
     pub use reed_io::chunk::region::Region;
     pub use reed_io::header::tag_table;
-    pub use reed_io::write::atomic::write_atomic;
     // BGZF fixture helpers for the integration tests (`crates/*/tests`).
     pub use reed_io::bgzf::block::{EOF_BLOCK, is_eof_block, parse_block_size};
     pub use reed_io::bgzf::deflate::Deflater;

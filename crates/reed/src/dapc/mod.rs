@@ -27,6 +27,7 @@ use crate::pca::read_genotype_matrix;
 
 /// Request for [`run_dapc`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct DapcRequest {
     /// Principal components to retain; `None` keeps `min(n_samples - 1, 50)`.
     pub n_pca: Option<usize>,
@@ -53,6 +54,7 @@ pub struct DapcRequest {
 
 /// Cross-validation settings (`--xval`).
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct XvalRequest {
     /// Repetitions per candidate component count.
     pub n_rep: usize,
@@ -96,7 +98,8 @@ impl Default for DapcRequest {
 }
 
 /// Report of one DAPC run.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct DapcReport {
     /// Samples analysed.
     pub n_samples: usize,
@@ -119,7 +122,8 @@ pub struct DapcReport {
 }
 
 /// The cross-validation result attached to a [`DapcReport`].
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct XvalOutcome {
     /// `(n_pca, mean success)` per candidate, ascending.
     pub candidates: Vec<(usize, f64)>,
@@ -191,8 +195,8 @@ pub fn run_dapc_opened(
 
     let keep = request.keep_samples.clone();
     let (x, ids) = read_genotype_matrix(opened, keep.as_deref(), ctx, matrix_use)?;
-    let n_samples = x.rows;
-    let n_sites = x.cols;
+    let n_samples = x.rows();
+    let n_sites = x.cols();
     if n_samples < 3 {
         return Err(crate::Error::usage(format!(
             "DAPC needs at least 3 samples, got {n_samples}"
@@ -279,12 +283,11 @@ pub fn run_dapc_opened(
     // final model is fitted with that many components.
     let mut xval_outcome = None;
     let n_pca = if let Some(xr) = &request.xval {
-        let cfg = reed_reduce::xval::XvalConfig {
-            training_set: xr.training_set,
-            n_rep: xr.n_rep,
-            result: xr.result.lower(),
-            seed: xr.seed,
-        };
+        let mut cfg = reed_reduce::xval::XvalConfig::default();
+        cfg.training_set = xr.training_set;
+        cfg.n_rep = xr.n_rep;
+        cfg.result = xr.result.lower();
+        cfg.seed = xr.seed;
         let candidates = match &xr.n_pca {
             Some(list) => list.clone(),
             None => reed_reduce::xval::candidate_counts(n_pca),
@@ -313,7 +316,7 @@ pub fn run_dapc_opened(
     };
 
     // Re-slice the scores to the selected component count.
-    let scores = if n_pca < scores.cols {
+    let scores = if n_pca < scores.cols() {
         let mut s = Mat::zeros(n_samples, n_pca);
         for i in 0..n_samples {
             for c in 0..n_pca {
@@ -508,11 +511,7 @@ mod tests {
             LdaError::ConstantWithinGroups { column: 3 },
         ] {
             let label = format!("{err:?}");
-            assert_eq!(
-                map_lda_err(err).kind(),
-                crate::ErrorKind::Runtime,
-                "{label}"
-            );
+            assert!(map_lda_err(err).is_runtime(), "{label}");
         }
         for err in [
             LdaError::NoObservations,
@@ -521,7 +520,7 @@ mod tests {
             LdaError::EmptyGroup { group: 0 },
         ] {
             let label = format!("{err:?}");
-            assert_eq!(map_lda_err(err).kind(), crate::ErrorKind::Usage, "{label}");
+            assert!(map_lda_err(err).is_usage(), "{label}");
         }
     }
 
@@ -537,15 +536,8 @@ mod tests {
             LdaError::ConstantWithinGroups { column: 3 },
         ] {
             let label = format!("{err:?}");
-            assert_eq!(
-                map_xval_err(XvalError::Lda(err)).kind(),
-                crate::ErrorKind::Runtime,
-                "{label}"
-            );
+            assert!(map_xval_err(XvalError::Lda(err)).is_runtime(), "{label}");
         }
-        assert_eq!(
-            map_xval_err(XvalError::NoRepetitions).kind(),
-            crate::ErrorKind::Usage
-        );
+        assert!(map_xval_err(XvalError::NoRepetitions).is_usage());
     }
 }

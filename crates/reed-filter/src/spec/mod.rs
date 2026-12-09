@@ -27,6 +27,7 @@ pub use region::{Region, RegionRule, SiteSelector};
 /// The filter specification (§11.1). One typed value; the flag vector is
 /// its other spelling (`to_args`, `spec/render.rs`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct FilterSpec {
     /// Static sample subset (`-s/-S/--keep/--remove`).
     #[serde(default, skip_serializing_if = "Option::is_none")]

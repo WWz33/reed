@@ -14,6 +14,7 @@ use crate::sample::{SampleMask, SampleTable};
 
 /// Options for reading a group file.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct GroupFileOptions {
     /// When set, group-file rows naming samples absent from the VCF header are
     /// skipped with a warning instead of failing; the caller reports the count.
@@ -96,6 +97,7 @@ impl GroupTable {
     ) -> Result<Self, CoreError> {
         let file = std::fs::File::open(path).map_err(|err| CoreError::GroupFile {
             message: format!("cannot open {}: {err}", path.display()),
+            source: Some(err),
         })?;
         let mut names_in_order: Vec<String> = Vec::new();
         let mut members: Vec<Vec<SampleId>> = Vec::new();
@@ -103,6 +105,7 @@ impl GroupTable {
         for line in std::io::BufReader::new(file).lines() {
             let line = line.map_err(|err| CoreError::GroupFile {
                 message: format!("read error in {}: {err}", path.display()),
+                source: Some(err),
             })?;
             let line = line.trim_end_matches(['\r', '\n']);
             if line.is_empty() || line.starts_with('#') {
@@ -114,6 +117,7 @@ impl GroupTable {
                         "{}: expected `sample<TAB>population`, got {line:?}",
                         path.display()
                     ),
+                    source: None,
                 })?;
             let Some(sample_id) = samples.get(sample_name.trim()) else {
                 if opts.ignore_missing_samples {
@@ -315,5 +319,25 @@ mod tests {
     fn unknown_sample_rejected() {
         let samples = SampleTable::from_names(["s1"]).unwrap();
         assert!(GroupTable::from_assignment(&samples, &[("ghost", "A")]).is_err());
+    }
+
+    #[test]
+    fn group_file_error_exposes_the_io_source() {
+        let samples = SampleTable::from_names(["s1"]).unwrap();
+        let path = std::env::temp_dir().join(format!(
+            "reed_group_file_missing_{}_{}.tsv",
+            std::process::id(),
+            line!()
+        ));
+        let _ = std::fs::remove_file(&path);
+        let err = GroupTable::from_tsv(&path, &samples, GroupFileOptions::default())
+            .expect_err("a missing group file must fail");
+        assert!(matches!(err, CoreError::GroupFile { .. }));
+        let source =
+            std::error::Error::source(&err).expect("CoreError::GroupFile must expose its source");
+        let io = source
+            .downcast_ref::<std::io::Error>()
+            .expect("the source must be the original io::Error");
+        assert_eq!(io.kind(), std::io::ErrorKind::NotFound);
     }
 }

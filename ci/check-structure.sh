@@ -167,6 +167,29 @@ check "front-end-only API lives behind the hidden frontend module (doc_v30 P3)" 
         ! grep -Eq "^[[:space:]]*pub use crate::stats::writers::\{" crates/reed/src/lib.rs &&
         ! grep -Eq "^[[:space:]]*pub use reed_(io|filter|core|stats)::\{" crates/reed/src/lib.rs'
 
+# v0.7 F-04: the internal strategy hook and the atomic writer left the hidden
+# frontend module; the CLI reaches the strategy by name through the facade.
+check "the frontend module does not re-export the internal strategy or atomic writer (v0.7 F-04)" \
+    bash -c '! grep -q "pub use reed_filter::plan::ExecStrategy" crates/reed/src/lib.rs &&
+        ! grep -q "pub use reed_io::write::atomic::write_atomic" crates/reed/src/lib.rs'
+
+check "ExecStrategy is doc-hidden and deprecated (v0.7 F-04)" \
+    bash -c 'grep -B8 "pub enum ExecStrategy" crates/reed-filter/src/plan/strategy.rs | grep -q "doc(hidden)" &&
+        grep -B8 "pub enum ExecStrategy" crates/reed-filter/src/plan/strategy.rs | grep -q "deprecated" &&
+        grep -B8 "pub fn choose_for_mind" crates/reed-filter/src/plan/strategy.rs | grep -q "deprecated"'
+
+# The two leaked names (`choose_for_mind`, `FilterPlan.strategy`) plus the
+# facade's internal reads are the only allowed ExecStrategy sites; any new
+# public signature naming it fails this gate.
+check "ExecStrategy has no public signature outlet beyond the deprecated leaks (v0.7 F-04)" \
+    bash -c '[ "$(grep -rn "ExecStrategy" crates --include=*.rs \
+        | grep -v "/tests/" \
+        | grep -v "crates/reed-filter/src/plan/strategy.rs" \
+        | grep -v "crates/reed-filter/src/plan/mod.rs" \
+        | grep -v "crates/reed-filter/src/plan/compile/finish.rs" \
+        | grep -v "crates/reed/src/filter/mod.rs" \
+        | wc -l)" -eq 0 ]'
+
 # doc_v30 P4: the convert job is a directory module (types/sink, the job
 # impl, the MSA helpers) and no source file grows past the audit ceiling.
 check "convert job is split into job/{mod,convert_job,msa}.rs (doc_v30 P4)" \

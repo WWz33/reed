@@ -36,12 +36,12 @@ impl core::panic::unwind_safe::RefUnwindSafe for reed_core::bitset::Bitset
 impl core::panic::unwind_safe::UnwindSafe for reed_core::bitset::Bitset
 pub mod reed_core::coord
 pub struct reed_core::coord::Interval0
-pub reed_core::coord::Interval0::end: reed_core::coord::Pos0
-pub reed_core::coord::Interval0::start: reed_core::coord::Pos0
 impl reed_core::coord::Interval0
 pub const fn reed_core::coord::Interval0::contains(&self, reed_core::coord::Pos0) -> bool
-pub const fn reed_core::coord::Interval0::new(reed_core::coord::Pos0, reed_core::coord::Pos0) -> Self
+pub const fn reed_core::coord::Interval0::end(&self) -> reed_core::coord::Pos0
+pub const fn reed_core::coord::Interval0::new(reed_core::coord::Pos0, reed_core::coord::Pos0) -> core::result::Result<Self, reed_core::coord::IntervalError>
 pub const fn reed_core::coord::Interval0::span_bp(&self) -> u64
+pub const fn reed_core::coord::Interval0::start(&self) -> reed_core::coord::Pos0
 pub const fn reed_core::coord::Interval0::to_interval1(&self) -> reed_core::coord::Interval1
 impl core::clone::Clone for reed_core::coord::Interval0
 pub fn reed_core::coord::Interval0::clone(&self) -> reed_core::coord::Interval0
@@ -68,9 +68,10 @@ impl core::marker::UnsafeUnpin for reed_core::coord::Interval0
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::Interval0
 impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::Interval0
 pub struct reed_core::coord::Interval1
-pub reed_core::coord::Interval1::end: reed_core::coord::Pos1
-pub reed_core::coord::Interval1::start: reed_core::coord::Pos1
 impl reed_core::coord::Interval1
+pub const fn reed_core::coord::Interval1::end(&self) -> reed_core::coord::Pos1
+pub const fn reed_core::coord::Interval1::new(reed_core::coord::Pos1, reed_core::coord::Pos1) -> core::result::Result<Self, reed_core::coord::IntervalError>
+pub const fn reed_core::coord::Interval1::start(&self) -> reed_core::coord::Pos1
 pub const fn reed_core::coord::Interval1::to_interval0(&self) -> reed_core::coord::Interval0
 impl core::clone::Clone for reed_core::coord::Interval1
 pub fn reed_core::coord::Interval1::clone(&self) -> reed_core::coord::Interval1
@@ -96,9 +97,27 @@ impl core::marker::Unpin for reed_core::coord::Interval1
 impl core::marker::UnsafeUnpin for reed_core::coord::Interval1
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::Interval1
 impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::Interval1
-pub struct reed_core::coord::Pos0(pub u64)
+#[non_exhaustive] pub struct reed_core::coord::IntervalError
+impl core::clone::Clone for reed_core::coord::IntervalError
+pub fn reed_core::coord::IntervalError::clone(&self) -> reed_core::coord::IntervalError
+impl core::error::Error for reed_core::coord::IntervalError
+impl core::fmt::Debug for reed_core::coord::IntervalError
+pub fn reed_core::coord::IntervalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::coord::IntervalError
+pub fn reed_core::coord::IntervalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for reed_core::coord::IntervalError
+impl core::marker::Freeze for reed_core::coord::IntervalError
+impl core::marker::Send for reed_core::coord::IntervalError
+impl core::marker::Sync for reed_core::coord::IntervalError
+impl core::marker::Unpin for reed_core::coord::IntervalError
+impl core::marker::UnsafeUnpin for reed_core::coord::IntervalError
+impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::IntervalError
+impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::IntervalError
+pub struct reed_core::coord::Pos0(_)
 impl reed_core::coord::Pos0
+pub const fn reed_core::coord::Pos0::new(u64) -> Self
 pub const fn reed_core::coord::Pos0::to_pos1(self) -> reed_core::coord::Pos1
+pub const fn reed_core::coord::Pos0::value(self) -> u64
 impl core::clone::Clone for reed_core::coord::Pos0
 pub fn reed_core::coord::Pos0::clone(&self) -> reed_core::coord::Pos0
 impl core::cmp::Eq for reed_core::coord::Pos0
@@ -127,9 +146,12 @@ impl core::marker::Unpin for reed_core::coord::Pos0
 impl core::marker::UnsafeUnpin for reed_core::coord::Pos0
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::Pos0
 impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::Pos0
-pub struct reed_core::coord::Pos1(pub u64)
+pub struct reed_core::coord::Pos1(_)
 impl reed_core::coord::Pos1
+pub const fn reed_core::coord::Pos1::new(u64) -> Self
 pub const fn reed_core::coord::Pos1::to_pos0(self) -> reed_core::coord::Pos0
+pub const fn reed_core::coord::Pos1::to_pos0_checked(self) -> core::option::Option<reed_core::coord::Pos0>
+pub const fn reed_core::coord::Pos1::value(self) -> u64
 impl core::clone::Clone for reed_core::coord::Pos1
 pub fn reed_core::coord::Pos1::clone(&self) -> reed_core::coord::Pos1
 impl core::cmp::Eq for reed_core::coord::Pos1
@@ -495,6 +517,7 @@ pub reed_core::error::CoreError::EmptyGroup
 pub reed_core::error::CoreError::EmptyGroup::group_name: alloc::string::String
 pub reed_core::error::CoreError::GroupFile
 pub reed_core::error::CoreError::GroupFile::message: alloc::string::String
+pub reed_core::error::CoreError::GroupFile::source: core::option::Option<std::io::error::Error>
 pub reed_core::error::CoreError::InvalidInterval
 pub reed_core::error::CoreError::InvalidInterval::end0: u64
 pub reed_core::error::CoreError::InvalidInterval::start0: u64
@@ -517,24 +540,19 @@ pub reed_core::error::CoreError::UnknownGroup
 pub reed_core::error::CoreError::UnknownGroup::group_name: alloc::string::String
 pub reed_core::error::CoreError::UnknownSample
 pub reed_core::error::CoreError::UnknownSample::sample_name: alloc::string::String
-impl core::clone::Clone for reed_core::error::CoreError
-pub fn reed_core::error::CoreError::clone(&self) -> reed_core::error::CoreError
-impl core::cmp::Eq for reed_core::error::CoreError
-impl core::cmp::PartialEq for reed_core::error::CoreError
-pub fn reed_core::error::CoreError::eq(&self, &reed_core::error::CoreError) -> bool
 impl core::error::Error for reed_core::error::CoreError
+pub fn reed_core::error::CoreError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_core::error::CoreError
 pub fn reed_core::error::CoreError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_core::error::CoreError
 pub fn reed_core::error::CoreError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_core::error::CoreError
 impl core::marker::Freeze for reed_core::error::CoreError
 impl core::marker::Send for reed_core::error::CoreError
 impl core::marker::Sync for reed_core::error::CoreError
 impl core::marker::Unpin for reed_core::error::CoreError
 impl core::marker::UnsafeUnpin for reed_core::error::CoreError
-impl core::panic::unwind_safe::RefUnwindSafe for reed_core::error::CoreError
-impl core::panic::unwind_safe::UnwindSafe for reed_core::error::CoreError
+impl !core::panic::unwind_safe::RefUnwindSafe for reed_core::error::CoreError
+impl !core::panic::unwind_safe::UnwindSafe for reed_core::error::CoreError
 pub mod reed_core::genotype
 pub mod reed_core::genotype::gt_code
 pub enum reed_core::genotype::gt_code::GtClass
@@ -1199,7 +1217,7 @@ impl core::marker::Unpin for reed_core::group::Group
 impl core::marker::UnsafeUnpin for reed_core::group::Group
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::group::Group
 impl core::panic::unwind_safe::UnwindSafe for reed_core::group::Group
-pub struct reed_core::group::GroupFileOptions
+#[non_exhaustive] pub struct reed_core::group::GroupFileOptions
 pub reed_core::group::GroupFileOptions::ignore_missing_samples: bool
 impl core::clone::Clone for reed_core::group::GroupFileOptions
 pub fn reed_core::group::GroupFileOptions::clone(&self) -> reed_core::group::GroupFileOptions
@@ -1429,17 +1447,20 @@ pub fn reed_core::iupac::is_hapmap_missing(u8) -> bool
 pub type reed_core::iupac::AmbigEntry = (&'static [u8], u8)
 pub mod reed_core::linalg
 pub struct reed_core::linalg::Mat
-pub reed_core::linalg::Mat::cols: usize
-pub reed_core::linalg::Mat::data: alloc::vec::Vec<f64>
-pub reed_core::linalg::Mat::rows: usize
 impl reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::as_mut_slice(&mut self) -> &mut [f64]
+pub fn reed_core::linalg::Mat::as_slice(&self) -> &[f64]
+pub fn reed_core::linalg::Mat::cols(&self) -> usize
+pub fn reed_core::linalg::Mat::data(&self) -> &[f64]
 pub fn reed_core::linalg::Mat::from_fn(usize, usize, impl core::ops::function::FnMut(usize, usize) -> f64) -> Self
+pub fn reed_core::linalg::Mat::from_vec(usize, usize, alloc::vec::Vec<f64>) -> core::result::Result<Self, reed_core::linalg::MatShapeError>
 pub fn reed_core::linalg::Mat::get(&self, usize, usize) -> f64
 pub fn reed_core::linalg::Mat::gram(&self) -> reed_core::linalg::Mat
 pub fn reed_core::linalg::Mat::matmul(&self, &reed_core::linalg::Mat) -> reed_core::linalg::Mat
 pub fn reed_core::linalg::Mat::matvec(&self, &[f64]) -> alloc::vec::Vec<f64>
 pub fn reed_core::linalg::Mat::row(&self, usize) -> &[f64]
 pub fn reed_core::linalg::Mat::row_mut(&mut self, usize) -> &mut [f64]
+pub fn reed_core::linalg::Mat::rows(&self) -> usize
 pub fn reed_core::linalg::Mat::set(&mut self, usize, usize, f64)
 pub fn reed_core::linalg::Mat::tmatvec(&self, &[f64]) -> alloc::vec::Vec<f64>
 pub fn reed_core::linalg::Mat::transpose(&self) -> reed_core::linalg::Mat
@@ -1458,6 +1479,27 @@ impl core::marker::Unpin for reed_core::linalg::Mat
 impl core::marker::UnsafeUnpin for reed_core::linalg::Mat
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::linalg::Mat
 impl core::panic::unwind_safe::UnwindSafe for reed_core::linalg::Mat
+#[non_exhaustive] pub struct reed_core::linalg::MatShapeError
+impl reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::cols(&self) -> usize
+pub fn reed_core::linalg::MatShapeError::is_empty(&self) -> bool
+pub fn reed_core::linalg::MatShapeError::len(&self) -> usize
+pub fn reed_core::linalg::MatShapeError::rows(&self) -> usize
+impl core::clone::Clone for reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::clone(&self) -> reed_core::linalg::MatShapeError
+impl core::error::Error for reed_core::linalg::MatShapeError
+impl core::fmt::Debug for reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for reed_core::linalg::MatShapeError
+impl core::marker::Freeze for reed_core::linalg::MatShapeError
+impl core::marker::Send for reed_core::linalg::MatShapeError
+impl core::marker::Sync for reed_core::linalg::MatShapeError
+impl core::marker::Unpin for reed_core::linalg::MatShapeError
+impl core::marker::UnsafeUnpin for reed_core::linalg::MatShapeError
+impl core::panic::unwind_safe::RefUnwindSafe for reed_core::linalg::MatShapeError
+impl core::panic::unwind_safe::UnwindSafe for reed_core::linalg::MatShapeError
 pub fn reed_core::linalg::argsort_by(&[f64]) -> alloc::vec::Vec<usize>
 pub fn reed_core::linalg::argsort_desc(&[f64]) -> alloc::vec::Vec<usize>
 pub fn reed_core::linalg::dist2(&[f64], &[f64]) -> f64
@@ -1928,8 +1970,9 @@ pub fn reed_core::vcf::fixed::parse_qual(&[u8]) -> reed_core::vcf::fixed::QualVa
 pub mod reed_core::vcf::format_layout
 pub struct reed_core::vcf::format_layout::FormatLayoutCache
 impl reed_core::vcf::format_layout::FormatLayoutCache
-pub fn reed_core::vcf::format_layout::FormatLayoutCache::get(&self, reed_core::vcf::format_layout::LayoutId) -> &reed_core::vcf::format_layout::Layout
+pub fn reed_core::vcf::format_layout::FormatLayoutCache::get(&self, reed_core::vcf::format_layout::LayoutId) -> core::option::Option<&reed_core::vcf::format_layout::Layout>
 pub fn reed_core::vcf::format_layout::FormatLayoutCache::intern(&mut self, &[u8]) -> reed_core::vcf::format_layout::LayoutId
+pub fn reed_core::vcf::format_layout::FormatLayoutCache::is_current(&self, reed_core::vcf::format_layout::LayoutId) -> bool
 pub fn reed_core::vcf::format_layout::FormatLayoutCache::n_float_keys(&self) -> usize
 pub fn reed_core::vcf::format_layout::FormatLayoutCache::n_int_keys(&self) -> usize
 pub fn reed_core::vcf::format_layout::FormatLayoutCache::new_with_specs(&[reed_core::vcf::format_layout::IntSpec], &[&[u8]]) -> Self
@@ -2003,6 +2046,8 @@ impl core::marker::UnsafeUnpin for reed_core::vcf::format_layout::Layout
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::vcf::format_layout::Layout
 impl core::panic::unwind_safe::UnwindSafe for reed_core::vcf::format_layout::Layout
 pub struct reed_core::vcf::format_layout::LayoutId
+impl reed_core::vcf::format_layout::LayoutId
+pub fn reed_core::vcf::format_layout::LayoutId::is_current(&self, &reed_core::vcf::format_layout::FormatLayoutCache) -> bool
 impl core::clone::Clone for reed_core::vcf::format_layout::LayoutId
 pub fn reed_core::vcf::format_layout::LayoutId::clone(&self) -> reed_core::vcf::format_layout::LayoutId
 impl core::cmp::Eq for reed_core::vcf::format_layout::LayoutId
@@ -2027,21 +2072,20 @@ pub fn reed_core::vcf::format_layout::subfield(&[u8], usize) -> core::option::Op
 pub fn reed_core::vcf::format_layout::subfield_span(&[u8], usize) -> core::option::Option<core::ops::range::Range<usize>>
 pub fn reed_core::vcf::format_layout::subfield_spans(&[u8], usize, &mut alloc::vec::Vec<core::ops::range::Range<usize>>)
 pub mod reed_core::vcf::info
-pub enum reed_core::vcf::info::InfoColumnError
+#[non_exhaustive] pub enum reed_core::vcf::info::InfoColumnError
 pub reed_core::vcf::info::InfoColumnError::Duplicate(reed_core::vcf::info::DuplicateInfoKey)
 pub reed_core::vcf::info::InfoColumnError::TooManyTags
 pub reed_core::vcf::info::InfoColumnError::TooManyTags::limit: usize
 impl core::clone::Clone for reed_core::vcf::info::InfoColumnError
 pub fn reed_core::vcf::info::InfoColumnError::clone(&self) -> reed_core::vcf::info::InfoColumnError
-impl core::cmp::Eq for reed_core::vcf::info::InfoColumnError
-impl core::cmp::PartialEq for reed_core::vcf::info::InfoColumnError
-pub fn reed_core::vcf::info::InfoColumnError::eq(&self, &reed_core::vcf::info::InfoColumnError) -> bool
 impl core::convert::From<reed_core::vcf::info::DuplicateInfoKey> for reed_core::vcf::info::InfoColumnError
 pub fn reed_core::vcf::info::InfoColumnError::from(reed_core::vcf::info::DuplicateInfoKey) -> Self
+impl core::error::Error for reed_core::vcf::info::InfoColumnError
 impl core::fmt::Debug for reed_core::vcf::info::InfoColumnError
 pub fn reed_core::vcf::info::InfoColumnError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::vcf::info::InfoColumnError
+pub fn reed_core::vcf::info::InfoColumnError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed_core::vcf::info::InfoColumnError
-impl core::marker::StructuralPartialEq for reed_core::vcf::info::InfoColumnError
 impl core::marker::Freeze for reed_core::vcf::info::InfoColumnError
 impl core::marker::Send for reed_core::vcf::info::InfoColumnError
 impl core::marker::Sync for reed_core::vcf::info::InfoColumnError
@@ -2117,7 +2161,7 @@ impl core::marker::Unpin for reed_core::vcf::line::EmptyField
 impl core::marker::UnsafeUnpin for reed_core::vcf::line::EmptyField
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::vcf::line::EmptyField
 impl core::panic::unwind_safe::UnwindSafe for reed_core::vcf::line::EmptyField
-pub enum reed_core::vcf::line::MalformedLine
+#[non_exhaustive] pub enum reed_core::vcf::line::MalformedLine
 pub reed_core::vcf::line::MalformedLine::Empty(reed_core::vcf::line::EmptyField)
 pub reed_core::vcf::line::MalformedLine::FewerThanEightColumns
 pub reed_core::vcf::line::MalformedLine::InfoColumn(reed_core::vcf::info::InfoColumnError)
@@ -2127,13 +2171,12 @@ impl reed_core::vcf::line::MalformedLine
 pub fn reed_core::vcf::line::MalformedLine::label(self) -> &'static str
 impl core::clone::Clone for reed_core::vcf::line::MalformedLine
 pub fn reed_core::vcf::line::MalformedLine::clone(&self) -> reed_core::vcf::line::MalformedLine
-impl core::cmp::Eq for reed_core::vcf::line::MalformedLine
-impl core::cmp::PartialEq for reed_core::vcf::line::MalformedLine
-pub fn reed_core::vcf::line::MalformedLine::eq(&self, &reed_core::vcf::line::MalformedLine) -> bool
+impl core::error::Error for reed_core::vcf::line::MalformedLine
 impl core::fmt::Debug for reed_core::vcf::line::MalformedLine
 pub fn reed_core::vcf::line::MalformedLine::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::vcf::line::MalformedLine
+pub fn reed_core::vcf::line::MalformedLine::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed_core::vcf::line::MalformedLine
-impl core::marker::StructuralPartialEq for reed_core::vcf::line::MalformedLine
 impl core::marker::Freeze for reed_core::vcf::line::MalformedLine
 impl core::marker::Send for reed_core::vcf::line::MalformedLine
 impl core::marker::Sync for reed_core::vcf::line::MalformedLine
@@ -2157,7 +2200,7 @@ impl<'a> core::marker::Unpin for reed_core::vcf::line::RecordClass<'a>
 impl<'a> core::marker::UnsafeUnpin for reed_core::vcf::line::RecordClass<'a>
 impl<'a> core::panic::unwind_safe::RefUnwindSafe for reed_core::vcf::line::RecordClass<'a>
 impl<'a> core::panic::unwind_safe::UnwindSafe for reed_core::vcf::line::RecordClass<'a>
-pub enum reed_core::vcf::line::SampleColumnsError
+#[non_exhaustive] pub enum reed_core::vcf::line::SampleColumnsError
 pub reed_core::vcf::line::SampleColumnsError::TooFew
 pub reed_core::vcf::line::SampleColumnsError::TooFew::expected: usize
 pub reed_core::vcf::line::SampleColumnsError::TooFew::found: usize
@@ -2166,13 +2209,12 @@ pub reed_core::vcf::line::SampleColumnsError::TooMany::expected: usize
 pub reed_core::vcf::line::SampleColumnsError::TooMany::found: usize
 impl core::clone::Clone for reed_core::vcf::line::SampleColumnsError
 pub fn reed_core::vcf::line::SampleColumnsError::clone(&self) -> reed_core::vcf::line::SampleColumnsError
-impl core::cmp::Eq for reed_core::vcf::line::SampleColumnsError
-impl core::cmp::PartialEq for reed_core::vcf::line::SampleColumnsError
-pub fn reed_core::vcf::line::SampleColumnsError::eq(&self, &reed_core::vcf::line::SampleColumnsError) -> bool
+impl core::error::Error for reed_core::vcf::line::SampleColumnsError
 impl core::fmt::Debug for reed_core::vcf::line::SampleColumnsError
 pub fn reed_core::vcf::line::SampleColumnsError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::vcf::line::SampleColumnsError
+pub fn reed_core::vcf::line::SampleColumnsError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for reed_core::vcf::line::SampleColumnsError
-impl core::marker::StructuralPartialEq for reed_core::vcf::line::SampleColumnsError
 impl core::marker::Freeze for reed_core::vcf::line::SampleColumnsError
 impl core::marker::Send for reed_core::vcf::line::SampleColumnsError
 impl core::marker::Sync for reed_core::vcf::line::SampleColumnsError
@@ -2292,6 +2334,7 @@ pub reed_core::CoreError::EmptyGroup
 pub reed_core::CoreError::EmptyGroup::group_name: alloc::string::String
 pub reed_core::CoreError::GroupFile
 pub reed_core::CoreError::GroupFile::message: alloc::string::String
+pub reed_core::CoreError::GroupFile::source: core::option::Option<std::io::error::Error>
 pub reed_core::CoreError::InvalidInterval
 pub reed_core::CoreError::InvalidInterval::end0: u64
 pub reed_core::CoreError::InvalidInterval::start0: u64
@@ -2314,24 +2357,19 @@ pub reed_core::CoreError::UnknownGroup
 pub reed_core::CoreError::UnknownGroup::group_name: alloc::string::String
 pub reed_core::CoreError::UnknownSample
 pub reed_core::CoreError::UnknownSample::sample_name: alloc::string::String
-impl core::clone::Clone for reed_core::error::CoreError
-pub fn reed_core::error::CoreError::clone(&self) -> reed_core::error::CoreError
-impl core::cmp::Eq for reed_core::error::CoreError
-impl core::cmp::PartialEq for reed_core::error::CoreError
-pub fn reed_core::error::CoreError::eq(&self, &reed_core::error::CoreError) -> bool
 impl core::error::Error for reed_core::error::CoreError
+pub fn reed_core::error::CoreError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for reed_core::error::CoreError
 pub fn reed_core::error::CoreError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for reed_core::error::CoreError
 pub fn reed_core::error::CoreError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::marker::StructuralPartialEq for reed_core::error::CoreError
 impl core::marker::Freeze for reed_core::error::CoreError
 impl core::marker::Send for reed_core::error::CoreError
 impl core::marker::Sync for reed_core::error::CoreError
 impl core::marker::Unpin for reed_core::error::CoreError
 impl core::marker::UnsafeUnpin for reed_core::error::CoreError
-impl core::panic::unwind_safe::RefUnwindSafe for reed_core::error::CoreError
-impl core::panic::unwind_safe::UnwindSafe for reed_core::error::CoreError
+impl !core::panic::unwind_safe::RefUnwindSafe for reed_core::error::CoreError
+impl !core::panic::unwind_safe::UnwindSafe for reed_core::error::CoreError
 pub enum reed_core::GtClass
 pub reed_core::GtClass::HalfCall
 pub reed_core::GtClass::Het
@@ -2674,7 +2712,7 @@ impl core::marker::Unpin for reed_core::group::Group
 impl core::marker::UnsafeUnpin for reed_core::group::Group
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::group::Group
 impl core::panic::unwind_safe::UnwindSafe for reed_core::group::Group
-pub struct reed_core::GroupFileOptions
+#[non_exhaustive] pub struct reed_core::GroupFileOptions
 pub reed_core::GroupFileOptions::ignore_missing_samples: bool
 impl core::clone::Clone for reed_core::group::GroupFileOptions
 pub fn reed_core::group::GroupFileOptions::clone(&self) -> reed_core::group::GroupFileOptions
@@ -2784,12 +2822,12 @@ impl core::marker::UnsafeUnpin for reed_core::genotype::gt_code::GtCode
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::genotype::gt_code::GtCode
 impl core::panic::unwind_safe::UnwindSafe for reed_core::genotype::gt_code::GtCode
 pub struct reed_core::Interval0
-pub reed_core::Interval0::end: reed_core::coord::Pos0
-pub reed_core::Interval0::start: reed_core::coord::Pos0
 impl reed_core::coord::Interval0
 pub const fn reed_core::coord::Interval0::contains(&self, reed_core::coord::Pos0) -> bool
-pub const fn reed_core::coord::Interval0::new(reed_core::coord::Pos0, reed_core::coord::Pos0) -> Self
+pub const fn reed_core::coord::Interval0::end(&self) -> reed_core::coord::Pos0
+pub const fn reed_core::coord::Interval0::new(reed_core::coord::Pos0, reed_core::coord::Pos0) -> core::result::Result<Self, reed_core::coord::IntervalError>
 pub const fn reed_core::coord::Interval0::span_bp(&self) -> u64
+pub const fn reed_core::coord::Interval0::start(&self) -> reed_core::coord::Pos0
 pub const fn reed_core::coord::Interval0::to_interval1(&self) -> reed_core::coord::Interval1
 impl core::clone::Clone for reed_core::coord::Interval0
 pub fn reed_core::coord::Interval0::clone(&self) -> reed_core::coord::Interval0
@@ -2816,9 +2854,10 @@ impl core::marker::UnsafeUnpin for reed_core::coord::Interval0
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::Interval0
 impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::Interval0
 pub struct reed_core::Interval1
-pub reed_core::Interval1::end: reed_core::coord::Pos1
-pub reed_core::Interval1::start: reed_core::coord::Pos1
 impl reed_core::coord::Interval1
+pub const fn reed_core::coord::Interval1::end(&self) -> reed_core::coord::Pos1
+pub const fn reed_core::coord::Interval1::new(reed_core::coord::Pos1, reed_core::coord::Pos1) -> core::result::Result<Self, reed_core::coord::IntervalError>
+pub const fn reed_core::coord::Interval1::start(&self) -> reed_core::coord::Pos1
 pub const fn reed_core::coord::Interval1::to_interval0(&self) -> reed_core::coord::Interval0
 impl core::clone::Clone for reed_core::coord::Interval1
 pub fn reed_core::coord::Interval1::clone(&self) -> reed_core::coord::Interval1
@@ -2844,6 +2883,76 @@ impl core::marker::Unpin for reed_core::coord::Interval1
 impl core::marker::UnsafeUnpin for reed_core::coord::Interval1
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::Interval1
 impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::Interval1
+#[non_exhaustive] pub struct reed_core::IntervalError
+impl core::clone::Clone for reed_core::coord::IntervalError
+pub fn reed_core::coord::IntervalError::clone(&self) -> reed_core::coord::IntervalError
+impl core::error::Error for reed_core::coord::IntervalError
+impl core::fmt::Debug for reed_core::coord::IntervalError
+pub fn reed_core::coord::IntervalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::coord::IntervalError
+pub fn reed_core::coord::IntervalError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for reed_core::coord::IntervalError
+impl core::marker::Freeze for reed_core::coord::IntervalError
+impl core::marker::Send for reed_core::coord::IntervalError
+impl core::marker::Sync for reed_core::coord::IntervalError
+impl core::marker::Unpin for reed_core::coord::IntervalError
+impl core::marker::UnsafeUnpin for reed_core::coord::IntervalError
+impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::IntervalError
+impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::IntervalError
+pub struct reed_core::Mat
+impl reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::as_mut_slice(&mut self) -> &mut [f64]
+pub fn reed_core::linalg::Mat::as_slice(&self) -> &[f64]
+pub fn reed_core::linalg::Mat::cols(&self) -> usize
+pub fn reed_core::linalg::Mat::data(&self) -> &[f64]
+pub fn reed_core::linalg::Mat::from_fn(usize, usize, impl core::ops::function::FnMut(usize, usize) -> f64) -> Self
+pub fn reed_core::linalg::Mat::from_vec(usize, usize, alloc::vec::Vec<f64>) -> core::result::Result<Self, reed_core::linalg::MatShapeError>
+pub fn reed_core::linalg::Mat::get(&self, usize, usize) -> f64
+pub fn reed_core::linalg::Mat::gram(&self) -> reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::matmul(&self, &reed_core::linalg::Mat) -> reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::matvec(&self, &[f64]) -> alloc::vec::Vec<f64>
+pub fn reed_core::linalg::Mat::row(&self, usize) -> &[f64]
+pub fn reed_core::linalg::Mat::row_mut(&mut self, usize) -> &mut [f64]
+pub fn reed_core::linalg::Mat::rows(&self) -> usize
+pub fn reed_core::linalg::Mat::set(&mut self, usize, usize, f64)
+pub fn reed_core::linalg::Mat::tmatvec(&self, &[f64]) -> alloc::vec::Vec<f64>
+pub fn reed_core::linalg::Mat::transpose(&self) -> reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::zeros(usize, usize) -> Self
+impl core::clone::Clone for reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::clone(&self) -> reed_core::linalg::Mat
+impl core::cmp::PartialEq for reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::eq(&self, &reed_core::linalg::Mat) -> bool
+impl core::fmt::Debug for reed_core::linalg::Mat
+pub fn reed_core::linalg::Mat::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for reed_core::linalg::Mat
+impl core::marker::Freeze for reed_core::linalg::Mat
+impl core::marker::Send for reed_core::linalg::Mat
+impl core::marker::Sync for reed_core::linalg::Mat
+impl core::marker::Unpin for reed_core::linalg::Mat
+impl core::marker::UnsafeUnpin for reed_core::linalg::Mat
+impl core::panic::unwind_safe::RefUnwindSafe for reed_core::linalg::Mat
+impl core::panic::unwind_safe::UnwindSafe for reed_core::linalg::Mat
+#[non_exhaustive] pub struct reed_core::MatShapeError
+impl reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::cols(&self) -> usize
+pub fn reed_core::linalg::MatShapeError::is_empty(&self) -> bool
+pub fn reed_core::linalg::MatShapeError::len(&self) -> usize
+pub fn reed_core::linalg::MatShapeError::rows(&self) -> usize
+impl core::clone::Clone for reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::clone(&self) -> reed_core::linalg::MatShapeError
+impl core::error::Error for reed_core::linalg::MatShapeError
+impl core::fmt::Debug for reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for reed_core::linalg::MatShapeError
+pub fn reed_core::linalg::MatShapeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for reed_core::linalg::MatShapeError
+impl core::marker::Freeze for reed_core::linalg::MatShapeError
+impl core::marker::Send for reed_core::linalg::MatShapeError
+impl core::marker::Sync for reed_core::linalg::MatShapeError
+impl core::marker::Unpin for reed_core::linalg::MatShapeError
+impl core::marker::UnsafeUnpin for reed_core::linalg::MatShapeError
+impl core::panic::unwind_safe::RefUnwindSafe for reed_core::linalg::MatShapeError
+impl core::panic::unwind_safe::UnwindSafe for reed_core::linalg::MatShapeError
 pub struct reed_core::PolicyCounters
 pub reed_core::PolicyCounters::n_half_call_as_missing: u64
 pub reed_core::PolicyCounters::n_haploid_as_half_call: u64
@@ -2872,9 +2981,11 @@ impl core::marker::Unpin for reed_core::genotype::policy::PolicyCounters
 impl core::marker::UnsafeUnpin for reed_core::genotype::policy::PolicyCounters
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::genotype::policy::PolicyCounters
 impl core::panic::unwind_safe::UnwindSafe for reed_core::genotype::policy::PolicyCounters
-pub struct reed_core::Pos0(pub u64)
+pub struct reed_core::Pos0(_)
 impl reed_core::coord::Pos0
+pub const fn reed_core::coord::Pos0::new(u64) -> Self
 pub const fn reed_core::coord::Pos0::to_pos1(self) -> reed_core::coord::Pos1
+pub const fn reed_core::coord::Pos0::value(self) -> u64
 impl core::clone::Clone for reed_core::coord::Pos0
 pub fn reed_core::coord::Pos0::clone(&self) -> reed_core::coord::Pos0
 impl core::cmp::Eq for reed_core::coord::Pos0
@@ -2903,9 +3014,12 @@ impl core::marker::Unpin for reed_core::coord::Pos0
 impl core::marker::UnsafeUnpin for reed_core::coord::Pos0
 impl core::panic::unwind_safe::RefUnwindSafe for reed_core::coord::Pos0
 impl core::panic::unwind_safe::UnwindSafe for reed_core::coord::Pos0
-pub struct reed_core::Pos1(pub u64)
+pub struct reed_core::Pos1(_)
 impl reed_core::coord::Pos1
+pub const fn reed_core::coord::Pos1::new(u64) -> Self
 pub const fn reed_core::coord::Pos1::to_pos0(self) -> reed_core::coord::Pos0
+pub const fn reed_core::coord::Pos1::to_pos0_checked(self) -> core::option::Option<reed_core::coord::Pos0>
+pub const fn reed_core::coord::Pos1::value(self) -> u64
 impl core::clone::Clone for reed_core::coord::Pos1
 pub fn reed_core::coord::Pos1::clone(&self) -> reed_core::coord::Pos1
 impl core::cmp::Eq for reed_core::coord::Pos1

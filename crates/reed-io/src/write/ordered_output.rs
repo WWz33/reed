@@ -29,7 +29,7 @@ type PendingRecord = (IndexRecord, u64);
 /// BGZF: a block's inflated payload is at most 65,536 bytes.
 fn in_block(offset: u32, what: &'static str) -> Result<u16, IoError> {
     u16::try_from(offset).map_err(|_| {
-        IoError::Io(format!(
+        IoError::Message(format!(
             "{what} ({offset}) does not fit a virtual offset's 16-bit half"
         ))
     })
@@ -97,6 +97,7 @@ impl OrderedOutput {
     /// temporary — the `create(p).adopting(a)` shape that made `finish`
     /// publish `a` while `p` never appeared (doc_v30 R11).
     #[must_use]
+    #[track_caller]
     pub fn adopting(mut self, atomic: AtomicFile) -> Self {
         assert!(
             self.atomic.is_none(),
@@ -146,13 +147,10 @@ impl OrderedOutput {
             self.writer.write_all(header)?;
             return Ok(());
         }
-        let mut deflater =
-            Deflater::new(i32::from(self.level)).map_err(|e| IoError::Io(e.to_string()))?;
+        let mut deflater = Deflater::new(i32::from(self.level))?;
         for chunk in header.chunks(BGZF_BLOCK_SIZE) {
             let mut block = Vec::with_capacity(chunk.len() / 2 + 64);
-            deflater
-                .deflate_block(chunk, &mut block)
-                .map_err(|e| IoError::Io(format!("bgzf deflate: {e}")))?;
+            deflater.deflate_block(chunk, &mut block)?;
             self.coffset += block.len() as u64;
             self.writer.write_all(&block)?;
         }

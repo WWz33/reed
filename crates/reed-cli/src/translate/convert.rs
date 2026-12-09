@@ -111,15 +111,16 @@ fn run_vcf_cli(args: ConvertCli) -> Result<(), reed::Error> {
     } else {
         crate::params::command_line()
     };
-    let request = ConvertRequest {
-        targets: vec![ConvertTarget::Vcf {
+    let request = {
+        let mut __f06_8: ConvertRequest = ConvertRequest::default();
+        __f06_8.targets = vec![ConvertTarget::Vcf {
             compressed,
             level,
             output: args.out.as_deref().and_then(crate::units::output_path),
             command_line,
             no_version: args.no_version,
-        }],
-        ..ConvertRequest::default()
+        }];
+        __f06_8
     };
 
     let budget = ThreadBudget::from_cli(args.threads, args.memory);
@@ -314,10 +315,12 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
                 fasta: args.fasta,
                 nexus: args.nexus,
             },
-            options: PhyloOptions {
-                outgroup: args.outgroup.clone(),
-                resolve_iupac: args.resolve_iupac,
-                write_used_sites: args.write_used_sites,
+            options: {
+                let mut __f06_9: PhyloOptions = PhyloOptions::default();
+                __f06_9.outgroup.clone_from(&args.outgroup);
+                __f06_9.resolve_iupac = args.resolve_iupac;
+                __f06_9.write_used_sites = args.write_used_sites;
+                __f06_9
             },
         });
     }
@@ -340,14 +343,16 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
             collapse_suffix: args.collapse_suffix.clone(),
         });
     }
-    let request = ConvertRequest {
-        targets,
-        prefix: prefix.clone(),
-        populations,
-        force_samples: args.force_samples,
-        keep_samples,
-        min_samples_locus: args.min_samples_locus,
-        seed: 0,
+    let request = {
+        let mut __f06_10: ConvertRequest = ConvertRequest::default();
+        __f06_10.targets = targets;
+        __f06_10.prefix.clone_from(&prefix);
+        __f06_10.populations = populations;
+        __f06_10.force_samples = args.force_samples;
+        __f06_10.keep_samples = keep_samples;
+        __f06_10.min_samples_locus = args.min_samples_locus;
+        __f06_10.seed = 0;
+        __f06_10
     };
 
     let budget = ThreadBudget::from_cli(args.threads, args.memory);
@@ -397,7 +402,7 @@ pub(crate) fn run_convert_cli(args: ConvertCli) -> Result<(), reed::Error> {
              msa    reference-driven alignment (vcf2msa semantics, no external aligner)\n  \
              sfs    Marth 2004; Gutenkunst 2009\n",
         );
-        reed::frontend::write_atomic(&log_path, log)?;
+        crate::atomic::write_atomic(&log_path, log)?;
         files.push(log_path);
     }
     if args.verbosity.shows_summary() {
@@ -434,7 +439,7 @@ mod tests {
     #[test]
     fn r4_empty_output_type_is_a_usage_error() {
         let err = parse_vcf_output_type("").expect_err("the empty -O must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+        assert!(err.is_usage(), "{err}");
         assert!(err.to_string().contains("invalid -O ''"), "{err}");
     }
 }

@@ -17,7 +17,8 @@ use reed_core::linalg::{Mat, dist2};
 use reed_core::rng::Rng;
 
 /// Errors from t-SNE.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum TsneError {
     /// The perplexity was below 1.0: a probability distribution's Shannon
     /// entropy is non-negative, so `perplexity = exp(H) >= 1` and no beta can
@@ -66,8 +67,14 @@ impl std::error::Error for TsneError {}
 /// converge and silently zeroed every affinity row, so the default
 /// perplexity of 30 on `n <= 31` samples returned a pure-noise embedding
 /// instead of an error.
+///
+/// # Convergence
+///
+/// Runs a fixed `cfg.n_iter` gradient-descent iterations and returns the
+/// final embedding. Convergence is not measured or reported, and reaching
+/// the iteration cap is not an error (0.7 decision D6).
 pub fn tsne(x: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
-    let n = x.rows;
+    let n = x.rows();
     let mut d2 = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
@@ -86,8 +93,14 @@ pub fn tsne(x: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
 /// # Errors
 ///
 /// [`TsneError`]; see [`tsne`].
+///
+/// # Convergence
+///
+/// Same fixed-iteration and degraded-return contract as [`tsne`]: the result
+/// is the last iterate after `cfg.n_iter` steps, with no convergence flag
+/// (0.7 decision D6).
 pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneError> {
-    let n = d2.rows;
+    let n = d2.rows();
 
     // doc_v20 S29: reject perplexities no beta can realize before running
     // the search. The binary search targets the entropy ln(perplexity), but
@@ -200,7 +213,7 @@ pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneErr
         }
     }
     if total > 0.0 {
-        for v in pj.data.iter_mut() {
+        for v in pj.as_mut_slice().iter_mut() {
             *v = (*v / total).max(1e-12);
         }
     }
@@ -274,8 +287,8 @@ pub fn tsne_from_sq_distances(d2: &Mat, cfg: &TsneConfig) -> Result<Mat, TsneErr
 /// softmax denominator produces). Verified against a central finite
 /// difference of the cost in `r8_tsne_gradient_matches_the_kl_cost`.
 fn tsne_grad(pj: &Mat, q: &Mat, sum_q: f64, y: &Mat) -> Mat {
-    let n = y.rows;
-    let dim = y.cols;
+    let n = y.rows();
+    let dim = y.cols();
     let mut grad = Mat::zeros(n, dim);
     for i in 0..n {
         for j in 0..n {
@@ -298,8 +311,8 @@ fn tsne_grad(pj: &Mat, q: &Mat, sum_q: f64, y: &Mat) -> Mat {
 /// a central finite difference of this function.
 #[cfg(test)]
 fn tsne_kl_cost(pj: &Mat, y: &Mat) -> f64 {
-    let n = y.rows;
-    let dim = y.cols;
+    let n = y.rows();
+    let dim = y.cols();
     let mut w = Mat::zeros(n, n);
     let mut sum_q = 0.0f64;
     for i in 0..n {
@@ -333,6 +346,7 @@ fn tsne_kl_cost(pj: &Mat, y: &Mat) -> f64 {
 
 /// t-SNE hyper-parameters.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct TsneConfig {
     /// Perplexity of the input affinities.
     pub perplexity: f64,
@@ -359,9 +373,15 @@ impl Default for TsneConfig {
 }
 
 /// Non-negative matrix factorization, `X ~ W H`, multiplicative updates.
+///
+/// # Convergence
+///
+/// Runs exactly `n_iter` multiplicative updates and returns the final
+/// factors. Convergence is not measured, and reaching the iteration cap is
+/// not an error (0.7 decision D6).
 pub fn nmf(x: &Mat, rank: usize, n_iter: usize, seed: u64) -> (Mat, Mat) {
-    let n = x.rows;
-    let m = x.cols;
+    let n = x.rows();
+    let m = x.cols();
     let mut rng = Rng::from_seed(seed);
     let mut w = Mat::from_fn(n, rank, |_, _| rng.next_f64() * 0.1 + 1e-6);
     let mut h = Mat::from_fn(rank, m, |_, _| rng.next_f64() * 0.1 + 1e-6);
@@ -401,7 +421,8 @@ pub fn nmf(x: &Mat, rank: usize, n_iter: usize, seed: u64) -> (Mat, Mat) {
 pub const LLE_MAX_SAMPLES: usize = 5_000;
 
 /// Why LLE refused the input.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct LleError {
     /// Samples supplied.
     pub n: usize,
@@ -432,8 +453,17 @@ fn check_lle_size(n: usize) -> Result<(), LleError> {
     Ok(())
 }
 
-/// LLE on feature vectors; panics for `n > LLE_MAX_SAMPLES` (precondition
-/// documented at [`LLE_MAX_SAMPLES`]). Use [`try_lle`] to handle it.
+/// LLE on feature vectors.
+///
+/// # Panics
+///
+/// Panics when `x.rows > LLE_MAX_SAMPLES` (`LLE_MAX_SAMPLES = 5,000`): the
+/// algorithm materializes an `n × n` distance matrix and an `n × n` M matrix
+/// and runs an `O(n³)` eigendecomposition. Use [`try_lle`] to handle the
+/// condition as [`LleError`] instead.
+///
+/// The panic message is `invariant: LLE is documented for n <= LLE_MAX_SAMPLES`.
+#[track_caller]
 pub fn lle(x: &Mat, k: usize, n_components: usize) -> Mat {
     try_lle(x, k, n_components).expect("invariant: LLE is documented for n <= LLE_MAX_SAMPLES")
 }
@@ -444,8 +474,8 @@ pub fn lle(x: &Mat, k: usize, n_components: usize) -> Mat {
 ///
 /// [`LleError`] when `x.rows > LLE_MAX_SAMPLES`.
 pub fn try_lle(x: &Mat, k: usize, n_components: usize) -> Result<Mat, LleError> {
-    check_lle_size(x.rows)?;
-    let n = x.rows;
+    check_lle_size(x.rows())?;
+    let n = x.rows();
     let mut d2 = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
@@ -460,6 +490,15 @@ pub fn try_lle(x: &Mat, k: usize, n_components: usize) -> Result<Mat, LleError> 
 /// `features` is still needed for the local Gram matrix (the reconstruction
 /// weights are defined in the feature space). Pass the standardized genotype
 /// matrix with GRM distances to get relatedness-aware neighbourhoods.
+///
+/// # Panics
+///
+/// Panics when `features.rows > LLE_MAX_SAMPLES` (`LLE_MAX_SAMPLES =
+/// 5,000`). Use [`try_lle_from_sq_distances`] to handle the condition as
+/// [`LleError`] instead.
+///
+/// The panic message is `invariant: LLE is documented for n <= LLE_MAX_SAMPLES`.
+#[track_caller]
 pub fn lle_from_sq_distances(features: &Mat, d2: &Mat, k: usize, n_components: usize) -> Mat {
     try_lle_from_sq_distances(features, d2, k, n_components)
         .expect("invariant: LLE is documented for n <= LLE_MAX_SAMPLES")
@@ -476,9 +515,9 @@ pub fn try_lle_from_sq_distances(
     k: usize,
     n_components: usize,
 ) -> Result<Mat, LleError> {
-    check_lle_size(features.rows)?;
+    check_lle_size(features.rows())?;
     let x = features;
-    let n = x.rows;
+    let n = x.rows();
     // Neighbours from the supplied distances.
     let mut nbrs = vec![vec![0usize; k]; n];
     for i in 0..n {
@@ -502,7 +541,7 @@ pub fn try_lle_from_sq_distances(
         for a in 0..k {
             for b in 0..k {
                 let mut s = 0.0;
-                for d in 0..x.cols {
+                for d in 0..x.cols() {
                     s +=
                         (x.get(i, d) - x.get(nbrs[i][a], d)) * (x.get(i, d) - x.get(nbrs[i][b], d));
                 }
@@ -561,7 +600,7 @@ pub fn try_lle_from_sq_distances(
 
 /// Solve a symmetric positive-definite system with Gaussian elimination.
 fn solve_sym(a: &Mat, b: &[f64]) -> Vec<f64> {
-    let n = a.rows;
+    let n = a.rows();
     let mut m = a.clone();
     let mut x = b.to_vec();
     for col in 0..n {
@@ -609,9 +648,15 @@ fn solve_sym(a: &Mat, b: &[f64]) -> Vec<f64> {
 }
 
 /// Probabilistic PCA by EM; missing entries (NaN) are skipped in the E step.
+///
+/// # Convergence
+///
+/// Runs exactly `n_iter` EM iterations and returns the final loading matrix.
+/// Convergence is not measured, and reaching the iteration cap is not an
+/// error (0.7 decision D6).
 pub fn ppca(x: &Mat, n_components: usize, n_iter: usize, seed: u64) -> Mat {
-    let n = x.rows;
-    let m = x.cols;
+    let n = x.rows();
+    let m = x.cols();
 
     // Column means over observed entries.
     let mut mean = vec![0.0f64; m];
@@ -769,7 +814,7 @@ mod tests {
     }
 
     fn separation(coords: &Mat, n_per: usize) -> f64 {
-        let dim = coords.cols;
+        let dim = coords.cols();
         let mut cent = vec![vec![0.0f64; dim]; 3];
         for g in 0..3 {
             for i in g * n_per..(g + 1) * n_per {
@@ -816,12 +861,12 @@ mod tests {
                 n_iter: 20,
                 ..Default::default()
             };
-            assert_eq!(
-                tsne(&x, &cfg),
-                Err(TsneError::PerplexityTooLarge {
-                    perplexity: bad,
-                    n: 4
-                }),
+            assert!(
+                matches!(
+                    tsne(&x, &cfg),
+                    Err(TsneError::PerplexityTooLarge { perplexity, n })
+                        if perplexity == bad && n == 4
+                ),
                 "perplexity {bad} with n = 4 must be rejected"
             );
         }
@@ -831,10 +876,10 @@ mod tests {
             n_iter: 20,
             ..Default::default()
         };
-        assert_eq!(
+        assert!(matches!(
             tsne(&x, &cfg),
-            Err(TsneError::PerplexityBelowOne { perplexity: 0.5 })
-        );
+            Err(TsneError::PerplexityBelowOne { perplexity }) if perplexity == 0.5
+        ));
         // Just below the ceiling stays accepted (max entropy ln 3).
         let cfg = TsneConfig {
             perplexity: 2.9,
@@ -868,7 +913,7 @@ mod tests {
             ..Default::default()
         };
         let y = tsne(&x, &cfg).expect("perplexity below the ceiling");
-        for v in y.data.iter() {
+        for v in y.data().iter() {
             assert!(v.is_finite(), "coordinate {v} not finite");
         }
         let d01 = (y.get(0, 0) - y.get(1, 0)).abs();
@@ -905,7 +950,7 @@ mod tests {
             ..Default::default()
         };
         let y = tsne(&x, &cfg).expect("converging perplexity");
-        let sum_abs: f64 = y.data.iter().map(|v| v.abs()).sum();
+        let sum_abs: f64 = y.data().iter().map(|v| v.abs()).sum();
         assert!(
             (sum_abs - 2.264348394311807e3).abs() < 1e-6,
             "converged embedding changed: sum|y| = {sum_abs:e}"
@@ -928,7 +973,7 @@ mod tests {
         d2.set(1, 2, f64::NAN);
         d2.set(2, 1, f64::NAN);
         let y = lle_from_sq_distances(&x, &d2, 2, 2);
-        for v in y.data.iter() {
+        for v in y.data().iter() {
             assert!(v.is_finite(), "coordinate {v} not finite");
         }
     }
@@ -955,10 +1000,10 @@ mod tests {
             },
         )
         .expect("genotype-scale fixture");
-        for v in y.data.iter() {
+        for v in y.data().iter() {
             assert!(v.is_finite(), "coordinate {v} not finite");
         }
-        let sum_abs: f64 = y.data.iter().map(|v| v.abs()).sum();
+        let sum_abs: f64 = y.data().iter().map(|v| v.abs()).sum();
         assert!(
             sum_abs > 1e-2,
             "embedding collapsed to the initialization scale (pure repulsion): sum|y| = {sum_abs:e}"
@@ -1021,7 +1066,7 @@ mod tests {
                 }
             }
         }
-        for v in pj.data.iter_mut() {
+        for v in pj.as_mut_slice().iter_mut() {
             *v /= total;
         }
         // Kernel and normalizer, exactly as the optimizer builds them.
@@ -1079,7 +1124,7 @@ mod tests {
             "relative reconstruction error {}",
             err / base
         );
-        for v in w.data.iter().chain(h.data.iter()) {
+        for v in w.data().iter().chain(h.data().iter()) {
             assert!(*v >= 0.0);
         }
     }
@@ -1096,8 +1141,8 @@ mod tests {
     fn ppca_handles_missing_values() {
         let mut x = blobs(10);
         // Punch holes in 20% of the entries.
-        for i in 0..x.rows {
-            for j in 0..x.cols {
+        for i in 0..x.rows() {
+            for j in 0..x.cols() {
                 if (i * 7 + j * 13) % 5 == 0 {
                     x.set(i, j, f64::NAN);
                 }
@@ -1120,10 +1165,24 @@ mod tests {
         // The boundary itself is accepted (checked before the distance
         // matrix, so the tiny feature width keeps this cheap).
         let ok = Mat::zeros(LLE_MAX_SAMPLES, 1);
-        assert_eq!(
-            check_lle_size(ok.rows),
-            Ok(()),
+        assert!(
+            check_lle_size(ok.rows()).is_ok(),
             "the documented maximum is inclusive"
         );
+    }
+
+    #[test]
+    #[should_panic(expected = "invariant: LLE is documented for n <= LLE_MAX_SAMPLES")]
+    fn lle_panics_above_max_samples() {
+        let x = Mat::zeros(LLE_MAX_SAMPLES + 1, 1);
+        let _ = lle(&x, 1, 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "invariant: LLE is documented for n <= LLE_MAX_SAMPLES")]
+    fn lle_from_sq_distances_panics_above_max_samples() {
+        let features = Mat::zeros(LLE_MAX_SAMPLES + 1, 1);
+        let d2 = Mat::zeros(1, 1);
+        let _ = lle_from_sq_distances(&features, &d2, 1, 1);
     }
 }

@@ -29,7 +29,37 @@ const STALE_SPILL_SECS: u64 = 60;
 /// action (doc_v30 R10): it runs once, before the first spill is created in a
 /// directory, and never again — a per-create walk of `/tmp` would cost more
 /// than the leaks it prevents.
+///
+/// # Global-lock exemption (doc_v0.7 F-19)
+///
+/// The "already swept" set is process-wide by design: the alternative is a
+/// per-directory state owner that every spill caller must thread through, and
+/// a second startup sweep in the same process would only re-walk `/tmp`.
+///
+/// * **Scope**: held only for the membership check plus one `Vec` push. The
+///   directory walk ([`sweep_spill_dir`]) runs *outside* the lock; concurrent
+///   sweeps of one directory are harmless because removal is idempotent.
+/// * **Lifetime**: one `Vec<PathBuf>` per process, entries are directory
+///   paths and never removed.
+/// * **Poisoning**: a panicking sweep must not turn later startups into
+///   silent no-ops (the old `let Ok(..) else { return }` did). Acquisitions
+///   recover with [`std::sync::PoisonError::into_inner`]; the set is still a
+///   valid `Vec` after unwinding.
 static SWEPT_DIRS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+/// Locks `mutex`, recovering the guard from poisoning instead of skipping
+/// the work (doc_v0.7 F-19). The mutated values here (a `Vec` push/check)
+/// are consistent after unwinding, so the recovered data is usable.
+fn lock_recovering<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Locks [`SWEPT_DIRS`] through [`lock_recovering`].
+fn lock_swept_dirs() -> std::sync::MutexGuard<'static, Vec<PathBuf>> {
+    lock_recovering(&SWEPT_DIRS)
+}
 
 /// Where a spill's candidate names come from.
 ///
@@ -212,9 +242,7 @@ fn sweep_spill_dir(dir: &Path, live: &[PathBuf]) {
 /// The startup sweep: once per directory, before the first spill there.
 fn sweep_stale_spills(dir: &Path) {
     {
-        let Ok(mut swept) = SWEPT_DIRS.lock() else {
-            return;
-        };
+        let mut swept = lock_swept_dirs();
         if swept.iter().any(|d| d == dir) {
             return;
         }
@@ -320,6 +348,33 @@ mod tests {
 
     fn live_contains(path: &Path) -> bool {
         reed_io::write::atomic::live_temp_paths().contains(&path.to_path_buf())
+    }
+
+    /// doc_v0.7 F-19: a poisoned swept-directory set is recovered, so later
+    /// startups still sweep instead of silently returning. A local mutex
+    /// stands in for the process-wide one (a poisoned global would affect
+    /// every other test in the binary).
+    #[test]
+    fn poisoned_swept_set_is_recovered_not_skipped() {
+        let swept = Mutex::new(vec![PathBuf::from("already-swept")]);
+        let poison = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _guard = swept.lock().expect("invariant: first lock");
+            panic!("invariant: poison the local swept set");
+        }));
+        assert!(poison.is_err(), "the panic must poison the mutex");
+        assert!(swept.is_poisoned());
+
+        {
+            let mut dirs = lock_recovering(&swept);
+            assert_eq!(dirs.as_slice(), &[PathBuf::from("already-swept")]);
+            dirs.push(PathBuf::from("swept-anyway"));
+        }
+        assert!(swept.is_poisoned());
+        assert_eq!(
+            lock_recovering(&swept).len(),
+            2,
+            "recovery keeps the set, it does not reset it"
+        );
     }
 
     /// SEC-1: a pre-created file at the next name must not be truncated.

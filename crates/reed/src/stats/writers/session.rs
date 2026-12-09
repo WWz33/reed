@@ -17,7 +17,8 @@ use crate::stats::{InvariantMode, WindowLayoutOptions, WindowRow};
 
 /// Output-session metadata that only the CLI supplies. Library requests
 /// leave it unset and keep their full `WindowRow` accumulators instead.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct WindowOutputConfig {
     /// `-o PREFIX` for the window-layout files.
     pub prefix: PathBuf,

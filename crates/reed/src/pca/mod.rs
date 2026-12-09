@@ -249,6 +249,7 @@ pub fn read_genotype_matrix(
 
 /// Request for [`run_pca`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct PcaRequest {
     /// Number of principal components.
     pub pcs: usize,
@@ -278,7 +279,8 @@ impl Default for PcaRequest {
 }
 
 /// Report of one PCA run.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct PcaReport {
     /// Samples used.
     pub n_samples: usize,
@@ -372,7 +374,7 @@ pub fn run_pca_opened(
         None => (0..n_samples).collect(),
     };
     let n_kept = kept_indices.len();
-    let n_sites = x.cols;
+    let n_sites = x.cols();
 
     let started = std::time::Instant::now();
     let c = solve(&x, request.pcs, stand, missing, solver, budget)?;
@@ -439,11 +441,11 @@ pub(crate) fn solve(
     solver: PcaSolver,
     budget: &ThreadBudget,
 ) -> Result<Components, crate::Error> {
-    let n = x.rows;
+    let n = x.rows();
     // One rule for the pre-read gate, this solve, and dapc (doc_v21 M11).
     // The authoritative decision: the site count is known here, so `auto`
     // is judged on the full dense peak (doc_v26 V26-20).
-    let chosen = chosen_solver(solver, n, Some(x.cols), budget);
+    let chosen = chosen_solver(solver, n, Some(x.cols()), budget);
     // The stream solver has no pairwise-complete estimator: it mean-imputes
     // through `standardize`. Refuse the combination instead of downgrading
     // the policy silently (doc_v20 R10).
@@ -468,13 +470,11 @@ pub(crate) fn solve(
 
     if chosen == "stream" {
         let st = reed_reduce::pca::standardize(x, stand.lower());
-        let cfg = StreamConfig {
-            k,
-            tol: 1e-10,
-            max_cycles: 200,
-            parallel: par,
-            ..Default::default()
-        };
+        let mut cfg = StreamConfig::default();
+        cfg.k = k;
+        cfg.tol = 1e-10;
+        cfg.max_cycles = 200;
+        cfg.parallel = par;
         let r = lanczos_top_k(&st.w, &cfg);
         if r.max_residual > cfg.tol {
             tracing::warn!(
@@ -489,12 +489,12 @@ pub(crate) fn solve(
         // is the eigenvalue sum, so the normalisation is still the whole
         // spectrum rather than the retained part.
         let mut tr = 0.0;
-        for i in 0..st.w.rows {
+        for i in 0..st.w.rows() {
             for v in st.w.row(i) {
                 tr += v * v;
             }
         }
-        let total = tr / st.w.cols as f64;
+        let total = tr / st.w.cols() as f64;
         let pve = r
             .values
             .iter()
@@ -767,7 +767,7 @@ mod tests {
         let Err(e) = run_pca(Some(&input), &request, &crate::RunContext::idle(&budget)) else {
             panic!("an out-of-domain GT allele must fail the run (doc_v25 V25-01)")
         };
-        assert_eq!(e.kind(), crate::ErrorKind::Runtime, "{e}");
+        assert!(e.is_runtime(), "{e}");
         assert!(
             e.to_string().contains("exceeds ALT count 1"),
             "unexpected error: {e}"
@@ -860,7 +860,7 @@ mod tests {
                 report.solver
             ),
             Err(e) => {
-                assert_eq!(e.kind(), crate::ErrorKind::Usage, "{e}");
+                assert!(e.is_usage(), "{e}");
                 let msg = e.to_string();
                 assert!(
                     msg.contains("--solver dense"),
@@ -899,7 +899,7 @@ mod tests {
                 report.solver
             ),
             Err(e) => {
-                assert_eq!(e.kind(), crate::ErrorKind::Usage, "{e}");
+                assert!(e.is_usage(), "{e}");
                 assert!(
                     e.to_string().contains("--memory"),
                     "advice must offer raising the memory budget: {e}"
@@ -938,7 +938,7 @@ mod tests {
                 report.n_sites
             ),
             Err(e) => {
-                assert_eq!(e.kind(), crate::ErrorKind::Usage, "{e}");
+                assert!(e.is_usage(), "{e}");
                 let msg = e.to_string();
                 assert!(
                     msg.contains("--indep-pairwise"),

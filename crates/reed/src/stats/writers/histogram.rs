@@ -211,6 +211,7 @@ impl HistAcc {
 
 /// One metric's merged output, ready to render.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct HistOut {
     /// The metric (request order).
     pub metric: HistMetric,
@@ -230,8 +231,22 @@ pub struct HistOut {
     pub n_missing: u64,
 }
 
+impl Default for HistOut {
+    fn default() -> Self {
+        Self {
+            metric: HistMetric::Qual,
+            int_bins: Vec::new(),
+            overflow: None,
+            stats: None,
+            float_bins: Vec::new(),
+            n_missing: 0,
+        }
+    }
+}
+
 /// Exact summary statistics of an integer histogram.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
+#[non_exhaustive]
 pub struct HistStats {
     /// Arithmetic mean.
     pub mean: f64,

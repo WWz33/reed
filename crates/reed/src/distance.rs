@@ -26,6 +26,7 @@ use crate::pca::{MatrixUse, read_genotype_matrix};
 
 /// Request for [`run_distance`].
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct DistanceRequest {
     /// Which matrix or per-pair table to compute.
     pub kind: DistanceKind,
@@ -83,7 +84,8 @@ impl Default for DistanceRequest {
 }
 
 /// Report of one distance run.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct DistanceReport {
     /// Samples in the matrix.
     pub n_samples: usize,
@@ -145,19 +147,18 @@ pub fn run_distance_opened(
         ctx,
         MatrixUse::Plain,
     )?;
-    if x.rows == 0 || x.cols == 0 {
+    if x.rows() == 0 || x.cols() == 0 {
         return Err(Error::usage("no biallelic sites with a diploid GT"));
     }
     let st = standardize(&x, request.stand.distance());
 
-    let discordance_opts = DiscordanceOptions {
-        mode: if request.mismatch_count {
-            DiscordanceMode::Count
-        } else {
-            DiscordanceMode::Probability
-        },
-        error_probability: request.error_probability,
+    let mut discordance_opts = DiscordanceOptions::default();
+    discordance_opts.mode = if request.mismatch_count {
+        DiscordanceMode::Count
+    } else {
+        DiscordanceMode::Probability
     };
+    discordance_opts.error_probability = request.error_probability;
     let (mut result, aux) = pool.install(|| match request.kind {
         DistanceKind::AlleleCountDistance => {
             (allele_ct_distance(&st, &DistanceOptions::default()), None)
@@ -177,10 +178,9 @@ pub fn run_distance_opened(
             (m, None)
         }
         DistanceKind::PiHat => {
-            let opts = PiHatOptions {
-                unbounded: request.unbounded,
-                nudge: request.nudge,
-            };
+            let mut opts = PiHatOptions::default();
+            opts.unbounded = request.unbounded;
+            opts.nudge = request.nudge;
             let (m, _res) = pi_hat(&st, &opts);
             (m, None)
         }
@@ -252,11 +252,10 @@ pub fn run_distance_opened(
                 }
                 out
             };
-            let cfg = reed_graph::BootstrapConfig {
-                replicates: reps,
-                seed: request.bootstrap_seed,
-                cutoff: request.bootstrap_cutoff,
-            };
+            let mut cfg = reed_graph::BootstrapConfig::default();
+            cfg.replicates = reps;
+            cfg.seed = request.bootstrap_seed;
+            cfg.cutoff = request.bootstrap_cutoff;
             let report = pool
                 .install(|| reed_graph::support(&tree, &x, method.lower(), dist_fn, &cfg))
                 .map_err(graph_error)?;
@@ -281,8 +280,8 @@ pub fn run_distance_opened(
         write_atomic(&path, nwk)?;
         files.push(path);
         return Ok(DistanceReport {
-            n_samples: x.rows,
-            n_sites: x.cols,
+            n_samples: x.rows(),
+            n_sites: x.cols(),
             kind: request.kind,
             format: request.format,
             files,
@@ -321,8 +320,8 @@ pub fn run_distance_opened(
     }
 
     Ok(DistanceReport {
-        n_samples: x.rows,
-        n_sites: x.cols,
+        n_samples: x.rows(),
+        n_sites: x.cols(),
         kind: request.kind,
         format: request.format,
         files,
@@ -496,7 +495,6 @@ fn write_table_to<W: std::io::Write>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::error::ErrorKind;
 
     #[test]
     fn graph_failures_split_into_usage_and_runtime() {
@@ -506,7 +504,7 @@ mod tests {
             GraphError::NotSquare { rows: 2, cols: 3 },
         ];
         for err in usage {
-            assert_eq!(graph_error(err.clone()).kind(), ErrorKind::Usage, "{err}");
+            assert!(graph_error(err.clone()).is_usage(), "{err}");
         }
         let runtime = [
             GraphError::NonFiniteDistance { row: 0, col: 1 },
@@ -516,7 +514,7 @@ mod tests {
             GraphError::TreeTooDeep { depth: 10_001 },
         ];
         for err in runtime {
-            assert_eq!(graph_error(err.clone()).kind(), ErrorKind::Runtime, "{err}");
+            assert!(graph_error(err.clone()).is_runtime(), "{err}");
         }
     }
 
@@ -529,6 +527,6 @@ mod tests {
             ..DistanceRequest::default()
         };
         let err = validate(&request).expect_err("format must be rejected");
-        assert_eq!(err.kind(), ErrorKind::Usage);
+        assert!(err.is_usage());
     }
 }

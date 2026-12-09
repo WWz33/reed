@@ -133,6 +133,7 @@ impl Rng {
     ///
     /// Panics when `n == 0`: there is no value to return, and silently
     /// returning 0 would hide a caller bug.
+    #[track_caller]
     pub fn below(&mut self, n: usize) -> usize {
         assert!(n > 0, "invariant: below() needs a non-empty range");
         let n = n as u64;
@@ -166,6 +167,7 @@ impl Rng {
     /// # Panics
     ///
     /// Panics when `k > n`: the request is unsatisfiable.
+    #[track_caller]
     pub fn sample_n(&mut self, n: usize, k: usize) -> Vec<usize> {
         assert!(k <= n, "invariant: cannot draw {k} distinct of {n}");
         if k == 0 {
@@ -213,6 +215,7 @@ impl Rng {
     ///
     /// Panics when `weights` is empty, when any weight is negative or `NaN`,
     /// or when the total is not a positive finite number.
+    #[track_caller]
     pub fn multinomial(&mut self, k: usize, weights: &[f64]) -> Vec<usize> {
         assert!(
             !weights.is_empty(),

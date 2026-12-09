@@ -618,6 +618,7 @@ impl SiteMatrix {
     /// # Panics
     ///
     /// Panics if `i >= n_sites()`.
+    #[track_caller]
     pub fn planes(&self, i: usize) -> [&[u64]; 4] {
         let b = self.block_of(i);
         let row = self.stride();

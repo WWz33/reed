@@ -924,8 +924,8 @@ impl StatsSink {
                     cur.span_end = cur.last_pos0.saturating_add(1);
                 }
                 for (idx, interval) in intervals.iter().enumerate() {
-                    let start0 = interval.start.0;
-                    let end0 = interval.end.0;
+                    let start0 = interval.start().value();
+                    let end0 = interval.end().value();
                     // The span covers every region even when the row is
                     // dropped by `--levels` (doc_v7 D7-13).
                     cur.span_end = cur.span_end.max(end0);
@@ -980,7 +980,10 @@ impl StatsSink {
                     .copied()
                     .unwrap_or(cur.span_end);
                 regions.get(&cur.name).map_or(0, |set| {
-                    set.accessible_bp(Interval0::new(Pos0(0), Pos0(end)))
+                    set.accessible_bp(
+                        Interval0::new(Pos0::new(0), Pos0::new(end))
+                            .expect("invariant: denominator span is ordered"),
+                    )
                 })
             }
             GridMode::Bp { .. } | GridMode::None => {

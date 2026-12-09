@@ -65,7 +65,7 @@ fn main() {
     let path = &args[1];
     let k: usize = args[2].parse().unwrap();
     let x = read_matrix(path);
-    println!("matrix {} x {}, k={}", x.rows, x.cols, k);
+    println!("matrix {} x {}, k={}", x.rows(), x.cols(), k);
     println!("backend: {}", reed_reduce::COMPILED_BACKEND.name());
 
     for stand in [Stand::Binom2, Stand::Binom] {
@@ -97,12 +97,10 @@ fn main() {
 
     // Stream path on the default convention.
     let st = standardize(&x, Stand::Binom2);
-    let cfg = StreamConfig {
-        k,
-        tol: 1e-10,
-        max_cycles: 200,
-        ..Default::default()
-    };
+    let mut cfg = StreamConfig::default();
+    cfg.k = k;
+    cfg.tol = 1e-10;
+    cfg.max_cycles = 200;
     let t = Instant::now();
     let s = lanczos_top_k(&st.w, &cfg);
     println!(
@@ -123,8 +121,8 @@ fn main() {
     // GRM pair counts (the pairwise-complete denominator).
     let g = Grm::pairwise(&x);
     if let Some(counts) = g.n_pairs {
-        let min = counts.data.iter().cloned().fold(f64::INFINITY, f64::min);
-        let max = counts.data.iter().cloned().fold(0.0f64, f64::max);
+        let min = counts.data().iter().cloned().fold(f64::INFINITY, f64::min);
+        let max = counts.data().iter().cloned().fold(0.0f64, f64::max);
         println!("pairwise counts: min {min}, max {max}, m = {}", g.m);
     }
 }

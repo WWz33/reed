@@ -79,7 +79,8 @@ impl ConvertCounters {
 }
 
 /// The run's output description: the files written and the counters.
-#[derive(Debug)]
+#[derive(Debug, Default)]
+#[non_exhaustive]
 pub struct ConvertReport {
     /// Every file written, in write order.
     pub files: Vec<PathBuf>,

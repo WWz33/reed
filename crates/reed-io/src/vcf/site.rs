@@ -115,6 +115,8 @@ impl<'a> SiteView<'a> {
         let mut site = Self::parse(line)?;
         let Some(contig) = contigs.id_of(site.contig_name) else {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.locus(),
                 reason: "contig is not declared in the header".to_string(),
             });

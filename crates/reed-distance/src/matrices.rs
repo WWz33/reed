@@ -6,15 +6,32 @@
 //! without re-checking it against the reference: the whole point of this
 //! module is bit-comparable output.
 //!
-//! Parallelism (doc_v20 R13): each estimator fans its outer sample loop out
-//! over rayon — one task per matrix row, rows collected in index order and
-//! scattered serially. No float is ever reduced across threads and every
-//! `(i,j)` entry keeps exactly its serial arithmetic, so the output is
-//! bit-identical at any pool size (locked by
-//! `r13_estimator_results_thread_invariant`). The estimators run on
-//! whatever pool is ambient: the rayon global pool by default, or the
-//! caller's scoped pool when invoked inside one (e.g. a budget-sized
-//! `rayon::ThreadPool::install`).
+//! Parallelism (doc_v20 R13, doc_v0.7 F-15): each estimator fans its outer
+//! sample loop out over rayon — one task per matrix row, rows collected in
+//! index order and scattered serially. No float is ever reduced across
+//! threads and every `(i,j)` entry keeps exactly its serial arithmetic, so
+//! the output is bit-identical at any pool size (locked by
+//! `r13_estimator_results_thread_invariant`).
+//!
+//! # Ambient rayon contract
+//!
+//! The estimators always run on the rayon pool that is ambient at call time;
+//! they never build a pool and never read a thread count:
+//!
+//! * A **direct consumer** of `reed-distance` is responsible for the bound.
+//!   Called outside any scoped pool, `into_par_iter` uses the process-global
+//!   pool (rayon's default). To run with a specific budget, call the
+//!   estimator inside `rayon::ThreadPool::install` on a pool the consumer
+//!   built (`ThreadPoolBuilder::num_threads`), including a one-thread pool
+//!   for a serial build. There is deliberately no `*_with_pool` variant in
+//!   0.7; the ambient contract keeps the estimator signatures unchanged.
+//! * The **`reed` facade** never relies on the global pool: it builds a pool
+//!   sized by the run's `ThreadBudget` and calls these estimators inside
+//!   `install` (`crates/reed/src/distance.rs`), so `--threads` applies to
+//!   distance work.
+//!
+//! Both paths produce bit-identical matrices for the same input; only the
+//! wall-clock time changes.
 
 use rayon::prelude::*;
 
@@ -131,6 +148,7 @@ impl MatrixResult {
 
 /// Options shared by the distance-family estimators.
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct DistanceOptions {
     /// Apply plink's HWE-weighted missing correction (default `true`).
     ///
@@ -439,6 +457,7 @@ pub fn king(st: &Standardized) -> (MatrixResult, Vec<KingCounts>) {
 
 /// Options for the PI_HAT estimator.
 #[derive(Clone, Copy, Debug, Default)]
+#[non_exhaustive]
 pub struct PiHatOptions {
     /// Skip the \[0,1\] clipping (plink `unbounded`).
     pub unbounded: bool,
@@ -757,6 +776,7 @@ pub fn phi(st: &Standardized) -> (MatrixResult, AuxCounts) {
 
 /// Options for the Yang Ajk estimator.
 #[derive(Clone, Copy, Debug, Default)]
+#[non_exhaustive]
 pub struct AjkOptions {
     /// Write the diagonal as `1 + ...` (vcftools does).
     pub diagonal: bool,
@@ -847,6 +867,7 @@ pub enum DiscordanceMode {
 
 /// Options for the discordance estimator.
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct DiscordanceOptions {
     /// Which gtcheck score to report.
     pub mode: DiscordanceMode,
@@ -1512,6 +1533,45 @@ mod tests {
         }
     }
 
+    /// Serial reference for [`grm`]: the same per-entry arithmetic, computed
+    /// without rayon. Pins "one-thread pool == serial" (doc_v0.7 F-15).
+    fn serial_grm(
+        st: &Standardized,
+        missing: MissingPolicy,
+        variance_standardize: bool,
+    ) -> Vec<f64> {
+        let n = st.n_samples();
+        let m = st.n_sites;
+        let mut out = vec![0.0f64; n * n];
+        for i in 0..n {
+            for j in 0..=i {
+                let mut acc = 0.0f64;
+                let mut both = 0_usize;
+                for s in 0..m {
+                    if !(st.is_called(i, s) && st.is_called(j, s)) {
+                        continue;
+                    }
+                    both += 1;
+                    let vi = st.w.get(i, s);
+                    let vj = st.w.get(j, s);
+                    acc += if variance_standardize {
+                        vi * vj
+                    } else {
+                        vi * vj * st.sd[s] * st.sd[s]
+                    };
+                }
+                let denom = match missing {
+                    MissingPolicy::MeanImpute => m as f64,
+                    MissingPolicy::Pairwise => both as f64,
+                };
+                let v = if denom > 0.0 { acc / denom } else { 0.0 };
+                out[i * n + j] = v;
+                out[j * n + i] = v;
+            }
+        }
+        out
+    }
+
     #[test]
     fn r13_estimator_results_thread_invariant() {
         // doc_v20 R13: the estimator pair loops are row-parallel. Every
@@ -1543,8 +1603,11 @@ mod tests {
             }
         };
 
+        let serial = serial_grm(&st, MissingPolicy::Pairwise, true);
         let g1 = one.install(|| grm(&st, MissingPolicy::Pairwise, true));
         let g4 = four.install(|| grm(&st, MissingPolicy::Pairwise, true));
+        bits(&g1.values, &serial, "grm: 1-thread pool vs serial");
+        bits(&g4.values, &serial, "grm: 4-thread pool vs serial");
         bits(&g1.values, &g4.values, "grm");
 
         let d1 = one.install(|| allele_ct_distance(&st, &DistanceOptions::default()));

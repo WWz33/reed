@@ -23,6 +23,7 @@ const MIN_K_DIST_SCALE: f64 = 1e-3;
 
 /// UMAP hyper-parameters with the umap-learn defaults.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct UmapConfig {
     /// Nearest neighbours per point.
     pub n_neighbors: usize,
@@ -73,8 +74,8 @@ use reed_core::rng::Rng;
 
 /// `smooth_knn_dist` (umap_.py:153): returns (sigmas, rhos).
 fn smooth_knn_dist(knn_dists: &Mat, k: f64, local_connectivity: f64) -> (Vec<f64>, Vec<f64>) {
-    let n = knn_dists.rows;
-    let n_neighbors = knn_dists.cols;
+    let n = knn_dists.rows();
+    let n_neighbors = knn_dists.cols();
     let target = k.log2();
     let mut rho = vec![0.0f64; n];
     let mut result = vec![0.0f64; n];
@@ -177,7 +178,7 @@ pub struct FuzzyGraph {
 
 /// Build the fuzzy graph from data.
 pub fn fuzzy_simplicial_set(x: &Mat, cfg: &UmapConfig) -> FuzzyGraph {
-    let n = x.rows;
+    let n = x.rows();
     let mut d = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
@@ -192,7 +193,7 @@ pub fn fuzzy_simplicial_set(x: &Mat, cfg: &UmapConfig) -> FuzzyGraph {
 /// This is the GRM entry point: `grm_distances(&grm)` feeds relatedness-aware
 /// neighbourhoods into the same fuzzy-set + SGD machinery.
 pub fn fuzzy_simplicial_set_from_distances(d: &Mat, cfg: &UmapConfig) -> FuzzyGraph {
-    let n = d.rows;
+    let n = d.rows();
     let k = cfg.n_neighbors.min(n - 1);
 
     // Exact kNN (the prototype does not implement NN-descent).
@@ -341,7 +342,7 @@ pub fn find_ab_params(spread: f64, min_dist: f64) -> (f64, f64) {
 /// Spectral initialization: the top eigenvectors of the normalized Laplacian
 /// of the fuzzy graph (`umap/spectral.py`).
 fn spectral_init(g: &Mat, dim: usize, rng: &mut Rng) -> Mat {
-    let n = g.rows;
+    let n = g.rows();
     let mut deg = vec![0.0f64; n];
     for i in 0..n {
         deg[i] = (0..n).map(|j| g.get(i, j)).sum();
@@ -373,17 +374,17 @@ fn spectral_init(g: &Mat, dim: usize, rng: &mut Rng) -> Mat {
     }
     // Scale to a spread comparable to the data, as umap does.
     let mut max_abs: f64 = 0.0;
-    for v in coords.data.iter() {
+    for v in coords.data().iter() {
         max_abs = max_abs.max(v.abs());
     }
     if max_abs > 0.0 {
         let scale = 10.0 / max_abs;
-        for v in coords.data.iter_mut() {
+        for v in coords.as_mut_slice().iter_mut() {
             *v *= scale;
         }
     }
     // Tiny jitter breaks the symmetry of degenerate spectra.
-    for v in coords.data.iter_mut() {
+    for v in coords.as_mut_slice().iter_mut() {
         *v += 1e-4 * (rng.next_f64() - 0.5);
     }
     coords
@@ -400,8 +401,14 @@ fn sgd_alpha(initial_alpha: f64, epoch: usize, n_epochs: usize) -> f64 {
 }
 
 /// UMAP embedding.
+///
+/// # Convergence
+///
+/// Runs exactly `cfg.n_epochs` SGD epochs and returns the final layout.
+/// Convergence is not measured or reported, and reaching the epoch cap is
+/// not an error (0.7 decision D6).
 pub fn umap(x: &Mat, cfg: &UmapConfig) -> Mat {
-    let n = x.rows;
+    let n = x.rows();
     let mut d = Mat::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
@@ -412,8 +419,14 @@ pub fn umap(x: &Mat, cfg: &UmapConfig) -> Mat {
 }
 
 /// UMAP on a precomputed distance matrix (the GRM entry point).
+///
+/// # Convergence
+///
+/// Same fixed-epoch and degraded-return contract as [`umap`]: the result is
+/// the final layout after `cfg.n_epochs` epochs, with no convergence flag
+/// (0.7 decision D6).
 pub fn umap_from_distances(d: &Mat, cfg: &UmapConfig) -> Mat {
-    let n = d.rows;
+    let n = d.rows();
     let g = fuzzy_simplicial_set_from_distances(d, cfg);
     let (a, b) = find_ab_params(cfg.spread, cfg.min_dist);
     let mut rng = Rng::from_seed(cfg.seed);
@@ -434,7 +447,7 @@ pub fn umap_from_distances(d: &Mat, cfg: &UmapConfig) -> Mat {
 
     // Epoch scheduling (umap's epochs_per_sample / epochs_per_negative_sample).
     let mut epochs_per_sample = vec![0.0f64; n_edges];
-    let max_weight = g.weights.data.iter().fold(0.0f64, |acc, &v| acc.max(v));
+    let max_weight = g.weights.data().iter().fold(0.0f64, |acc, &v| acc.max(v));
     for e in 0..n_edges {
         let w = g.weights.get(head[e], tail[e]);
         epochs_per_sample[e] = if max_weight > 0.0 {
@@ -561,8 +574,8 @@ mod tests {
             ..Default::default()
         };
         let g = fuzzy_simplicial_set(&x, &cfg);
-        for i in 0..g.weights.rows {
-            for j in 0..g.weights.cols {
+        for i in 0..g.weights.rows() {
+            for j in 0..g.weights.cols() {
                 let v = g.weights.get(i, j);
                 assert!((0.0..=1.0).contains(&v), "weight {v} out of range");
                 assert!((v - g.weights.get(j, i)).abs() < 1e-12);
@@ -641,7 +654,7 @@ mod tests {
         // sorts last and never enters the k = 2 window of row 0.
         assert_eq!(g.knn_indices[0][1], 1);
         assert_eq!(g.knn_indices[0][2], 2);
-        for v in g.weights.data.iter() {
+        for v in g.weights.data().iter() {
             assert!(v.is_finite(), "weight {v} not finite");
         }
     }
@@ -656,7 +669,7 @@ mod tests {
         let g = fuzzy_simplicial_set(&x, &cfg);
         // For each point, sum of exp(-(d-rho)/sigma) over neighbours should be
         // close to log2(k).
-        let n = x.rows;
+        let n = x.rows();
         let k = cfg.n_neighbors;
         let (sigmas, rhos) = smooth_knn_dist(&g.knn_dists, k as f64, 1.0);
         for i in 0..n {

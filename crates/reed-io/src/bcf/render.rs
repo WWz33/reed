@@ -82,7 +82,7 @@ pub fn render_site_part(
                 "BCF position is below the telomere sentinel (-1)",
             )
         })?
-        .0;
+        .value();
     // The error locus stays borrowed (A6-11): the tuple's `LocusSource` impl
     // builds a `Locus` only when an error actually carries it.
     let locus = (contig_name, pos1);
@@ -191,7 +191,7 @@ pub fn render_sample_part(
         dict.contig(chrom).unwrap_or(b"<bcf>"),
         // The site part has already validated the position; a malformed
         // sentinel only makes this diagnostic number 0 (doc_v30 R03).
-        super::record::pos1_from_pos0(pos0).map_or(0, |pos1| pos1.0),
+        super::record::pos1_from_pos0(pos0).map_or(0, |pos1| pos1.value()),
     );
     // A sites-only BCF (no FORMAT keys, no samples) has no FORMAT/sample
     // region at all: htslib renders 8 columns, so opening the FORMAT field
@@ -291,6 +291,8 @@ pub fn render_site_line(
 /// when the error actually carries it).
 fn bad(locus: impl LocusSource, reason: &'static str) -> IoError {
     IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: locus.error_locus(),
         reason: reason.to_string(),
     }

@@ -162,6 +162,7 @@ pub fn window_kinds(
 /// aggregates everything — all three are plain accumulator merges, so PBS
 /// stays re-aggregable (its accumulator keeps per-pair num/den).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Levels {
     /// One row per window (the default).
     pub window: bool,
@@ -237,13 +238,25 @@ pub enum InvariantMode {
 /// Window-layout output (02-cli.md §5.4): π/dxy files with the
 /// integer audit columns.
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct WindowLayoutOptions {
     /// Invariant-site policy.
     pub invariant: InvariantMode,
 }
 
+impl Default for WindowLayoutOptions {
+    /// The reference all-sites policy is the default; the CLI overrides it
+    /// for `--variant-only`/`--bypass-invariant-check`.
+    fn default() -> Self {
+        Self {
+            invariant: InvariantMode::Require,
+        }
+    }
+}
+
 /// One window's row, structured for the writers.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct WindowRow {
     /// Contig name.
     pub contig: String,
@@ -313,6 +326,7 @@ impl Populations {
 
 /// One `run_popgen` request: statistics, group assignment, window grid.
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct PopgenRequest {
     /// Statistics to compute, in output-column order.
     pub kinds: Vec<StatKind>,
@@ -379,6 +393,7 @@ pub struct PopgenRequest {
 
 /// An LD request (docs/rounds/v5/05-algorithms.md §3.4).
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct LdRequest {
     /// `--ld-decay MAX_BP`: pairwise r² within this span, binned by
     /// `decay_bin_bp`. `None` = no decay table.
@@ -397,6 +412,17 @@ pub struct LdRequest {
     pub pairs_path: Option<std::path::PathBuf>,
 }
 
+impl Default for LdRequest {
+    fn default() -> Self {
+        Self {
+            decay_max_bp: None,
+            decay_bin_bp: 1000,
+            pairs: false,
+            pairs_path: None,
+        }
+    }
+}
+
 /// One decay bin: `(bin_start_bp, bin_end_bp, n_pairs, mean_r2)`.
 pub type DecayBin = (u64, u64, u64, Option<f64>);
 
@@ -407,6 +433,7 @@ pub type DecayBin = (u64, u64, u64, Option<f64>);
 /// `.ld.decay` writes the cohort under `pop = all` and then, when more than
 /// one population is named, one block per population.
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct LdReport {
     /// The cohort's decay bins.
     pub decay: Vec<DecayBin>,
@@ -474,7 +501,8 @@ pub(super) struct LdPartial {
 /// §3.1): one genome-wide spectrum per population; with two or more groups
 /// the pairwise joint (2D) spectra are written alongside (cli.md §7.2,
 /// easySFS `dadi_twoD_sfs_combinations`).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct SfsRequest {
     /// Projection size in chromosomes, one entry per group (the CLI
     /// broadcasts a single `--proj` value to every group).
@@ -484,7 +512,8 @@ pub struct SfsRequest {
 }
 
 /// The spectra an [`SfsRequest`] produced.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct SfsReport {
     /// Per group: ξ_k for k = 0..=n (folded: 0..=n/2).
     pub spectra: Vec<Vec<f64>>,
@@ -502,7 +531,8 @@ pub struct SfsReport {
 }
 
 /// The pairwise joint spectra an [`SfsRequest`] with `joint` produced.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct JointSfsReport {
     /// Per pair: the two group indices `(g1, g2)`, input order.
     pub pairs: Vec<(usize, usize)>,
@@ -602,6 +632,7 @@ impl FStatTest {
 /// A Patterson f-statistics request: the tests plus the block-jackknife
 /// block size in bp (default 5M).
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FStatsRequest {
     /// Tests, in output order.
     pub tests: Vec<FStatTest>,
@@ -609,8 +640,18 @@ pub struct FStatsRequest {
     pub block_bp: u64,
 }
 
+impl Default for FStatsRequest {
+    fn default() -> Self {
+        Self {
+            tests: Vec::new(),
+            block_bp: 5_000_000,
+        }
+    }
+}
+
 /// One test's result.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct FStatRow {
     /// The test.
     pub test: FStatTest,
@@ -626,8 +667,22 @@ pub struct FStatRow {
     pub n_sites: u64,
 }
 
+impl Default for FStatRow {
+    fn default() -> Self {
+        Self {
+            test: FStatTest::F2 { a: 0, b: 0 },
+            estimate: 0.0,
+            se: 0.0,
+            z: 0.0,
+            n_blocks: 0,
+            n_sites: 0,
+        }
+    }
+}
+
 /// The f-statistics report.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct FStatsReport {
     /// One row per test, in request order.
     pub rows: Vec<FStatRow>,
@@ -841,7 +896,8 @@ impl SfsPartial {
 }
 
 /// The run's output and counters.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct PopgenReport {
     /// Structured window rows, one per selected level; both the
     /// window-layout files and the flat table render from these.
@@ -893,14 +949,10 @@ pub fn assign_groups(
     force_samples: bool,
 ) -> Result<(Vec<Option<u32>>, Vec<String>), crate::error::Error> {
     let samples = sample_table(sample_names)?;
-    let table = reed_core::group::GroupTable::from_tsv(
-        groups_path,
-        &samples,
-        reed_core::group::GroupFileOptions {
-            ignore_missing_samples: force_samples,
-        },
-    )
-    .map_err(crate::error::Error::from)?;
+    let mut group_options = reed_core::group::GroupFileOptions::default();
+    group_options.ignore_missing_samples = force_samples;
+    let table = reed_core::group::GroupTable::from_tsv(groups_path, &samples, group_options)
+        .map_err(crate::error::Error::from)?;
     group_masks(&table, sample_names)
 }
 

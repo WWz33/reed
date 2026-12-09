@@ -35,6 +35,7 @@ impl VirtualOffset {
     /// Panics when `in_block` does not fit the low 16 bits — a caller
     /// invariant: a BGZF block's inflated length is at most 65,536 bytes.
     #[must_use]
+    #[track_caller]
     pub const fn new(compressed: u64, in_block: u16) -> Self {
         Self((compressed << 16) | in_block as u64)
     }
@@ -53,6 +54,7 @@ impl VirtualOffset {
     /// Panics when `inflated_len` does not fit the low 16 bits — a caller
     /// invariant: a BGZF block inflates to at most 65,536 bytes.
     #[must_use]
+    #[track_caller]
     pub const fn at_block_end(compressed: u64, inflated_len: u16) -> Self {
         Self((compressed << 16) | inflated_len as u64)
     }
