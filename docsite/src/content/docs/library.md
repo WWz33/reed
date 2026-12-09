@@ -2,18 +2,51 @@
 title: Library use
 ---
 
-The `reed` crate (`crates/reed`) is the public API; the command line is a wrapper around it.
+The `reed` facade is the library entry; `reed-cli` installs the command-line
+binary. Both use the same typed request model. The repository
+[README](https://github.com/WWz33/reed#readme) gives the CLI and library
+overview and the installation steps.
 
 ```toml
 [dependencies]
-reed = { path = "crates/reed" }
+reed = "0.7"
 ```
 
-The stability promise covers the crate root only; crates below `crates/` are internal implementation whose types and signatures may change. Errors are `reed::Error`, classified by `Error::kind()`, with the message read through `Display`/`source()`.
+The published surface covers the `reed` crate root and `prelude`, together with
+the public APIs of the eight support packages. All nine release crates share the
+`0.7.x` lockstep and follow semver. `#[doc(hidden)] reed::frontend` is the
+front-end escape hatch and stays outside the promise. Errors are `reed::Error`,
+classified by `is_usage()`/`is_runtime()`/`is_io()`, with the message read
+through `Display`/`source()`.
 
 ## Stability
 
-The root items and `run_*` entry points follow semver (0.x: breaking changes need a minor bump); `#[doc(hidden)] reed::frontend` and every crate under `crates/` are internal. See `docs/spec/api-contract.md`.
+The root items, `run_*` entry points, the `prelude` and the support-package APIs
+follow semver (`0.x`: breaking changes need a minor bump). `#[doc(hidden)]
+reed::frontend` is the only module outside the promise. See
+`docs/spec/api-contract.md` §2, §8–§20.
+
+## Minimal-dependency builds
+
+`reed` and `reed-reduce` default to the dependency-free fallback. A minimal
+library build needs no faer:
+
+```bash
+cargo add reed
+```
+
+Enable the pure-Rust faer eigensolver when performance matters:
+
+```bash
+cargo add reed --features faer-backend
+```
+
+`reed-cli` enables `faer-backend` by default. The feature switches only the
+internal linear-algebra path and changes performance and binary size; output
+formats and statistic definitions are unchanged. Backend parity is checked at a
+`1e-12` relative tolerance (`crates/reed-reduce/src/pca.rs:278-287`), so
+last-digit differences are possible. The CLI always enables `faer-backend`, so
+the CLI/golden byte contract is unaffected by feature selection.
 
 ## Entry points
 
@@ -39,11 +72,9 @@ The signature pattern is uniform: `fn run_*(input: Option<&Path>, request: &XxxR
 ```rust
 use reed::{PopgenRequest, Populations, StatKind};
 
-let request = PopgenRequest {
-    kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-    populations: Populations::File("pops.txt".into()),
-    ..PopgenRequest::default()
-};
+let mut request = PopgenRequest::default();
+request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+request.populations = Populations::File("pops.txt".into());
 let budget = reed::ThreadBudget::default();
 let ctx = reed::RunContext::idle(&budget);
 let report = reed::run_popgen(Some("in.vcf.gz".as_ref()), &request, &ctx)?;
@@ -53,14 +84,12 @@ let tsv = reed::render_tsv(&report.windows, &request.kinds, false);
 The population mapping does not have to touch disk:
 
 ```rust
-let request = PopgenRequest {
-    kinds: vec![StatKind::Pi { group: 0, per_bp: false }],
-    populations: Populations::Assignment(vec![
-        ("sample1".into(), "popA".into()),
-        ("sample2".into(), "popB".into()),
-    ]),
-    ..PopgenRequest::default()
-};
+let mut request = PopgenRequest::default();
+request.kinds = vec![StatKind::Pi { group: 0, per_bp: false }];
+request.populations = Populations::Assignment(vec![
+    ("sample1".into(), "popA".into()),
+    ("sample2".into(), "popB".into()),
+]);
 ```
 
 `StatKind` variants cover every CLI statistic (`Pi`, `Dxy`, `Fst`, `WattersonTheta`, `TajimaD`, `Pbs`, the f-statistic family, `Sfs`, the LD family); requests the CLI cannot spell (per-bp statistics, a `Regions` grid) fail in `to_args()` rendering but work when called directly.
@@ -70,14 +99,12 @@ let request = PopgenRequest {
 ```rust
 use reed::{ConvertRequest, ConvertTarget, PhyloFormats, PhyloOptions};
 
-let request = ConvertRequest {
-    targets: vec![ConvertTarget::Phylo {
-        formats: PhyloFormats { phylip: true, fasta: true, nexus: false },
-        options: PhyloOptions::default(),
-    }],
-    prefix: "matrices".into(),
-    ..ConvertRequest::default()
-};
+let mut request = ConvertRequest::default();
+request.targets = vec![ConvertTarget::Phylo {
+    formats: PhyloFormats { phylip: true, fasta: true, nexus: false },
+    options: PhyloOptions::default(),
+}];
+request.prefix = "matrices".into();
 let budget = reed::ThreadBudget::default();
 let ctx = reed::RunContext::idle(&budget);
 let report = reed::run_convert(Some("in.vcf.gz".as_ref()), &request, &ctx)?;

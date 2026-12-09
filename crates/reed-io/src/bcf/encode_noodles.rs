@@ -55,9 +55,7 @@ impl BcfEncoder {
             })
             .map(|(key, _)| key.to_string())
             .collect();
-        self.writer
-            .write_header(header)
-            .map_err(|e| IoError::Io(format!("BCF header encode: {e}")))?;
+        self.writer.write_header(header).map_err(IoError::from)?;
         let buffer = self.writer.get_mut();
         buffer.set_position(0);
         buffer.get_mut().clear();
@@ -87,6 +85,8 @@ impl BcfEncoder {
         reader
             .read_record(&mut record)
             .map_err(|e| IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: Locus {
                     contig_name: "<bcf-encode>".into(),
                     pos1: 0,
@@ -100,6 +100,8 @@ impl BcfEncoder {
                 let mut owned = vcf::variant::RecordBuf::default();
                 reader.read_record_buf(header, &mut owned).map_err(|e| {
                     IoError::MalformedRecord {
+                        byte_offset: None,
+                        line_no: None,
                         locus: Locus {
                             contig_name: "<bcf-encode>".into(),
                             pos1: 0,
@@ -110,9 +112,9 @@ impl BcfEncoder {
                 fix_missing_strings(&self.string_keys, &mut owned);
                 self.writer
                     .write_variant_record(header, &owned)
-                    .map_err(|e| IoError::Io(format!("BCF record encode: {e}")))?;
+                    .map_err(IoError::from)?;
             }
-            Err(e) => return Err(IoError::Io(format!("BCF record encode: {e}"))),
+            Err(e) => return Err(IoError::from(e)),
         }
         let buffer = self.writer.get_mut();
         out.extend_from_slice(buffer.get_ref().as_slice());
@@ -173,7 +175,7 @@ pub fn bcf_file_header(header: &vcf::Header) -> Result<Vec<u8>, IoError> {
     out.extend_from_slice(b"BCF\x02\x02");
     out.extend_from_slice(
         &u32::try_from(text.len())
-            .map_err(|_| IoError::Io("BCF header exceeds 4 GiB".into()))?
+            .map_err(|_| IoError::Message("BCF header exceeds 4 GiB".into()))?
             .to_le_bytes(),
     );
     out.extend_from_slice(&text);
@@ -193,11 +195,11 @@ pub fn bcf_file_header(header: &vcf::Header) -> Result<Vec<u8>, IoError> {
 /// Character rendering and noodles' header serialization.
 pub fn bcf_header_text(header: &vcf::Header) -> Result<Vec<u8>, IoError> {
     let maps = vcf::header::StringMaps::try_from(header)
-        .map_err(|e| IoError::Io(format!("BCF header maps: {e}")))?;
+        .map_err(|e| IoError::Message(format!("BCF header maps: {e}")))?;
     let mut raw = Vec::new();
     vcf::io::Writer::new(&mut raw)
         .write_header(header)
-        .map_err(|e| IoError::Io(format!("BCF header encode: {e}")))?;
+        .map_err(IoError::from)?;
     let mut out = Vec::with_capacity(raw.len() + 512);
     for line in raw.split_inclusive(|&b| b == b'\n') {
         const KINDS: [&[u8]; 4] = [b"##contig=<", b"##FILTER=<", b"##INFO=<", b"##FORMAT=<"];
@@ -211,13 +213,13 @@ pub fn bcf_header_text(header: &vcf::Header) -> Result<Vec<u8>, IoError> {
         let rest = &line[kind.len()..];
         let value = rest
             .strip_prefix(b"ID=")
-            .ok_or_else(|| IoError::Io("BCF header line does not start with ID=".into()))?;
+            .ok_or_else(|| IoError::Message("BCF header line does not start with ID=".into()))?;
         let id_len = value
             .iter()
             .position(|&b| b == b',' || b == b'>')
             .unwrap_or(value.len());
         let id = std::str::from_utf8(&value[..id_len])
-            .map_err(|_| IoError::Io("BCF header ID is not UTF-8".into()))?;
+            .map_err(|_| IoError::Message("BCF header ID is not UTF-8".into()))?;
         // Contigs use their own dictionary: an explicit `IDX=` pins the
         // record's tid, and the written header must pin htslib to the same
         // index. Without this line, htslib re-numbers contigs by header
@@ -229,7 +231,7 @@ pub fn bcf_header_text(header: &vcf::Header) -> Result<Vec<u8>, IoError> {
         };
         let idx = index.ok_or_else(|| {
             let what = if is_contig { "contig" } else { "tag" };
-            IoError::Io(format!("BCF header {what} {id:?} is not in its dictionary"))
+            IoError::Message(format!("BCF header {what} {id:?} is not in its dictionary"))
         })?;
         // Insert `,IDX=n` before the closing '>'.
         let close = line.iter().rposition(|&b| b == b'>').unwrap_or(line.len());

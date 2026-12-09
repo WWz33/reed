@@ -5,6 +5,7 @@ use reed_core::tag_table::TagTable;
 
 use super::{HeadOutcome, RuleSet};
 use crate::FilterError;
+#[allow(deprecated)]
 use crate::plan::{ExecStrategy, FilterPlan, RecomputeFlags, TailRule, provenance};
 use crate::spec::FilterSpec;
 
@@ -13,7 +14,11 @@ use crate::spec::FilterSpec;
 ///
 /// # Errors
 ///
-/// [`FilterError::Spec`] on strategy/recompute/provenance validation.
+/// [`FilterError::Spec`] on strategy/recompute validation;
+/// [`FilterError::Json`] when the canonical spec cannot be serialized.
+// Internal use point (v0.7 F-04): the plan carries the deprecated strategy
+// hook; this compiler still chooses and writes it.
+#[allow(deprecated)]
 pub(super) fn compile(
     spec: &FilterSpec,
     tags: &TagTable,
@@ -92,7 +97,10 @@ pub(super) fn compile(
     // reed-core, doc_v25 V25-08c) ----
     let provenance = provenance::Provenance::new(command_line)
         .with_spec(spec, spec.to_args().join(" "))
-        .map_err(|e| FilterError::Spec(format!("spec serialization failed: {e}")))?;
+        .map_err(|e| FilterError::Json {
+            context: "spec serialization failed",
+            source: e,
+        })?;
 
     let policies = reed_core::genotype::GenotypePolicies {
         ploidy: match spec.policy.ploidy {

@@ -98,19 +98,21 @@ fn reports_and_summary_are_byte_identical_across_thread_counts() {
     let mut digests = Vec::new();
     for threads in [1_usize, 2, 3, 7, 56] {
         let prefix = dir.join(format!("out-{threads}"));
-        let request = StatsReportRequest {
-            freq: true,
-            hardy: true,
-            het: true,
-            missing: true,
-            depth: true,
-            summary: true,
-            hist: Vec::new(),
-            singletons: false,
-            populations: None,
-            force_samples: false,
-            select: reed::spec::region::SiteSelector::default(),
-            prefix: prefix.clone(),
+        let request = {
+            let mut __f06_48: StatsReportRequest = StatsReportRequest::default();
+            __f06_48.freq = true;
+            __f06_48.hardy = true;
+            __f06_48.het = true;
+            __f06_48.missing = true;
+            __f06_48.depth = true;
+            __f06_48.summary = true;
+            __f06_48.hist = Vec::new();
+            __f06_48.singletons = false;
+            __f06_48.populations = None;
+            __f06_48.force_samples = false;
+            __f06_48.select = reed::spec::region::SiteSelector::default();
+            __f06_48.prefix = prefix.clone();
+            __f06_48
         };
         let outcome = run_stats(
             Some(&input),

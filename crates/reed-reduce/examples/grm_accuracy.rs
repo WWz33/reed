@@ -94,8 +94,8 @@ fn simulate(n_per: usize, n_snp: usize, seed: u64, spec: Spectrum) -> (Mat, Vec<
 
 /// Silhouette on three known groups, using the embedding's Euclidean metric.
 fn silhouette(coords: &Mat, labels: &[usize]) -> f64 {
-    let n = coords.rows;
-    let dim = coords.cols;
+    let n = coords.rows();
+    let dim = coords.cols();
     if dim == 0 || n < 4 {
         return 0.0;
     }
@@ -149,8 +149,8 @@ fn silhouette(coords: &Mat, labels: &[usize]) -> f64 {
 
 /// Fraction of the 10 nearest neighbours sharing the sample's label.
 fn knn_acc(coords: &Mat, labels: &[usize], k: usize) -> f64 {
-    let n = coords.rows;
-    let dim = coords.cols;
+    let n = coords.rows();
+    let dim = coords.cols();
     let mut hits = 0usize;
     let mut total = 0usize;
     for i in 0..n {
@@ -221,9 +221,9 @@ fn main() {
             let d_grm = grm_distances(&grm);
             // Squared distances for t-SNE and LLE.
             let sq = |d: &Mat| {
-                let mut out = Mat::zeros(d.rows, d.cols);
-                for i in 0..d.rows {
-                    for j in 0..d.cols {
+                let mut out = Mat::zeros(d.rows(), d.cols());
+                for i in 0..d.rows() {
+                    for j in 0..d.cols() {
                         let v = d.get(i, j);
                         out.set(i, j, v * v);
                     }
@@ -236,18 +236,14 @@ fn main() {
             let w_raw = reed_reduce::graph::knn_graph(&x, 10, 0.0);
             let w_grm = reed_reduce::grm_knn_weights(&grm, 10);
 
-            let tsne_cfg = TsneConfig {
-                perplexity: 10.0,
-                n_iter: 400,
-                seed: 3,
-                ..Default::default()
-            };
-            let umap_cfg = UmapConfig {
-                n_neighbors: 10,
-                n_epochs: 250,
-                seed: 7,
-                ..Default::default()
-            };
+            let mut tsne_cfg = TsneConfig::default();
+            tsne_cfg.perplexity = 10.0;
+            tsne_cfg.n_iter = 400;
+            tsne_cfg.seed = 3;
+            let mut umap_cfg = UmapConfig::default();
+            umap_cfg.n_neighbors = 10;
+            umap_cfg.n_epochs = 250;
+            umap_cfg.seed = 7;
 
             let pairs: Vec<(&str, Mat, Mat)> = vec![
                 ("pca", pca_dense(&x, 2).scores(), pca_dense(&x, 2).scores()),

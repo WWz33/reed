@@ -79,10 +79,10 @@ impl NativeEncoder {
     ///
     /// # Errors
     ///
-    /// [`IoError::Io`] when the header's maps cannot be built.
+    /// [`IoError::Message`] when the header's maps cannot be built.
     pub fn new(header: &vcf::Header) -> Result<Self, IoError> {
         let maps = vcf::header::StringMaps::try_from(header)
-            .map_err(|e| IoError::Io(format!("BCF header maps: {e}")))?;
+            .map_err(|e| IoError::Message(format!("BCF header maps: {e}")))?;
         use noodles::vcf::header::record::value::map::{format, info};
         let mut info_types = HashMap::new();
         for (key, map) in header.infos() {
@@ -252,6 +252,8 @@ impl NativeEncoder {
         // the record instead.
         if site.pos1 > (i32::MAX as u64) + 1 {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.locus(),
                 reason: "position exceeds the BCF i32 range".to_string(),
             });
@@ -558,6 +560,8 @@ impl NativeEncoder {
         }
         if max_allele > i64::from(n_alt) {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.locus(),
                 reason: format!("GT allele index {max_allele} exceeds ALT count {n_alt}"),
             });
@@ -787,6 +791,8 @@ impl NativeEncoder {
         // a legal BCF→BCF copy keeps the original signed pos0 (telomere
         // included), so the value is validated but not rewritten.
         super::record::pos1_from_pos0(pos0).map_err(|_| IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: Locus {
                 contig_name: String::from_utf8_lossy(contig).into_owned(),
                 pos1: 0,
@@ -982,6 +988,8 @@ impl NativeEncoder {
         }
         if max_allele >= n_allele as i64 {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: Locus {
                     contig_name: "<bcf-encode>".into(),
                     pos1: 0,
@@ -1314,6 +1322,8 @@ fn parse_float_vector(value: &[u8], out: &mut Vec<f32>) {
 
 fn bad(reason: &'static str) -> IoError {
     IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: Locus {
             contig_name: "<bcf-encode>".into(),
             pos1: 0,
@@ -1647,7 +1657,7 @@ mod tests {
         assert!(
             matches!(
                 &err,
-                IoError::MalformedRecord { locus, reason }
+                IoError::MalformedRecord { byte_offset: None, line_no: None, locus, reason }
                     if locus.contig_name == "Chr01"
                         && locus.pos1 == 3_000_000_000
                         && reason.contains("position exceeds the BCF i32 range")

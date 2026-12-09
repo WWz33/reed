@@ -37,14 +37,16 @@ fn budget(threads: usize) -> ThreadBudget {
 }
 
 fn run(spec: &RenameSpec, input: &Path, output: &Path, threads: usize) -> reed::RenameReport {
-    let out = RenameOutput {
-        path: Some(output.to_path_buf()),
-        compressed: false,
-        level: 6,
-        command_line: String::new(),
-        no_version: true,
-        no_command: false,
-        write_index: None,
+    let out = {
+        let mut __f06_237: RenameOutput = RenameOutput::default();
+        __f06_237.path = Some(output.to_path_buf());
+        __f06_237.compressed = false;
+        __f06_237.level = 6;
+        __f06_237.command_line = String::new();
+        __f06_237.no_version = true;
+        __f06_237.no_command = false;
+        __f06_237.write_index = None;
+        __f06_237
     };
     run_rename(
         Some(input),
@@ -68,11 +70,12 @@ fn sample_contig_and_id_planes_edit_both_sides() {
     write(&input, VCF);
     let map = d.join("chrs.txt");
     write(&map, "chr1\tChr01\n");
-    let spec = RenameSpec {
-        rename_chrs: Some(map),
-        samples: Some("s0 sampleA,s1 sampleB".into()),
-        set_id: Some("%CHROM:%POS:%REF:%ALT".into()),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_238: RenameSpec = RenameSpec::default();
+        __f06_238.rename_chrs = Some(map);
+        __f06_238.samples = Some("s0 sampleA,s1 sampleB".into());
+        __f06_238.set_id = Some("%CHROM:%POS:%REF:%ALT".into());
+        __f06_238
     };
     let out = d.join("out.vcf");
     let report = run(&spec, &input, &out, 2);
@@ -99,9 +102,10 @@ fn contig_rename_touches_header_and_records_together() {
     write(&input, VCF);
     let map = d.join("chrs.txt");
     write(&map, "chr1\tChr01\n");
-    let spec = RenameSpec {
-        rename_chrs: Some(map),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_239: RenameSpec = RenameSpec::default();
+        __f06_239.rename_chrs = Some(map);
+        __f06_239
     };
     let out = d.join("out.vcf");
     run(&spec, &input, &out, 1);
@@ -124,9 +128,10 @@ fn non_edited_fields_pass_through() {
     let d = dir("passthrough");
     let input = d.join("in.vcf");
     write(&input, VCF);
-    let spec = RenameSpec {
-        samples: Some("s0 A".into()),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_240: RenameSpec = RenameSpec::default();
+        __f06_240.samples = Some("s0 A".into());
+        __f06_240
     };
     let out = d.join("out.vcf");
     run(&spec, &input, &out, 1);
@@ -155,10 +160,11 @@ fn id_planes_are_independent() {
          c1\t2\trs1\tA\tG\t50\t.\t.\tGT\t0/0\n\
          c1\t3\t.\tA\tG\t50\t.\t.\tGT\t0/1\n",
     );
-    let spec = RenameSpec {
-        set_missing_var_ids: Some("v%POS".into()),
-        rm_dup_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_241: RenameSpec = RenameSpec::default();
+        __f06_241.set_missing_var_ids = Some("v%POS".into());
+        __f06_241.rm_dup_ids = true;
+        __f06_241
     };
     let out = d.join("out.vcf");
     run(&spec, &input, &out, 1);
@@ -170,10 +176,11 @@ fn id_planes_are_independent() {
         .collect();
     assert_eq!(ids, ["rs1", "rs1_1", "v3"], "{text}");
 
-    let spec = RenameSpec {
-        set_id: Some("%CHROM:%POS".into()),
-        idspace_to: None,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_242: RenameSpec = RenameSpec::default();
+        __f06_242.set_id = Some("%CHROM:%POS".into());
+        __f06_242.idspace_to = None;
+        __f06_242
     };
     let out2 = d.join("out2.vcf");
     run(&spec, &input, &out2, 1);
@@ -189,39 +196,46 @@ fn validation_rejects_bad_input() {
     let d = dir("validate");
     let input = d.join("in.vcf");
     write(&input, VCF);
-    let out = RenameOutput {
-        path: Some(d.join("out.vcf")),
-        compressed: false,
-        level: 6,
-        command_line: String::new(),
-        no_version: true,
-        no_command: false,
-        write_index: None,
+    let out = {
+        let mut __f06_243: RenameOutput = RenameOutput::default();
+        __f06_243.path = Some(d.join("out.vcf"));
+        __f06_243.compressed = false;
+        __f06_243.level = 6;
+        __f06_243.command_line = String::new();
+        __f06_243.no_version = true;
+        __f06_243.no_command = false;
+        __f06_243.write_index = None;
+        __f06_243
     };
     let bad = [
         RenameSpec::default(),
-        RenameSpec {
-            samples: Some("nope new".into()),
-            ..RenameSpec::default()
+        {
+            let mut __f06_244: RenameSpec = RenameSpec::default();
+            __f06_244.samples = Some("nope new".into());
+            __f06_244
         },
-        RenameSpec {
-            samples: Some("s0 s1".into()),
-            ..RenameSpec::default()
+        {
+            let mut __f06_245: RenameSpec = RenameSpec::default();
+            __f06_245.samples = Some("s0 s1".into());
+            __f06_245
         },
-        RenameSpec {
-            set_id: Some("%CHROM".into()),
-            set_missing_var_ids: Some("%POS".into()),
-            ..RenameSpec::default()
+        {
+            let mut __f06_246: RenameSpec = RenameSpec::default();
+            __f06_246.set_id = Some("%CHROM".into());
+            __f06_246.set_missing_var_ids = Some("%POS".into());
+            __f06_246
         },
-        RenameSpec {
-            clear_ids: true,
-            rm_dup_ids: true,
-            ..RenameSpec::default()
+        {
+            let mut __f06_247: RenameSpec = RenameSpec::default();
+            __f06_247.clear_ids = true;
+            __f06_247.rm_dup_ids = true;
+            __f06_247
         },
-        RenameSpec {
-            set_id: Some("%CHROM".into()),
-            idspace_to: Some("_".into()),
-            ..RenameSpec::default()
+        {
+            let mut __f06_248: RenameSpec = RenameSpec::default();
+            __f06_248.set_id = Some("%CHROM".into());
+            __f06_248.idspace_to = Some("_".into());
+            __f06_248
         },
     ];
     for spec in &bad {
@@ -232,7 +246,7 @@ fn validation_rejects_bad_input() {
             &reed::RunContext::idle(&budget(1)),
         )
         .expect_err("must be refused");
-        assert_eq!(err.kind(), reed::ErrorKind::Usage, "{spec:?}");
+        assert!(err.is_usage(), "{spec:?}");
     }
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -243,9 +257,10 @@ fn chr_style_normalizes() {
     let d = dir("style");
     let input = d.join("in.vcf");
     write(&input, VCF);
-    let spec = RenameSpec {
-        chr_style: Some(ChrStyle::Plain),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_249: RenameSpec = RenameSpec::default();
+        __f06_249.chr_style = Some(ChrStyle::Plain);
+        __f06_249
     };
     let out = d.join("out.vcf");
     run(&spec, &input, &out, 1);
@@ -263,10 +278,11 @@ fn header_meta_edits() {
     write(&input, VCF);
     let fai = d.join("ref.fai");
     write(&fai, "chr1\t99999\n");
-    let spec = RenameSpec {
-        add_meta: vec!["source=test".into()],
-        fai: Some(fai),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_250: RenameSpec = RenameSpec::default();
+        __f06_250.add_meta = vec!["source=test".into()];
+        __f06_250.fai = Some(fai);
+        __f06_250
     };
     let out = d.join("out.vcf");
     run(&spec, &input, &out, 1);
@@ -274,9 +290,10 @@ fn header_meta_edits() {
     assert!(text.contains("##source=test\n"), "{text}");
     assert!(text.contains("##contig=<ID=chr1,length=99999>"), "{text}");
 
-    let spec = RenameSpec {
-        remove_meta: vec!["INFO".into()],
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_251: RenameSpec = RenameSpec::default();
+        __f06_251.remove_meta = vec!["INFO".into()];
+        __f06_251
     };
     let out2 = d.join("out2.vcf");
     run(&spec, &input, &out2, 1);
@@ -296,19 +313,22 @@ fn write_index_produces_a_sidecar() {
     write(&input, VCF);
     let map = d.join("chrs.txt");
     write(&map, "chr1\tChr01\n");
-    let spec = RenameSpec {
-        rename_chrs: Some(map),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_252: RenameSpec = RenameSpec::default();
+        __f06_252.rename_chrs = Some(map);
+        __f06_252
     };
     let out = d.join("out.vcf.gz");
-    let out_cfg = RenameOutput {
-        path: Some(out.clone()),
-        compressed: true,
-        level: 6,
-        command_line: String::new(),
-        no_version: true,
-        no_command: false,
-        write_index: Some(reed::WriteIndex::Csi),
+    let out_cfg = {
+        let mut __f06_253: RenameOutput = RenameOutput::default();
+        __f06_253.path = Some(out.clone());
+        __f06_253.compressed = true;
+        __f06_253.level = 6;
+        __f06_253.command_line = String::new();
+        __f06_253.no_version = true;
+        __f06_253.no_command = false;
+        __f06_253.write_index = Some(reed::WriteIndex::Csi);
+        __f06_253
     };
     let report = run_rename(
         Some(&input),
@@ -341,12 +361,13 @@ fn rename_is_deterministic_across_threads() {
     write(&input, VCF);
     let map = d.join("chrs.txt");
     write(&map, "chr1\tChr01\n");
-    let spec = RenameSpec {
-        rename_chrs: Some(map),
-        samples: Some("s0 A,s1 B".into()),
-        set_id: Some("%CHROM_%POS".into()),
-        rm_dup_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_254: RenameSpec = RenameSpec::default();
+        __f06_254.rename_chrs = Some(map);
+        __f06_254.samples = Some("s0 A,s1 B".into());
+        __f06_254.set_id = Some("%CHROM_%POS".into());
+        __f06_254.rm_dup_ids = true;
+        __f06_254
     };
     let out1 = d.join("t1.vcf");
     let out4 = d.join("t4.vcf");
@@ -436,21 +457,24 @@ fn dedup_batches_keep_order_index_and_bytes() {
     }
     write(&input, &text);
 
-    let spec = RenameSpec {
-        rm_dup_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_255: RenameSpec = RenameSpec::default();
+        __f06_255.rm_dup_ids = true;
+        __f06_255
     };
     let mut outputs = Vec::new();
     for threads in [3_usize, 9] {
         let out = d.join(format!("t{threads}.vcf.gz"));
-        let io = RenameOutput {
-            path: Some(out.clone()),
-            compressed: true,
-            level: 6,
-            command_line: String::new(),
-            no_version: true,
-            no_command: false,
-            write_index: Some(reed::WriteIndex::Csi),
+        let io = {
+            let mut __f06_256: RenameOutput = RenameOutput::default();
+            __f06_256.path = Some(out.clone());
+            __f06_256.compressed = true;
+            __f06_256.level = 6;
+            __f06_256.command_line = String::new();
+            __f06_256.no_version = true;
+            __f06_256.no_command = false;
+            __f06_256.write_index = Some(reed::WriteIndex::Csi);
+            __f06_256
         };
         let report = run_rename(
             Some(&input),
@@ -528,9 +552,10 @@ fn dedup_single_batch_matches_the_plain_run() {
          chr1\t2\trs1\tA\tG\t50\t.\t.\tGT\t0/1\n\
          chr1\t3\t.\tA\tG\t50\t.\t.\tGT\t0/1\n",
     );
-    let spec = RenameSpec {
-        rm_dup_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_257: RenameSpec = RenameSpec::default();
+        __f06_257.rm_dup_ids = true;
+        __f06_257
     };
     let plain = d.join("plain.vcf");
     run(&spec, &input, &plain, 1);
@@ -543,14 +568,16 @@ fn dedup_single_batch_matches_the_plain_run() {
 
     for threads in [2_usize, 3, 9] {
         let out = d.join(format!("t{threads}.vcf.gz"));
-        let io = RenameOutput {
-            path: Some(out.clone()),
-            compressed: true,
-            level: 6,
-            command_line: String::new(),
-            no_version: true,
-            no_command: false,
-            write_index: Some(reed::WriteIndex::Csi),
+        let io = {
+            let mut __f06_258: RenameOutput = RenameOutput::default();
+            __f06_258.path = Some(out.clone());
+            __f06_258.compressed = true;
+            __f06_258.level = 6;
+            __f06_258.command_line = String::new();
+            __f06_258.no_version = true;
+            __f06_258.no_command = false;
+            __f06_258.write_index = Some(reed::WriteIndex::Csi);
+            __f06_258
         };
         run_rename(
             Some(&input),
@@ -590,21 +617,17 @@ fn multi_chunk_records_stay_one_line_each() {
     }
     write(&input, &text);
     for (tag, spec) in [
-        (
-            "clear",
-            RenameSpec {
-                clear_ids: true,
-                ..RenameSpec::default()
-            },
-        ),
-        (
-            "dedup",
-            RenameSpec {
-                rm_dup_ids: true,
-                set_id: Some("dup".into()),
-                ..RenameSpec::default()
-            },
-        ),
+        ("clear", {
+            let mut __f06_259: RenameSpec = RenameSpec::default();
+            __f06_259.clear_ids = true;
+            __f06_259
+        }),
+        ("dedup", {
+            let mut __f06_260: RenameSpec = RenameSpec::default();
+            __f06_260.rm_dup_ids = true;
+            __f06_260.set_id = Some("dup".into());
+            __f06_260
+        }),
     ] {
         let out = d.join(format!("{tag}.vcf"));
         let report = run(&spec, &input, &out, 4);
@@ -630,9 +653,10 @@ fn fai_lines_land_in_the_header_block() {
     let fai = d.join("ref.fai");
     write(&fai, "chr1\t999\nchr2\t888\n");
     let out = d.join("out.vcf");
-    let spec = RenameSpec {
-        fai: Some(fai),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_261: RenameSpec = RenameSpec::default();
+        __f06_261.fai = Some(fai);
+        __f06_261
     };
     run(&spec, &input, &out, 2);
     let text = read(&out);
@@ -660,9 +684,10 @@ fn contig_less_input_is_accepted_without_an_index() {
          c1\t1\trs1\tA\tG\t.\t.\t.\tGT\t0/1\n",
     );
     let out = d.join("out.vcf");
-    let spec = RenameSpec {
-        clear_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_262: RenameSpec = RenameSpec::default();
+        __f06_262.clear_ids = true;
+        __f06_262
     };
     run(&spec, &input, &out, 1);
     assert!(read(&out).contains("c1\t1\t.\tA\tG"), "{}", read(&out));
@@ -675,20 +700,23 @@ fn contig_less_input_is_accepted_without_an_index() {
          ##FORMAT=<ID=GT,Number=1,Type=String,Description=\"g\">\n\
          #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts0\n",
     );
-    let spec = RenameSpec {
-        header: Some(header),
-        clear_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_263: RenameSpec = RenameSpec::default();
+        __f06_263.header = Some(header);
+        __f06_263.clear_ids = true;
+        __f06_263
     };
     let out = d.join("idx.vcf");
-    let io = RenameOutput {
-        path: Some(out.clone()),
-        compressed: true,
-        level: 6,
-        command_line: String::new(),
-        no_version: true,
-        no_command: false,
-        write_index: Some(reed::WriteIndex::Csi),
+    let io = {
+        let mut __f06_264: RenameOutput = RenameOutput::default();
+        __f06_264.path = Some(out.clone());
+        __f06_264.compressed = true;
+        __f06_264.level = 6;
+        __f06_264.command_line = String::new();
+        __f06_264.no_version = true;
+        __f06_264.no_command = false;
+        __f06_264.write_index = Some(reed::WriteIndex::Csi);
+        __f06_264
     };
     // The replacement header declares c1, so the index is buildable here;
     // the run must succeed and the sidecar must exist.
@@ -720,9 +748,10 @@ fn crlf_sample_renames_apply() {
          chr1\t1\trs1\tA\tG\t.\t.\t.\tGT\t0/1\t0/0\r\n",
     );
     let out = d.join("out.vcf");
-    let spec = RenameSpec {
-        samples: Some("s1 LAST".into()),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_265: RenameSpec = RenameSpec::default();
+        __f06_265.samples = Some("s1 LAST".into());
+        __f06_265
     };
     let report = run(&spec, &input, &out, 1);
     assert_eq!(report.n_samples, 1);
@@ -741,26 +770,29 @@ fn update_name_validates_its_keys() {
     let bad = d.join("bad.txt");
     write(&bad, "nosuchid\tX\n");
     let out = d.join("out.vcf");
-    let spec = RenameSpec {
-        update_name: Some(bad),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_266: RenameSpec = RenameSpec::default();
+        __f06_266.update_name = Some(bad);
+        __f06_266
     };
     let err = run_rename(
         Some(&input),
         &spec,
-        &RenameOutput {
-            path: Some(out.clone()),
-            compressed: false,
-            level: 6,
-            command_line: String::new(),
-            no_version: true,
-            no_command: false,
-            write_index: None,
+        &{
+            let mut __f06_267: RenameOutput = RenameOutput::default();
+            __f06_267.path = Some(out.clone());
+            __f06_267.compressed = false;
+            __f06_267.level = 6;
+            __f06_267.command_line = String::new();
+            __f06_267.no_version = true;
+            __f06_267.no_command = false;
+            __f06_267.write_index = None;
+            __f06_267
         },
         &reed::RunContext::idle(&budget(1)),
     )
     .expect_err("an unknown --update-name key must fail");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage);
+    assert!(err.is_usage());
     assert!(err.to_string().contains("nosuchid"), "{err}");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -777,27 +809,30 @@ fn r11_set_id_conflicts_with_update_name() {
     let map = d.join("map.txt");
     write(&map, "rs1\tnew1\n");
     let out = d.join("out.vcf");
-    let spec = RenameSpec {
-        set_id: Some("%CHROM:%POS".into()),
-        update_name: Some(map),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_268: RenameSpec = RenameSpec::default();
+        __f06_268.set_id = Some("%CHROM:%POS".into());
+        __f06_268.update_name = Some(map);
+        __f06_268
     };
     let err = run_rename(
         Some(&input),
         &spec,
-        &RenameOutput {
-            path: Some(out),
-            compressed: false,
-            level: 6,
-            command_line: String::new(),
-            no_version: true,
-            no_command: false,
-            write_index: None,
+        &{
+            let mut __f06_269: RenameOutput = RenameOutput::default();
+            __f06_269.path = Some(out);
+            __f06_269.compressed = false;
+            __f06_269.level = 6;
+            __f06_269.command_line = String::new();
+            __f06_269.no_version = true;
+            __f06_269.no_command = false;
+            __f06_269.write_index = None;
+            __f06_269
         },
         &reed::RunContext::idle(&budget(1)),
     )
     .expect_err("--set-id must refuse --update-name instead of dropping it");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage, "{err}");
+    assert!(err.is_usage(), "{err}");
     let text = err.to_string();
     assert!(text.contains("--set-id"), "names the flag: {text}");
     assert!(text.contains("--update-name"), "names the conflict: {text}");
@@ -815,22 +850,25 @@ fn r11_set_missing_var_ids_keeps_update_name_reachable() {
     let map = d.join("map.txt");
     write(&map, "rs1\tnew1\n");
     let out = d.join("out.vcf");
-    let spec = RenameSpec {
-        set_missing_var_ids: Some("v%POS".into()),
-        update_name: Some(map),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_270: RenameSpec = RenameSpec::default();
+        __f06_270.set_missing_var_ids = Some("v%POS".into());
+        __f06_270.update_name = Some(map);
+        __f06_270
     };
     run_rename(
         Some(&input),
         &spec,
-        &RenameOutput {
-            path: Some(out.clone()),
-            compressed: false,
-            level: 6,
-            command_line: String::new(),
-            no_version: true,
-            no_command: false,
-            write_index: None,
+        &{
+            let mut __f06_271: RenameOutput = RenameOutput::default();
+            __f06_271.path = Some(out.clone());
+            __f06_271.compressed = false;
+            __f06_271.level = 6;
+            __f06_271.command_line = String::new();
+            __f06_271.no_version = true;
+            __f06_271.no_command = false;
+            __f06_271.write_index = None;
+            __f06_271
         },
         &reed::RunContext::idle(&budget(1)),
     )
@@ -842,27 +880,30 @@ fn r11_set_missing_var_ids_keeps_update_name_reachable() {
     // A misspelt key still fails the run (the typo check is not skipped).
     let bad = d.join("bad.txt");
     write(&bad, "nosuchid\tX\n");
-    let spec = RenameSpec {
-        set_missing_var_ids: Some("v%POS".into()),
-        update_name: Some(bad),
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_272: RenameSpec = RenameSpec::default();
+        __f06_272.set_missing_var_ids = Some("v%POS".into());
+        __f06_272.update_name = Some(bad);
+        __f06_272
     };
     let err = run_rename(
         Some(&input),
         &spec,
-        &RenameOutput {
-            path: Some(d.join("out2.vcf")),
-            compressed: false,
-            level: 6,
-            command_line: String::new(),
-            no_version: true,
-            no_command: false,
-            write_index: None,
+        &{
+            let mut __f06_273: RenameOutput = RenameOutput::default();
+            __f06_273.path = Some(d.join("out2.vcf"));
+            __f06_273.compressed = false;
+            __f06_273.level = 6;
+            __f06_273.command_line = String::new();
+            __f06_273.no_version = true;
+            __f06_273.no_command = false;
+            __f06_273.write_index = None;
+            __f06_273
         },
         &reed::RunContext::idle(&budget(1)),
     )
     .expect_err("the typo check must stay armed");
-    assert_eq!(err.kind(), reed::ErrorKind::Usage);
+    assert!(err.is_usage());
     assert!(err.to_string().contains("nosuchid"), "{err}");
     let _ = std::fs::remove_dir_all(&d);
 }
@@ -927,9 +968,10 @@ chr1\t1\trs1\tA\tG\t50\tPASS\t.\tGT\t0/1\t0/0
 
 chr1\t2\trs2\tA\tG\t60\tPASS\t.\tGT\t0/0\t1/1\r\n\r\nchr1\t3\trs3\tA\tG\t70\tPASS\t.\tGT\t0/1\t0/1\n",
     );
-    let spec = RenameSpec {
-        clear_ids: true,
-        ..RenameSpec::default()
+    let spec = {
+        let mut __f06_274: RenameSpec = RenameSpec::default();
+        __f06_274.clear_ids = true;
+        __f06_274
     };
     let out = d.join("out.vcf");
     let report = run(&spec, &input, &out, 2);

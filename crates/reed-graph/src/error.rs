@@ -1,7 +1,8 @@
 //! Errors from tree construction and serialization.
 
 /// Errors from [`crate::upgma`], [`crate::nj`] and [`crate::to_newick`].
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum GraphError {
     /// The distance matrix was not square.
     NotSquare {

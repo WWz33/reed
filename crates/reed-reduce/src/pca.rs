@@ -42,8 +42,8 @@ impl Pca {
     /// their eigenvalue. (Multiplying by `W` again would project onto the SNP
     /// space, which is the loadings, not the scores.)
     pub fn scores(&self) -> Mat {
-        let n = self.vectors.rows;
-        let k = self.vectors.cols;
+        let n = self.vectors.rows();
+        let k = self.vectors.cols();
         let mut out = Mat::zeros(n, k);
         for c in 0..k {
             let scale = self.values[c].max(0.0).sqrt();
@@ -56,8 +56,8 @@ impl Pca {
 
     /// SNP loadings: `V = W' U / sqrt(lambda)` (m x k).
     pub fn loadings(&self, w: &Mat) -> Mat {
-        let m = w.cols;
-        let k = self.vectors.cols;
+        let m = w.cols();
+        let k = self.vectors.cols();
         let mut out = Mat::zeros(m, k);
         for c in 0..k {
             let scale = if self.values[c] > 0.0 {
@@ -67,7 +67,7 @@ impl Pca {
             };
             for j in 0..m {
                 let mut acc = 0.0;
-                for i in 0..w.rows {
+                for i in 0..w.rows() {
                     acc += w.get(i, j) * self.vectors.get(i, c);
                 }
                 out.set(j, c, acc * scale);
@@ -108,7 +108,7 @@ pub fn pca_dense(x: &Mat, k: usize) -> Pca {
 fn mean_impute_grm_par(w: &Mat, par: crate::backend::Parallel) -> Mat {
     #[cfg(feature = "faer-backend")]
     {
-        crate::backend::gram_divide(w, w.cols, par).0
+        crate::backend::gram_divide(w, w.cols(), par).0
     }
     #[cfg(not(feature = "faer-backend"))]
     {
@@ -155,7 +155,7 @@ pub fn pca_top_k_with(x: &Mat, k: usize, stand: Stand) -> Pca {
 pub fn pca_top_k_with_par(x: &Mat, k: usize, stand: Stand, par: crate::backend::Parallel) -> Pca {
     let st = standardize(x, stand);
     let grm = mean_impute_grm_par(&st.w, par);
-    let n = grm.rows;
+    let n = grm.rows();
     let (values, vectors, _backend) = sym_eig_top_k(&grm, k, par);
     let total: f64 = (0..n).map(|i| grm.get(i, i)).sum();
     let pve = values
@@ -214,8 +214,9 @@ mod tests {
     #[test]
     fn standardized_columns_are_centred() {
         let st = standardize_binom2(&toy());
-        for j in 0..st.w.cols {
-            let mean: f64 = (0..st.w.rows).map(|i| st.w.get(i, j)).sum::<f64>() / st.w.rows as f64;
+        for j in 0..st.w.cols() {
+            let mean: f64 =
+                (0..st.w.rows()).map(|i| st.w.get(i, j)).sum::<f64>() / st.w.rows() as f64;
             assert!(mean.abs() < 1e-12, "column {j} mean {mean}");
         }
     }
@@ -278,9 +279,9 @@ mod tests {
         let st = standardize_binom2(&toy());
         let fast = mean_impute_grm_par(&st.w, crate::backend::Parallel::Serial);
         let slow = Grm::mean_impute(&st.w).a;
-        assert_eq!(fast.rows, slow.rows);
-        for i in 0..fast.rows {
-            for j in 0..fast.cols {
+        assert_eq!(fast.rows(), slow.rows());
+        for i in 0..fast.rows() {
+            for j in 0..fast.cols() {
                 let (a, b) = (fast.get(i, j), slow.get(i, j));
                 assert!(
                     (a - b).abs() <= 1e-12 * b.abs().max(1.0),

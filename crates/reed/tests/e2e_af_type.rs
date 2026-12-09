@@ -31,9 +31,10 @@ fn keep(tag: &str, kind: AfKind, min_af: f64) -> Vec<u64> {
     let mut spec = FilterSpec::default();
     spec.site_after_mask.min_af = Some(min_af);
     spec.site_after_mask.min_af_kind = Some(kind);
-    let opts = FilterOptions {
-        output: Some(out.clone()),
-        ..FilterOptions::default()
+    let opts = {
+        let mut __f06_49: FilterOptions = FilterOptions::default();
+        __f06_49.output = Some(out.clone());
+        __f06_49
     };
     run_filter(
         Some(&vcf),

@@ -8,11 +8,21 @@
 //! [`LLE_MAX_SAMPLES`] (5,000). Use [`try_lle`] to handle an oversized input
 //! as an error instead of the panicking [`lle`].
 //!
+//! # Iteration and convergence
+//!
+//! The iterative reductions (`tsne`/`tsne_from_sq_distances`,
+//! `umap`/`umap_from_distances`, `nmf`, `ppca` and the `grm_*` wrappers) run
+//! a fixed number of iterations and return their final state. They do not
+//! carry a `converged` flag or residual, and reaching the iteration cap is
+//! not an error: the result is the last iterate (0.7 decision D6, recorded
+//! in `docs/spec/api-contract.md` §18). [`StreamEig`] is the one result type
+//! that carries `cycles` and `max_residual`.
+//!
 //! The dense linear algebra goes through [`backend`], which selects between
-//! `faer` (default) and a dependency-free fallback. Both produce identical
-//! results; the fallback exists so every number can be audited against a
-//! from-scratch implementation, and so the crate still builds where no
-//! dependency is allowed.
+//! `faer` (opt-in `faer-backend` feature) and a dependency-free fallback. Both
+//! produce identical results; the fallback is the default so the minimal build
+//! stays dependency-light, and it also exists so every number can be audited
+//! against a from-scratch implementation.
 //!
 //! # Lint policy
 //!

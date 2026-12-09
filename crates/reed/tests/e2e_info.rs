@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! doc_v12 R0: the INFO-field defect fixtures (01-review §1 D12-1…D12-14).
 //!
 //! Every test here reproduces one defect from the review with the smallest
@@ -58,21 +59,23 @@ fn options(
     strategy: Option<reed_filter::plan::ExecStrategy>,
     out: &std::path::Path,
 ) -> FilterOptions {
-    FilterOptions {
-        output: Some(out.to_path_buf()),
-        write_index: reed::WriteIndex::None,
-        compress_level: 6,
-        strategy,
-        command_line: "test".to_string(),
-        timing: None,
-        report_json: None,
-        force_samples: false,
-        regions: Vec::new(),
-        tmp_dir: None,
-        output_compressed: None,
-        output_bcf: None,
-        no_version: false,
-        no_command: false,
+    {
+        let mut __f06_204: FilterOptions = FilterOptions::default();
+        __f06_204.output = Some(out.to_path_buf());
+        __f06_204.write_index = reed::WriteIndex::None;
+        __f06_204.compress_level = 6;
+        __f06_204.strategy = strategy;
+        __f06_204.command_line = "test".to_string();
+        __f06_204.timing = None;
+        __f06_204.report_json = None;
+        __f06_204.force_samples = false;
+        __f06_204.regions = Vec::new();
+        __f06_204.tmp_dir = None;
+        __f06_204.output_compressed = None;
+        __f06_204.output_bcf = None;
+        __f06_204.no_version = false;
+        __f06_204.no_command = false;
+        __f06_204
     }
 }
 

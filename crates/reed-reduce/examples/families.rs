@@ -64,7 +64,7 @@ fn geno(n_per: usize, n_snp: usize, seed: u64) -> Mat {
 }
 
 fn separation(m: &Mat, n_per: usize) -> f64 {
-    let dim = m.cols;
+    let dim = m.cols();
     if dim == 0 {
         return 0.0;
     }
@@ -118,7 +118,8 @@ fn main() {
     let x = geno(n_per, n_snp, 0x243F6A8885A308D3);
     println!(
         "fixture: {} samples x {} SNPs, 3 groups of {n_per}",
-        x.rows, x.cols
+        x.rows(),
+        x.cols()
     );
     println!("backend: {}", reed_reduce::COMPILED_BACKEND.name());
     println!();
@@ -143,15 +144,13 @@ fn main() {
     );
 
     let st = standardize(&x, Stand::Binom2);
-    let cfg = StreamConfig {
-        k: 2,
-        tol: 1e-10,
-        max_cycles: 200,
-        ..Default::default()
-    };
+    let mut cfg = StreamConfig::default();
+    cfg.k = 2;
+    cfg.tol = 1e-10;
+    cfg.max_cycles = 200;
     let t = Instant::now();
     let s = lanczos_top_k(&st.w, &cfg);
-    let scores = Mat::from_fn(s.vectors.rows, s.vectors.cols, |i, c| {
+    let scores = Mat::from_fn(s.vectors.rows(), s.vectors.cols(), |i, c| {
         s.vectors.get(i, c) * s.values[c].max(0.0).sqrt()
     });
     report(
@@ -237,12 +236,10 @@ fn main() {
         t.elapsed().as_secs_f64(),
     );
     let t = Instant::now();
-    let grm_tsne_cfg = TsneConfig {
-        perplexity: 10.0,
-        n_iter: 300,
-        seed: 3,
-        ..Default::default()
-    };
+    let mut grm_tsne_cfg = TsneConfig::default();
+    grm_tsne_cfg.perplexity = 10.0;
+    grm_tsne_cfg.n_iter = 300;
+    grm_tsne_cfg.seed = 3;
     report(
         "grm_tsne",
         &reed_reduce::grm_tsne(&g, &grm_tsne_cfg).expect("grm tsne"),
@@ -250,12 +247,10 @@ fn main() {
         t.elapsed().as_secs_f64(),
     );
     let t = Instant::now();
-    let grm_umap_cfg = UmapConfig {
-        n_neighbors: 10,
-        n_epochs: 200,
-        seed: 7,
-        ..Default::default()
-    };
+    let mut grm_umap_cfg = UmapConfig::default();
+    grm_umap_cfg.n_neighbors = 10;
+    grm_umap_cfg.n_epochs = 200;
+    grm_umap_cfg.seed = 7;
     report(
         "grm_umap",
         &reed_reduce::grm_umap(&g, &grm_umap_cfg),
@@ -288,8 +283,8 @@ fn main() {
     let recon = wm.matmul(&hm);
     let mut err = 0.0;
     let mut base = 0.0;
-    for i in 0..x.rows {
-        for j in 0..x.cols {
+    for i in 0..x.rows() {
+        for j in 0..x.cols() {
             err += (x.get(i, j) - recon.get(i, j)).powi(2);
             base += x.get(i, j).powi(2);
         }
@@ -302,21 +297,17 @@ fn main() {
     );
 
     // --- nonlinear embeddings ---------------------------------------------
-    let cfg = UmapConfig {
-        n_neighbors: 10,
-        n_epochs: 200,
-        seed: 7,
-        ..Default::default()
-    };
+    let mut cfg = UmapConfig::default();
+    cfg.n_neighbors = 10;
+    cfg.n_epochs = 200;
+    cfg.seed = 7;
     let t = Instant::now();
     report("umap", &umap(&x, &cfg), n_per, t.elapsed().as_secs_f64());
-    let perplexity = (x.rows as f64 / 8.0).clamp(5.0, 50.0);
-    let tc = TsneConfig {
-        perplexity,
-        n_iter: 500,
-        seed: 3,
-        ..Default::default()
-    };
+    let perplexity = (x.rows() as f64 / 8.0).clamp(5.0, 50.0);
+    let mut tc = TsneConfig::default();
+    tc.perplexity = perplexity;
+    tc.n_iter = 500;
+    tc.seed = 3;
     let t = Instant::now();
     report(
         "tsne",

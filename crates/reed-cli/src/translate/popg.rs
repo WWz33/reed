@@ -274,35 +274,45 @@ pub(crate) fn run_popg_cli(args: PopgCli) -> Result<(), reed::Error> {
     } else {
         reed::InvariantMode::Require
     };
-    let layout = reed::WindowLayoutOptions { invariant };
+    let layout = {
+        let mut __f06_2: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+        __f06_2.invariant = invariant;
+        __f06_2
+    };
     let kinds = default_kinds(group_names.len());
-    let request = PopgenRequest {
-        kinds: kinds.clone(),
-        site,
-        populations,
-        force_samples: args.force_samples,
-        regions,
-        select,
-        keep_samples,
-        sfs: None,
-        fstats: None,
-        ld: None,
-        grid,
-        levels: Levels::parse(&args.levels)?,
-        window_output: (writes_files && !kinds.is_empty()).then(|| reed::WindowOutputConfig {
-            prefix: PathBuf::from(args.out.as_deref().unwrap_or("reed")),
-            command: crate::params::command_line(),
-            version: env!("CARGO_PKG_VERSION").to_string(),
-            sfs: args.sfs.is_some(),
-            fstats: false,
-            ld: false,
-        }),
-        compact_window_accumulators: true,
-        skip_empty: args.skip_empty,
-        contig_lengths,
-        layout: Some(reed::WindowLayoutOptions {
-            invariant: layout.invariant,
-        }),
+    let request = {
+        let mut __f06_19: PopgenRequest = PopgenRequest::default();
+        __f06_19.kinds.clone_from(&kinds);
+        __f06_19.site = site;
+        __f06_19.populations = populations;
+        __f06_19.force_samples = args.force_samples;
+        __f06_19.regions = regions;
+        __f06_19.select = select;
+        __f06_19.keep_samples = keep_samples;
+        __f06_19.sfs = None;
+        __f06_19.fstats = None;
+        __f06_19.ld = None;
+        __f06_19.grid = grid;
+        __f06_19.levels = Levels::parse(&args.levels)?;
+        __f06_19.window_output = (writes_files && !kinds.is_empty()).then(|| {
+            let mut __f06_20: reed::WindowOutputConfig = reed::WindowOutputConfig::default();
+            __f06_20.prefix = PathBuf::from(args.out.as_deref().unwrap_or("reed"));
+            __f06_20.command = crate::params::command_line();
+            __f06_20.version = env!("CARGO_PKG_VERSION").to_string();
+            __f06_20.sfs = args.sfs.is_some();
+            __f06_20.fstats = false;
+            __f06_20.ld = false;
+            __f06_20
+        });
+        __f06_19.compact_window_accumulators = true;
+        __f06_19.skip_empty = args.skip_empty;
+        __f06_19.contig_lengths = contig_lengths;
+        __f06_19.layout = Some({
+            let mut __f06_21: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+            __f06_21.invariant = layout.invariant;
+            __f06_21
+        });
+        __f06_19
     };
     let source = opened
         .take()
@@ -335,7 +345,7 @@ pub(crate) fn run_popg_cli(args: PopgCli) -> Result<(), reed::Error> {
     );
     match args.out.as_deref() {
         Some(path) if path != "-" => {
-            reed::frontend::write_atomic(std::path::Path::new(path), text)?;
+            crate::atomic::write_atomic(std::path::Path::new(path), text)?;
         }
         // `-o -` and no `-o` both stream to stdout; write_all turns a closed
         // pipe into a normal error instead of a panic (doc_v15 D15-14/D15-39).
@@ -497,7 +507,11 @@ pub(crate) fn build_windowed_request(
     } else {
         reed::InvariantMode::Require
     };
-    let layout = reed::WindowLayoutOptions { invariant };
+    let layout = {
+        let mut __f06_3: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+        __f06_3.invariant = invariant;
+        __f06_3
+    };
     let fst_kind = match args.fst.as_deref() {
         None => None,
         Some("wc84") => Some(reed::FstKind::WeirCockerham84),
@@ -573,47 +587,51 @@ pub(crate) fn build_windowed_request(
     let sfs_only = kinds.is_empty() && fstats_request.is_none();
     let _ = windowed;
     let levels = if sfs_only {
-        Levels {
-            window: false,
-            contig: false,
-            genome: true,
+        {
+            let mut __f06_22: Levels = Levels::default();
+            __f06_22.window = false;
+            __f06_22.contig = false;
+            __f06_22.genome = true;
+            __f06_22
         }
     } else {
         // Honor the user's --levels (the default stays window-only, so
         // the window-layout files keep their historical shape).
         requested_levels
     };
-    let request = PopgenRequest {
-        kinds: kinds.clone(),
-        site: ctx.site,
-        populations: ctx.populations,
-        force_samples: ctx.force_samples,
-        regions: ctx.regions,
-        select: ctx.select,
-        keep_samples: ctx.keep_samples,
-        sfs: sfs_request.clone(),
-        fstats: fstats_request.clone(),
-        ld: ld_request.clone(),
-        grid: ctx.grid.clone(),
-        levels,
-        window_output: (!kinds.is_empty() && args.out.is_some()).then(|| {
-            reed::WindowOutputConfig {
-                prefix: PathBuf::from(
-                    args.out
-                        .as_ref()
-                        .expect("invariant: -o checked before the windowed run"),
-                ),
-                command: crate::params::command_line(),
-                version: env!("CARGO_PKG_VERSION").to_string(),
-                sfs: sfs_request.is_some(),
-                fstats: fstats_request.is_some(),
-                ld: ld_request.is_some(),
-            }
-        }),
-        compact_window_accumulators: true,
-        skip_empty: args.skip_empty,
-        contig_lengths: ctx.contig_lengths,
-        layout: Some(layout),
+    let request = {
+        let mut __f06_23: PopgenRequest = PopgenRequest::default();
+        __f06_23.kinds.clone_from(&kinds);
+        __f06_23.site = ctx.site;
+        __f06_23.populations = ctx.populations;
+        __f06_23.force_samples = ctx.force_samples;
+        __f06_23.regions = ctx.regions;
+        __f06_23.select = ctx.select;
+        __f06_23.keep_samples = ctx.keep_samples;
+        __f06_23.sfs.clone_from(&sfs_request);
+        __f06_23.fstats.clone_from(&fstats_request);
+        __f06_23.ld.clone_from(&ld_request);
+        __f06_23.grid = ctx.grid.clone();
+        __f06_23.levels = levels;
+        __f06_23.window_output = (!kinds.is_empty() && args.out.is_some()).then(|| {
+            let mut __f06_24: reed::WindowOutputConfig = reed::WindowOutputConfig::default();
+            __f06_24.prefix = PathBuf::from(
+                args.out
+                    .as_ref()
+                    .expect("invariant: -o checked before the windowed run"),
+            );
+            __f06_24.command = crate::params::command_line();
+            __f06_24.version = env!("CARGO_PKG_VERSION").to_string();
+            __f06_24.sfs = sfs_request.is_some();
+            __f06_24.fstats = fstats_request.is_some();
+            __f06_24.ld = ld_request.is_some();
+            __f06_24
+        });
+        __f06_23.compact_window_accumulators = true;
+        __f06_23.skip_empty = args.skip_empty;
+        __f06_23.contig_lengths = ctx.contig_lengths;
+        __f06_23.layout = Some(layout);
+        __f06_23
     };
     Ok((request, group_names, kinds, layout))
 }
@@ -690,7 +708,12 @@ fn build_fstats_request(
         return Ok(None);
     }
     let block_bp = block_size.unwrap_or(5_000_000);
-    Ok(Some(reed::FStatsRequest { tests, block_bp }))
+    Ok(Some({
+        let mut __f06_25: reed::FStatsRequest = reed::FStatsRequest::default();
+        __f06_25.tests = tests;
+        __f06_25.block_bp = block_bp;
+        __f06_25
+    }))
 }
 
 /// Builds the LD request from `--ld-decay [MAX]`, `--ld-pairs` and
@@ -725,11 +748,13 @@ fn build_ld_request(
     } else {
         None
     };
-    Ok(Some(reed::LdRequest {
-        decay_max_bp: Some(decay_max_bp),
-        decay_bin_bp: 1000,
-        pairs: ld_pairs,
-        pairs_path,
+    Ok(Some({
+        let mut __f06_26: reed::LdRequest = reed::LdRequest::default();
+        __f06_26.decay_max_bp = Some(decay_max_bp);
+        __f06_26.decay_bin_bp = 1000;
+        __f06_26.pairs = ld_pairs;
+        __f06_26.pairs_path = pairs_path;
+        __f06_26
     }))
 }
 
@@ -807,7 +832,8 @@ fn parse_bed(path: &str) -> Result<reed::ContigRegions, String> {
             ));
         }
         let contig = chrom.trim().as_bytes().to_vec();
-        let interval = reed::Interval0::new(reed::Pos0(start), reed::Pos0(end));
+        let interval = reed::Interval0::new(reed::Pos0::new(start), reed::Pos0::new(end))
+            .map_err(|err| format!("{path}:{}: {err}", line_no + 1))?;
         match entries.iter_mut().find(|(name, _)| *name == contig) {
             Some((_, intervals)) => intervals.push(interval),
             None => entries.push((contig, vec![interval])),
@@ -858,46 +884,56 @@ mod tests {
             c: 2,
             kind: reed::PbsKind::Yi2010,
         });
-        let request = reed::PopgenRequest {
-            kinds: kinds.clone(),
-            site: None,
-            populations: reed::Populations::File(pops.clone()),
-            force_samples: false,
-            grid: reed::WindowGrid::Bp {
+        let request = {
+            let mut __f06_27: reed::PopgenRequest = reed::PopgenRequest::default();
+            __f06_27.kinds = kinds.clone();
+            __f06_27.site = None;
+            __f06_27.populations = reed::Populations::File(pops.clone());
+            __f06_27.force_samples = false;
+            __f06_27.grid = reed::WindowGrid::Bp {
                 size: 100_000,
                 step: 50_000,
-            },
-            levels: reed::Levels {
-                window: true,
-                contig: true,
-                genome: false,
-            },
-            window_output: None,
-            compact_window_accumulators: false,
-            skip_empty: false,
-            contig_lengths: std::collections::HashMap::new(),
-            layout: Some(reed::WindowLayoutOptions {
-                // fstats/ld force VariantOnly in the builder; the request
-                // must carry the CLI-shaped layout for the round trip.
-                invariant: reed::InvariantMode::VariantOnly,
-            }),
-            regions: Vec::new(),
-            select: reed::spec::region::SiteSelector::default(),
-            keep_samples: None,
-            sfs: Some(reed::SfsRequest {
-                projections: vec![8, 8, 8],
-                folded: false,
-            }),
-            fstats: Some(reed::FStatsRequest {
-                tests: vec![reed::FStatTest::F3 { c: 0, a: 1, b: 2 }],
-                block_bp: 5_000_000,
-            }),
-            ld: Some(reed::LdRequest {
-                decay_max_bp: Some(100_000),
-                decay_bin_bp: 1000,
-                pairs: true,
-                pairs_path: None,
-            }),
+            };
+            __f06_27.levels = {
+                let mut __f06_28: reed::Levels = reed::Levels::default();
+                __f06_28.window = true;
+                __f06_28.contig = true;
+                __f06_28.genome = false;
+                __f06_28
+            };
+            __f06_27.window_output = None;
+            __f06_27.compact_window_accumulators = false;
+            __f06_27.skip_empty = false;
+            __f06_27.contig_lengths = std::collections::HashMap::new();
+            __f06_27.layout = Some({
+                let mut __f06_29: reed::WindowLayoutOptions = reed::WindowLayoutOptions::default();
+                __f06_29.invariant = reed::InvariantMode::VariantOnly;
+                __f06_29
+            });
+            __f06_27.regions = Vec::new();
+            __f06_27.select = reed::spec::region::SiteSelector::default();
+            __f06_27.keep_samples = None;
+            __f06_27.sfs = Some({
+                let mut __f06_30: reed::SfsRequest = reed::SfsRequest::default();
+                __f06_30.projections = vec![8, 8, 8];
+                __f06_30.folded = false;
+                __f06_30
+            });
+            __f06_27.fstats = Some({
+                let mut __f06_31: reed::FStatsRequest = reed::FStatsRequest::default();
+                __f06_31.tests = vec![reed::FStatTest::F3 { c: 0, a: 1, b: 2 }];
+                __f06_31.block_bp = 5_000_000;
+                __f06_31
+            });
+            __f06_27.ld = Some({
+                let mut __f06_32: reed::LdRequest = reed::LdRequest::default();
+                __f06_32.decay_max_bp = Some(100_000);
+                __f06_32.decay_bin_bp = 1000;
+                __f06_32.pairs = true;
+                __f06_32.pairs_path = None;
+                __f06_32
+            });
+            __f06_27
         };
         let mut argv: Vec<String> = vec!["reed".into(), "popg".into(), "in.vcf".into()];
         argv.extend(request.to_args(&names()).expect("to_args"));

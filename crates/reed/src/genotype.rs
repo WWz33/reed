@@ -49,6 +49,8 @@ fn malformed_line(line: &[u8], reason: impl Into<String>) -> EngineError {
         .and_then(|t| t.parse().ok())
         .unwrap_or(0);
     EngineError::from(IoError::MalformedRecord {
+        byte_offset: None,
+        line_no: None,
         locus: Locus {
             contig_name: String::from_utf8_lossy(chrom).into_owned(),
             pos1,
@@ -141,7 +143,7 @@ impl PcaJob {
                 .contig(header.chrom)
                 .ok_or_else(|| EngineError::job("BCF contig index is not in the dictionary"))?;
             // doc_v30 R03: the telomere sentinel is decoded in one place.
-            let pos1 = header.pos1().map_err(EngineError::from)?.0;
+            let pos1 = header.pos1().map_err(EngineError::from)?.value();
             let field = reed_io::bcf::gt_field(
                 &rec,
                 &header,

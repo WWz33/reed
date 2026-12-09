@@ -214,6 +214,7 @@ impl ContigMatrix {
     ///
     /// Panics if `i >= n_sites()`.
     #[must_use]
+    #[track_caller]
     pub fn planes(&self, i: usize) -> [&[u64]; 4] {
         let b = self.block_of(i);
         let w = self.layout.w();
@@ -293,6 +294,7 @@ fn group_planes(x: [&[u64]; 4], slice: Slice) -> [&[u64]; 4] {
 /// Panics only on a corrupt matrix (block boundaries out of step with
 /// `pos0`), which `push_run` maintains by construction.
 #[must_use]
+#[track_caller]
 pub fn decay_range(
     m: &ContigMatrix,
     range: Range<usize>,

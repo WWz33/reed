@@ -2,8 +2,9 @@
 
 All notable changes to reed are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are the
-lockstep workspace versions, and the CLI flags plus the output file formats
-are the stability promise (`docs/spec/cli.md` §0).
+lockstep workspace versions, and the CLI flags, output file formats and
+published crate APIs are the stability promise (`docs/spec/cli.md` §0,
+`docs/spec/api-contract.md`).
 
 ## [Unreleased] — doc_v29：convert 复审拍板落地（2026-11-11）
 
@@ -39,6 +40,71 @@ clippy 0、`cargo fmt --check` 与 `ci/check-doc-drift.sh` 通过。
 - 公开 API：`ConvertRequest::validate`、`GenotypeScanner::with_active_samples`、
   `reed_io::bcf::decode_record_gt_masked`、`OpenedInput::path`。
 - `ConvertCounters.polyploid` 与 `ConvertReport.polyploid`。
+
+## [0.7.0] - 2026-12-09
+
+0.7 是 API 收敛版本：错误因果链、panic 与 trait 契约、公开枚举演化留白与内部
+类型出口收口；统计功能与 CLI 输出字节契约保持不变。决策依据见
+`docs/spec/v0.7-decisions.md`，政策细节见 `docs/spec/api-contract.md` §8–§20。
+
+### Changed（breaking）
+
+- **错误 source 链与表示**：`IoError::Io` 携带真实 `std::io::Error` 并保留
+  `source()`；纯消息条件改用无 source 的 `Message` 变体；`EngineError::Job`、
+  `XvalError::Lda`、`CoreError::GroupFile` 同轮保留真实 source。`#[from]` 生成的
+  `From` 属于公开 API。
+- **公开错误类型演化**：公开错误枚举与结构统一 `#[non_exhaustive]`，补齐
+  `Display`/`Error`；`InfoColumnError`、`SampleColumnsError`、`MalformedLine`
+  纳入同一表示。下游穷尽 match 需要 wildcard。
+- **错误分类**：`ErrorKind` 改为私有；`reed::Error` 提供 `is_usage()`、
+  `is_runtime()`、`is_io()` 谓词，覆盖 CLI 退出码分类与 I/O 判断。
+- **错误相等性**：删除公开错误类型的 `PartialEq`/`Eq`；测试与调用方改用
+  `matches!` 或谓词断言。
+- **类型不变量**：`Mat` 字段私有并由类型自身校验形状；`Pos0`/`Pos1`/
+  `Interval0`/`Interval1` 字段私有，提供 checked 构造器；`Pos1(0)` 保留为
+  `POS 0` 哨兵，`to_pos0_checked(Pos1(0))` 返回 `None`，逆序区间由构造器拒绝。
+- **`LayoutId` 句柄失效**：`get` 返回 `Option<&Layout>`，旧 generation 句柄失效
+  时返回 `None`；`CACHE_LIMIT = 256` 的轮换语义写入契约。
+- **`ExecStrategy` 弃用窗口**：`ExecStrategy`、`choose_for_mind`、
+  `FilterPlan.strategy`、`FilterOptions.strategy` 标记 `#[deprecated]`，目标在
+  0.8 移除；`#[doc(hidden)] reed::frontend` 移除 `ExecStrategy` 与
+  `write_atomic` re-export。
+- **请求/报告/选项结构演化**：请求、报告/结果、选项/配置统一 `#[non_exhaustive]`
+  或 Builder，支持后续字段增减；`#[non_exhaustive]` 结构体不能使用结构体字面量或
+  FRU；请用 `Default::default()` 后逐字段赋值，或库提供的构造函数。
+- **`reed-reduce` 默认 feature**：`default = []`，`faer-backend` 由调用方显式开启；
+  `reed` 新增 `faer-backend = ["reed-reduce/faer-backend"]` 转发，CLI 显式启用。
+  feature 只切换内部线性代数路径，影响性能与二进制体积；输出格式与统计定义不变，
+  后端对拍在 `1e-12` 相对容差内（`crates/reed-reduce/src/pca.rs:278-287`），末位
+  可能不同。CLI 固定启用 `faer-backend`，CLI/golden 字节契约不受 feature 切换影响。
+- **trait 扩展承诺**：`ChunkJob`、`OrderedSink`、`ChunkSource` 作为正式开放扩展
+  端口；`LocusSource`、`IndexQuery` seal；各 trait 的 `Send`/`Sync` 约束写入
+  rustdoc 与契约。
+
+### Added
+
+- **公开错误类型**：受检构造器返回的 `MatShapeError` 与 `IntervalError` 从
+  `reed` 根导出；两者均为 `#[non_exhaustive]` 且无 `PartialEq`/`Eq`。
+- **解析诊断字段**：`IoError::MalformedRecord` 落地可选 `byte_offset`/`line_no` 与
+  `Display`；`MalformedLine` 补齐 `Display`/`Error`；生产解析入口的流位置接线延后到
+  0.8，`Locus` 字段保持原样。
+- **收敛诊断文档**：`tsne`/`umap`/`nmf`/`ppca`/`Pca`/`Embedding` 写明固定迭代、
+  发散降级返回的语义与对 B1 配方 3 的偏离；结果结构留待 0.8 评估。
+- **ambient pool 契约**：`reed-distance` 直接消费者使用调用环境的 rayon 池；
+  门面在预算池内调用；文档给出串行与池注入示例。
+- **static Mutex poison 恢复**：`LIVE_TEMPORARIES` 与 `SWEPT_DIRS` 作为进程级
+  全局锁豁免登记；poison 时用 `PoisonError::into_inner` 恢复，保留表内容，不静默丢表。
+
+### Documentation
+
+- `docs/spec/api-contract.md` 新增 thiserror 层位、feature 默认、公开 trait 扩展、
+  panic、错误因果链与相等性、`ExecStrategy` 弃用、坐标哨兵、`LayoutId`、
+  BGZF 解压上限、迭代收敛、解析上限、static Mutex 与 ambient rayon 政策段；
+  版本语义更新到 0.7.x。
+- `README.md`、`README.zh-CN.md` 与 docsite 的 library 页给出库/CLI 双入口、
+  `cargo add reed` 最小构建与 `faer-backend` 显式启用说明。
+- 新增 `docs/spec/v0.7-decisions.md`：逐条记录 D1–D12 的最终选择、理由、影响与
+  移除/复查版本；`docs/README.md` 增加索引链接。
 
 ## [Unreleased] — doc_v26：IO/filter 遗留缺陷与并行资源（2026-11-06)
 

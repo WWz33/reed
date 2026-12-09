@@ -55,6 +55,7 @@ pub fn round_half_even(x: f64) -> f64 {
 /// Panics when the rounded value does not fit in `usize`; every caller feeds
 /// it a sample or component count, which does.
 #[must_use]
+#[track_caller]
 pub fn round_half_even_usize(x: f64) -> usize {
     let r = round_half_even(x);
     assert!(
@@ -81,6 +82,7 @@ pub fn round_half_even_usize(x: f64) -> usize {
 /// Panics when `max < 1`; the caller has already established that there is at
 /// least one candidate.
 #[must_use]
+#[track_caller]
 pub fn pretty_sequence(max: usize, n: usize) -> Vec<usize> {
     assert!(max >= 1, "invariant: pretty_sequence needs max >= 1");
     if n <= 1 {

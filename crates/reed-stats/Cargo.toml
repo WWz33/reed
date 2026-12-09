@@ -10,7 +10,6 @@ repository.workspace = true
 [dependencies]
 reed-core.workspace = true
 serde.workspace = true
-thiserror.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

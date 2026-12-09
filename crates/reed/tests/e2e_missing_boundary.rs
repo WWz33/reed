@@ -1,3 +1,4 @@
+#![allow(deprecated)] // The deprecated strategy hook is the fixture under test (v0.7 F-04).
 //! doc_v4 02-cli-semantics.md 回退版 §7.1–7.2 gates: the missing-rate
 //! boundaries are exact and agree with the reference tools.
 //!
@@ -33,25 +34,28 @@ fn temp_dir(tag: &str) -> PathBuf {
 /// Runs `reed filter` (library driver) with the given after-mask rules and
 /// returns the surviving POS values in file order.
 fn reed_positions(input: &Path, out: &Path, tail: TailRules) -> Vec<u64> {
-    let spec = FilterSpec {
-        site_after_mask: tail,
-        ..FilterSpec::default()
+    let spec = {
+        let mut __f06_230: FilterSpec = FilterSpec::default();
+        __f06_230.site_after_mask = tail;
+        __f06_230
     };
-    let opts = FilterOptions {
-        output: Some(out.to_path_buf()),
-        write_index: reed::WriteIndex::None,
-        compress_level: 6,
-        strategy: None,
-        command_line: "e2e_missing_boundary".to_string(),
-        timing: None,
-        report_json: None,
-        force_samples: false,
-        regions: Vec::new(),
-        tmp_dir: None,
-        output_compressed: None,
-        output_bcf: None,
-        no_version: false,
-        no_command: false,
+    let opts = {
+        let mut __f06_231: FilterOptions = FilterOptions::default();
+        __f06_231.output = Some(out.to_path_buf());
+        __f06_231.write_index = reed::WriteIndex::None;
+        __f06_231.compress_level = 6;
+        __f06_231.strategy = None;
+        __f06_231.command_line = "e2e_missing_boundary".to_string();
+        __f06_231.timing = None;
+        __f06_231.report_json = None;
+        __f06_231.force_samples = false;
+        __f06_231.regions = Vec::new();
+        __f06_231.tmp_dir = None;
+        __f06_231.output_compressed = None;
+        __f06_231.output_bcf = None;
+        __f06_231.no_version = false;
+        __f06_231.no_command = false;
+        __f06_231
     };
     run_filter(
         Some(input),
@@ -366,9 +370,10 @@ fn sample_call_rate_matches_plink2_mind() {
     }
     let input = write_vcf(&dir, "samples.vcf", &body);
     let out = dir.join("out.vcf");
-    let spec = FilterSpec {
-        mind: Some(MissingRate::parse("0.1").expect("valid")),
-        genotype: reed_filter::spec::GenotypeRules {
+    let spec = {
+        let mut __f06_232: FilterSpec = FilterSpec::default();
+        __f06_232.mind = Some(MissingRate::parse("0.1").expect("valid"));
+        __f06_232.genotype = reed_filter::spec::GenotypeRules {
             mask_if: vec![reed_filter::spec::GenotypeMaskRule {
                 field: "GQ".into(),
                 when: "< 20".into(),
@@ -376,24 +381,26 @@ fn sample_call_rate_matches_plink2_mind() {
                 depth: false,
             }],
             ..reed_filter::spec::GenotypeRules::default()
-        },
-        ..FilterSpec::default()
+        };
+        __f06_232
     };
-    let opts = FilterOptions {
-        output: Some(out.clone()),
-        write_index: reed::WriteIndex::None,
-        compress_level: 6,
-        strategy: None,
-        command_line: "e2e_missing_boundary".to_string(),
-        timing: None,
-        report_json: None,
-        force_samples: false,
-        regions: Vec::new(),
-        tmp_dir: None,
-        output_compressed: None,
-        output_bcf: None,
-        no_version: false,
-        no_command: false,
+    let opts = {
+        let mut __f06_233: FilterOptions = FilterOptions::default();
+        __f06_233.output = Some(out.clone());
+        __f06_233.write_index = reed::WriteIndex::None;
+        __f06_233.compress_level = 6;
+        __f06_233.strategy = None;
+        __f06_233.command_line = "e2e_missing_boundary".to_string();
+        __f06_233.timing = None;
+        __f06_233.report_json = None;
+        __f06_233.force_samples = false;
+        __f06_233.regions = Vec::new();
+        __f06_233.tmp_dir = None;
+        __f06_233.output_compressed = None;
+        __f06_233.output_bcf = None;
+        __f06_233.no_version = false;
+        __f06_233.no_command = false;
+        __f06_233
     };
     run_filter(
         Some(&input),

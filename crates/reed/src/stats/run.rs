@@ -871,7 +871,7 @@ impl StatsJob {
             ))
         })?;
         // doc_v30 R03: one telomere rule for every BCF consumer (-1 → POS 0).
-        let pos1 = header.pos1().map_err(EngineError::from)?.0;
+        let pos1 = header.pos1().map_err(EngineError::from)?.value();
         let n_alt = u32::try_from(header.n_allele.saturating_sub(1)).unwrap_or(u32::MAX);
         let Some(pos0) = self.site_prefix(contig, pos1, n_alt, n_alt == 0, current, partial)?
         else {

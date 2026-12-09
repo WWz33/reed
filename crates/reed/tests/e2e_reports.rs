@@ -58,19 +58,21 @@ fn lines(path: &std::path::Path) -> Vec<Vec<String>> {
 fn reports_match_hand_computed_values() {
     let (dir, vcf) = fixture();
     let prefix = dir.join("out");
-    let request = StatsReportRequest {
-        freq: true,
-        hardy: true,
-        het: true,
-        missing: true,
-        depth: true,
-        summary: false,
-        hist: Vec::new(),
-        singletons: false,
-        populations: None,
-        force_samples: false,
-        select: reed::spec::region::SiteSelector::default(),
-        prefix: prefix.clone(),
+    let request = {
+        let mut __f06_275: StatsReportRequest = StatsReportRequest::default();
+        __f06_275.freq = true;
+        __f06_275.hardy = true;
+        __f06_275.het = true;
+        __f06_275.missing = true;
+        __f06_275.depth = true;
+        __f06_275.summary = false;
+        __f06_275.hist = Vec::new();
+        __f06_275.singletons = false;
+        __f06_275.populations = None;
+        __f06_275.force_samples = false;
+        __f06_275.select = reed::spec::region::SiteSelector::default();
+        __f06_275.prefix = prefix.clone();
+        __f06_275
     };
     let budget = ThreadBudget {
         threads: 2,
@@ -192,10 +194,11 @@ fn summary_idd_qual_psc_match_bcftools() {
     file.write_all(&bgzf(D77)).expect("invariant: write");
     drop(file);
     let prefix = dir.join("out");
-    let request = StatsReportRequest {
-        summary: true,
-        prefix: prefix.clone(),
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_276: StatsReportRequest = StatsReportRequest::default();
+        __f06_276.summary = true;
+        __f06_276.prefix = prefix.clone();
+        __f06_276
     };
     let budget = ThreadBudget {
         threads: 2,
@@ -252,10 +255,11 @@ fn summary_depth_falls_back_to_ad() {
         .expect("invariant: write");
     drop(file);
     let prefix = dir.join("out");
-    let request = StatsReportRequest {
-        summary: true,
-        prefix,
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_277: StatsReportRequest = StatsReportRequest::default();
+        __f06_277.summary = true;
+        __f06_277.prefix = prefix;
+        __f06_277
     };
     let budget = ThreadBudget {
         threads: 2,
@@ -316,10 +320,11 @@ fn summary_uses_the_shared_ac_an_reader() {
         let mut file = std::fs::File::create(&vcf).expect("invariant: fixture file");
         file.write_all(&bgzf(&text)).expect("invariant: write");
         drop(file);
-        let request = StatsReportRequest {
-            summary: true,
-            prefix: dir.join("out"),
-            ..StatsReportRequest::default()
+        let request = {
+            let mut __f06_278: StatsReportRequest = StatsReportRequest::default();
+            __f06_278.summary = true;
+            __f06_278.prefix = dir.join("out");
+            __f06_278
         };
         let budget = ThreadBudget {
             threads: 2,
@@ -360,10 +365,11 @@ fn truncated_bcf_keeps_the_previous_report() {
     let mut report = prefix.as_os_str().to_os_string();
     report.push(".afreq");
     std::fs::write(&report, b"previous complete report").expect("invariant: old report");
-    let request = StatsReportRequest {
-        freq: true,
-        prefix,
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_279: StatsReportRequest = StatsReportRequest::default();
+        __f06_279.freq = true;
+        __f06_279.prefix = prefix;
+        __f06_279
     };
     let budget = ThreadBudget {
         threads: 1,
@@ -400,11 +406,12 @@ chr1\t30\t.\tA\tG\t50\tPASS\t.\tGT\t1/1\t0/1
     let vcf = dir.join("in.vcf.gz");
     std::fs::write(&vcf, bgzf(body)).expect("invariant: write");
     let prefix = dir.join("out");
-    let request = StatsReportRequest {
-        freq: true,
-        hardy: true,
-        prefix: prefix.clone(),
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_280: StatsReportRequest = StatsReportRequest::default();
+        __f06_280.freq = true;
+        __f06_280.hardy = true;
+        __f06_280.prefix = prefix.clone();
+        __f06_280
     };
     let budget = ThreadBudget {
         threads: 2,

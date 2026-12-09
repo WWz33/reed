@@ -262,7 +262,14 @@ impl<R: Read + Seek> RegionChunkSource<R> {
 
 /// The slice of the index API the region source needs (keeps reed-io free of
 /// a hard noodles-index dependency in its public surface).
-pub trait IndexQuery {
+///
+/// # Extension contract
+///
+/// **Sealed** (v0.7 F-08): the region source has exactly one production
+/// implementor ([`FileIndex`]) and the trait exists to keep noodles out of the
+/// public surface, not as a downstream extension port. The private supertrait
+/// closes the set so a method signature can change without a SemVer break.
+pub trait IndexQuery: private::Sealed {
     /// Chunks covering `tid`'s `[start1, end1]` (1-based, `None` = open),
     /// as `(compressed_offset << 16 | uncompressed_offset)` pairs.
     ///
@@ -360,6 +367,12 @@ pub trait IndexQuery {
     }
 }
 
+/// The sealing marker: unreachable outside this module.
+mod private {
+    /// Implemented only by the region source's own index adapters.
+    pub trait Sealed {}
+}
+
 /// Sorts virtual-offset spans and merges overlapping or touching ones.
 ///
 /// A zero-length span (the index can name a block start) is kept: it still
@@ -425,6 +438,8 @@ impl FileIndex {
     }
 }
 
+impl private::Sealed for FileIndex {}
+
 impl IndexQuery for FileIndex {
     fn has_reference_names(&self) -> bool {
         self.reference_names()
@@ -461,7 +476,7 @@ impl IndexQuery for FileIndex {
             Self::Csi(index) => index.query(tid, interval),
             Self::Tbi(index) => index.query(tid, interval),
         }
-        .map_err(|e| IoError::Io(e.to_string()))?;
+        .map_err(IoError::from)?;
         Ok(chunks
             .iter()
             .map(|c| (c.start().into(), c.end().into()))
@@ -481,6 +496,8 @@ mod tests {
         end: u64,
         names: Vec<&'static str>,
     }
+
+    impl private::Sealed for StubIndex {}
 
     impl IndexQuery for StubIndex {
         fn query(
@@ -527,6 +544,8 @@ mod tests {
     struct SpanIndex {
         spans: Vec<(u64, u64)>,
     }
+
+    impl private::Sealed for SpanIndex {}
 
     impl IndexQuery for SpanIndex {
         fn query(

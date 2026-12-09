@@ -489,7 +489,7 @@ fn source_errors_propagate() {
     struct FailingSource;
     impl ChunkSource for FailingSource {
         fn next_chunk(&mut self) -> Result<Option<ChunkBytes>, reed_io::IoError> {
-            Err(reed_io::IoError::Io("disk exploded".into()))
+            Err(reed_io::IoError::Message("disk exploded".into()))
         }
     }
     let mut source = FailingSource;
@@ -507,7 +507,7 @@ fn source_errors_propagate() {
     assert!(
         matches!(
             err,
-            EngineError::Input(reed_io::IoError::Io(ref m)) if m.contains("disk exploded")
+            EngineError::Input(reed_io::IoError::Message(ref m)) if m.contains("disk exploded")
         ),
         "unexpected error: {err:?}"
     );

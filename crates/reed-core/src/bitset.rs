@@ -55,6 +55,7 @@ impl Bitset {
     /// Panics if `i >= len` — an out-of-range index is a caller invariant
     /// violation, not an input-data condition.
     #[must_use]
+    #[track_caller]
     pub fn get(&self, i: usize) -> bool {
         assert!(i < self.len, "invariant: bit index out of range");
         self.words[i / 64] >> (i % 64) & 1 != 0
@@ -65,6 +66,7 @@ impl Bitset {
     /// # Panics
     ///
     /// Panics if `i >= len`.
+    #[track_caller]
     pub fn set(&mut self, i: usize, value: bool) {
         assert!(i < self.len, "invariant: bit index out of range");
         let mask = 1u64 << (i % 64);

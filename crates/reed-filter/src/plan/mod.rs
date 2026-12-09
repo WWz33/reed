@@ -13,6 +13,9 @@ pub mod strategy;
 
 use reed_core::tag_table::{TagTable, TagType};
 
+// Re-export of the deprecated internal hook (v0.7 F-04): kept so the facade
+// and in-repo tests keep building for one major.
+#[allow(deprecated)]
 pub use strategy::ExecStrategy;
 
 use crate::FilterError;
@@ -362,6 +365,15 @@ pub struct FilterPlan {
     /// Post-mask rules in fixed order (missing → MAF → MAC → HWE).
     pub tail: Vec<TailRule>,
     /// The chosen execution strategy.
+    ///
+    /// Internal hook (v0.7 F-04): the type is hidden and deprecated. The
+    /// field stays because the facade and in-repo tests build and read plans;
+    /// removal is planned for 0.8 and no new public signature may name it.
+    #[allow(deprecated)]
+    #[deprecated(
+        since = "0.7.0",
+        note = "internal strategy hook; removal planned for 0.8"
+    )]
     pub strategy: ExecStrategy,
     /// Integer FORMAT columns the mask needs scanned, in scan order (each
     /// carries its own fallback policy — doc_v22 D22-1).

@@ -19,7 +19,8 @@ pub enum Shape {
 }
 
 /// Why a record's sample columns disagree with the header (doc_v22 R22-3).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub enum SampleColumnsError {
     /// Fewer sample columns than the header declares.
     TooFew {
@@ -38,6 +39,24 @@ pub enum SampleColumnsError {
         expected: usize,
     },
 }
+
+impl std::fmt::Display for SampleColumnsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::TooFew { found, expected } => write!(
+                f,
+                "sample column count disagrees with the header (found {found}, expected {expected})"
+            ),
+            Self::TooMany { found, expected } => write!(
+                f,
+                "more sample columns than the header declares \
+                 (first non-empty extra column at {found}, expected {expected})"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for SampleColumnsError {}
 
 /// Byte-offset view of one complete VCF record line (terminating `\n`
 /// included in `line` but excluded from every field slice).
@@ -522,7 +541,8 @@ impl EmptyField {
 /// Kept as data rather than a message so each consumer can render its own
 /// diagnostic (convert's once-per-run warning, stats' fatal job error) without
 /// re-deriving which check failed.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub enum MalformedLine {
     /// Fewer than eight tab-separated columns.
     FewerThanEightColumns,
@@ -561,6 +581,22 @@ impl MalformedLine {
         }
     }
 }
+
+impl std::fmt::Display for MalformedLine {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::FewerThanEightColumns => write!(f, "fewer than 8 columns"),
+            Self::SampleColumns(err) => {
+                write!(f, "sample columns disagree with the header: {err}")
+            }
+            Self::Position => write!(f, "POS is not a 1-based decimal"),
+            Self::Empty(field) => write!(f, "required {} column is empty", field.name()),
+            Self::InfoColumn(err) => write!(f, "invalid INFO column: {err}"),
+        }
+    }
+}
+
+impl std::error::Error for MalformedLine {}
 
 /// How one line of a newline-framed stream classifies (doc_v25 V25-03).
 ///
@@ -741,6 +777,19 @@ mod tests {
         }
     }
 
+    /// Compares two sample-column verdicts without requiring `PartialEq` on
+    /// the error: the rendered variant and payloads must match exactly.
+    fn verdicts_agree(
+        got: &Result<(), SampleColumnsError>,
+        want: &Result<(), SampleColumnsError>,
+    ) -> bool {
+        match (got, want) {
+            (Ok(()), Ok(())) => true,
+            (Err(g), Err(w)) => g.to_string() == w.to_string(),
+            _ => false,
+        }
+    }
+
     proptest::proptest! {
         #![proptest_config(proptest::prelude::ProptestConfig {
             cases: 2_000,
@@ -819,7 +868,10 @@ mod tests {
             };
             let got = line_ref.validate_sample_cols(expected);
             let want = reference_validation(&fields, expected);
-            proptest::prop_assert_eq!(got, want);
+            proptest::prop_assert!(
+                verdicts_agree(&got, &want),
+                "got {got:?}, want {want:?}"
+            );
         }
 
         /// doc_v28 V28-17: the one-pass `sample_spans` must reach the same
@@ -841,7 +893,10 @@ mod tests {
             let mut spans = Vec::new();
             let got = line_ref.sample_spans(expected, &mut spans);
             let want = reference_validation(&fields, expected);
-            proptest::prop_assert_eq!(got, want);
+            proptest::prop_assert!(
+                verdicts_agree(&got, &want),
+                "got {got:?}, want {want:?}"
+            );
             if got.is_ok() {
                 proptest::prop_assert_eq!(spans.len(), expected);
                 for (i, span) in spans.iter().enumerate() {
@@ -1067,5 +1122,43 @@ mod tests {
             "a sample-column count differing from the header"
         );
         assert_eq!(MalformedLine::Position.label(), "an unparsable POS");
+    }
+
+    /// `MalformedLine` is a first-class error: `Display` names the failed
+    /// check and its details, and `Error` exposes no source.
+    #[test]
+    fn malformed_line_display_carries_the_check_details() {
+        let why = MalformedLine::SampleColumns(SampleColumnsError::TooFew {
+            found: 0,
+            expected: 2,
+        });
+        let text = why.to_string();
+        assert!(text.contains("sample columns"), "{text}");
+        assert!(text.contains("found 0, expected 2"), "{text}");
+        let err: &dyn std::error::Error = &why;
+        assert!(err.source().is_none());
+
+        let why = MalformedLine::InfoColumn(crate::vcf::info::InfoColumnError::Duplicate(
+            crate::vcf::info::DuplicateInfoKey {
+                key_start: 5,
+                key_len: 2,
+            },
+        ));
+        let text = why.to_string();
+        assert!(text.contains("duplicate INFO tag"), "{text}");
+        assert!(text.contains("byte 5"), "{text}");
+    }
+
+    /// A real malformed line through `classify_line` renders its details.
+    #[test]
+    fn malformed_classification_renders_through_display() {
+        let line = b"chr1\t1\t.\tA\tG\t50\tPASS\tAC=1;AC=3\tGT\t0/1\n";
+        match classify_line(line, 1) {
+            RecordClass::Malformed(why) => {
+                let text = why.to_string();
+                assert!(text.contains("duplicate INFO tag"), "{text}");
+            }
+            other => panic!("expected a malformed classification, got {other:?}"),
+        }
     }
 }

@@ -110,7 +110,6 @@ pub(crate) fn parse_text_output_type(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use reed::ErrorKind;
 
     #[test]
     fn output_type_parses_and_validates_once() {
@@ -124,7 +123,7 @@ mod tests {
 
         for bad in ["", "z0", "z10", "x"] {
             let err = parse_output_type(bad, "v, z, b or u").expect_err(bad);
-            assert_eq!(err.kind(), ErrorKind::Usage, "{bad}: {err}");
+            assert!(err.is_usage(), "{bad}: {err}");
         }
     }
 
@@ -143,7 +142,7 @@ mod tests {
         assert!(compressed);
         assert_eq!(level, 3);
         let err = parse_text_output_type("b", "v or z", "text only").expect_err("b");
-        assert_eq!(err.kind(), ErrorKind::Usage);
+        assert!(err.is_usage());
         assert!(err.to_string().contains("text only"), "{err}");
     }
 }

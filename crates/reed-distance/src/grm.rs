@@ -34,8 +34,8 @@ pub struct Grm {
 impl Grm {
     /// Mean-imputed GRM: `W W' / m`.
     pub fn mean_impute(w: &Mat) -> Self {
-        let m = w.cols;
-        let n = w.rows;
+        let m = w.cols();
+        let n = w.rows();
         let mut a = Mat::zeros(n, n);
         for i in 0..n {
             for j in 0..=i {
@@ -63,8 +63,8 @@ impl Grm {
     /// Pairwise-complete GRM: each entry divided by the number of sites where
     /// both individuals are called (GCTA's `.grm.N` semantics).
     pub fn pairwise_with(x: &Mat, stand: Stand) -> Self {
-        let n = x.rows;
-        let m = x.cols;
+        let n = x.rows();
+        let m = x.cols();
         let st = crate::standard::standardize(x, stand);
         let mut a = Mat::zeros(n, n);
         let mut counts = Mat::zeros(n, n);
@@ -173,8 +173,8 @@ mod tests {
     #[test]
     fn grm_is_symmetric() {
         let g = Grm::pairwise(&toy());
-        for i in 0..g.a.rows {
-            for j in 0..g.a.cols {
+        for i in 0..g.a.rows() {
+            for j in 0..g.a.cols() {
                 assert!((g.a.get(i, j) - g.a.get(j, i)).abs() < 1e-15);
             }
         }

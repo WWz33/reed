@@ -2,9 +2,9 @@
 //!
 //! Two implementations are compiled in:
 //!
-//! * `faer` (default, `faer-backend` feature): multi-threaded blocked GEMM and
+//! * `faer` (opt-in `faer-backend` feature): multi-threaded blocked GEMM and
 //!   a Householder-tridiagonalization + implicit-QR dense eigensolver. This is
-//!   the production path.
+//!   the production path when enabled.
 //! * the dependency-free fallback (`reed_core::linalg::Mat::matmul` and
 //!   `crate::eig::sym_eig`): single-threaded scalar code, kept so the numbers
 //!   can be audited against a from-scratch implementation and so the crate
@@ -67,7 +67,7 @@ impl Parallel {
 /// assert that the fast path was actually taken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Backend {
-    /// The `faer` implementation (default feature).
+    /// The `faer` implementation (`faer-backend` feature).
     Faer,
     /// The dependency-free fallback.
     Fallback,
@@ -137,10 +137,10 @@ impl SymEigResult {
 /// switch or a solver change cannot flip `.eigenvec` bytes for the same
 /// analysis (doc_v25 V25-10, R1).
 pub fn fix_column_signs(vectors: &mut Mat) {
-    for c in 0..vectors.cols {
+    for c in 0..vectors.cols() {
         let mut best_abs = 0.0f64;
         let mut best_val = 0.0f64;
-        for r in 0..vectors.rows {
+        for r in 0..vectors.rows() {
             let x = vectors.get(r, c);
             if x.abs() > best_abs {
                 best_abs = x.abs();
@@ -148,7 +148,7 @@ pub fn fix_column_signs(vectors: &mut Mat) {
             }
         }
         if best_val < 0.0 {
-            for r in 0..vectors.rows {
+            for r in 0..vectors.rows() {
                 vectors.set(r, c, -vectors.get(r, c));
             }
         }
@@ -164,7 +164,7 @@ pub fn gram_divide(w: &Mat, m: usize, par: Parallel) -> (Mat, Backend) {
         let a = faer_gram(w, par);
         let scale = 1.0 / m as f64;
         let mut out = a;
-        for v in out.data.iter_mut() {
+        for v in out.as_mut_slice().iter_mut() {
             *v *= scale;
         }
         return (out, Backend::Faer);
@@ -175,7 +175,7 @@ pub fn gram_divide(w: &Mat, m: usize, par: Parallel) -> (Mat, Backend) {
         let wt = w.transpose();
         let mut a = w.matmul(&wt);
         let scale = 1.0 / m as f64;
-        for v in a.data.iter_mut() {
+        for v in a.as_mut_slice().iter_mut() {
             *v *= scale;
         }
         (a, Backend::Fallback)
@@ -186,8 +186,8 @@ pub fn gram_divide(w: &Mat, m: usize, par: Parallel) -> (Mat, Backend) {
 fn faer_gram(w: &Mat, par: Parallel) -> Mat {
     use faer::Mat as FMat;
 
-    let n = w.rows;
-    let p = w.cols;
+    let n = w.rows();
+    let p = w.cols();
     let wm = FMat::<f64>::from_fn(n, p, |i, j| w.get(i, j));
     // doc_v26 V26-21: the explicit `matmul` entry takes the parallelism,
     // while faer's operator form (`&wm * ...`) reads *its own global*
@@ -210,6 +210,11 @@ fn faer_gram(w: &Mat, par: Parallel) -> Mat {
 /// Dense symmetric eigendecomposition of `a` (only the lower triangle is read).
 ///
 /// `par` bounds the eigensolver's parallelism (doc_v26 V26-21).
+///
+/// # Panics
+///
+/// Panics when `a` is not square (`a.rows != a.cols`).
+#[track_caller]
 pub fn sym_eig(a: &Mat, par: Parallel) -> SymEigResult {
     #[cfg(feature = "faer-backend")]
     {
@@ -233,6 +238,7 @@ pub fn sym_eig(a: &Mat, par: Parallel) -> SymEigResult {
 }
 
 #[cfg(feature = "faer-backend")]
+#[track_caller]
 fn faer_sym_eig(a: &Mat, par: Parallel) -> (Vec<f64>, Mat) {
     use faer::dyn_stack::{GlobalPodBuffer, PodStack};
     use faer::linalg::evd::{
@@ -240,8 +246,8 @@ fn faer_sym_eig(a: &Mat, par: Parallel) -> (Vec<f64>, Mat) {
     };
     use faer::{Col, Mat as FMat};
 
-    let n = a.rows;
-    assert_eq!(n, a.cols, "sym_eig needs a square matrix");
+    let n = a.rows();
+    assert_eq!(n, a.cols(), "sym_eig needs a square matrix");
     if n == 0 {
         return (Vec::new(), Mat::zeros(0, 0));
     }
@@ -283,6 +289,11 @@ fn faer_sym_eig(a: &Mat, par: Parallel) -> (Vec<f64>, Mat) {
 /// from-scratch bisection path in `crate::eig::sym_eig_top_k` does extract only
 /// k pairs but is far slower without BLAS; it stays available as the
 /// dependency-free option.
+///
+/// # Panics
+///
+/// Panics when `a` is not square (`a.rows != a.cols`).
+#[track_caller]
 pub fn sym_eig_top_k(a: &Mat, k: usize, par: Parallel) -> (Vec<f64>, Mat, Backend) {
     let full = sym_eig(a, par);
     let (vals, vecs) = full.top_k(k);
@@ -413,7 +424,7 @@ mod tests {
         r.vectors.set(0, 1, 0.0);
         let (vals, vecs) = r.top_k(2);
         assert_eq!(vals, vec![0.0, 0.0]);
-        for v in vecs.data.iter() {
+        for v in vecs.data().iter() {
             assert_eq!(*v, 0.0);
             assert!(!v.is_sign_negative(), "zero column must not become -0");
         }
@@ -570,7 +581,7 @@ mod v23_cross_backend_threads {
                     fb.0[c]
                 );
             }
-            for r in 0..a.rows {
+            for r in 0..a.rows() {
                 for (label, other) in [("1-thread", &x1), ("4-thread", &x4)] {
                     let diff = (other.get(r, c) - fb.1.get(r, c)).abs();
                     assert!(

@@ -15,7 +15,7 @@ use reed_core::sample::KeepMask;
 
 use crate::error::{IoError, Locus};
 use crate::vcf::format_layout::{FormatLayoutCache, IntSpec};
-use crate::vcf::line::{LineRef, SampleColumnsError};
+use crate::vcf::line::LineRef;
 use crate::vcf::site::SiteView;
 
 /// Sentinel for a missing integer sample value: real DP/GQ values never
@@ -193,24 +193,23 @@ impl GenotypeScanner {
         line.sample_spans(*n_samples, spans)
             .map_err(|err| IoError::MalformedRecord {
                 locus: site.locus(),
+                byte_offset: None,
+                line_no: None,
                 // Name the counts: the old message dropped the
                 // `found`/`expected` both variants carry, which is the one
                 // detail a mismatched record needs (doc_v23 V23-29).
-                reason: match err {
-                    SampleColumnsError::TooFew { found, expected } => format!(
-                        "sample column count disagrees with the header \
-                         (found {found}, expected {expected})"
-                    ),
-                    SampleColumnsError::TooMany { found, expected } => format!(
-                        "more sample columns than the header declares \
-                         (first non-empty extra column at {found}, expected {expected})"
-                    ),
-                },
+                reason: err.to_string(),
             })?;
 
         let layout_ix = layouts.intern(line.format_text());
-        let gt_index = layouts.get(layout_ix).gt_index;
-        let last_needed = layouts.get(layout_ix).last_needed;
+        // The id was produced by `intern` immediately above and cannot be
+        // stale here; `get` still returns `Option` so external holders of
+        // old handles see `None` instead of a panic (F-18).
+        let layout = layouts
+            .get(layout_ix)
+            .expect("invariant: layout id just interned");
+        let gt_index = layout.gt_index;
+        let last_needed = layout.last_needed;
 
         // `sample_spans` already fixed the structural contract: exactly
         // `n_samples` fields, every field past them empty (V22-R16).
@@ -256,12 +255,7 @@ impl GenotypeScanner {
                 alleles.extend_from_slice(token);
             }
 
-            for (int_layout, column) in layouts
-                .get(layout_ix)
-                .ints
-                .iter()
-                .zip(int_columns.iter_mut())
-            {
+            for (int_layout, column) in layout.ints.iter().zip(int_columns.iter_mut()) {
                 // A record carrying the primary key never falls back, even
                 // when a sample's value is missing (bcftools
                 // `calc_sample_depth`).
@@ -277,12 +271,7 @@ impl GenotypeScanner {
                 };
                 column.push(value);
             }
-            for (key, column) in layouts
-                .get(layout_ix)
-                .float_indices
-                .iter()
-                .zip(float_columns.iter_mut())
-            {
+            for (key, column) in layout.float_indices.iter().zip(float_columns.iter_mut()) {
                 column.push(
                     key.and_then(|ki| subfields.get(ki))
                         .map_or(f32::NAN, |range| parse_float(&field[range.clone()])),
@@ -312,10 +301,25 @@ fn split_needed(ranges: &mut Vec<Range<usize>>, field: &[u8], needed: usize) {
 /// [`SiteView`] (no allocation on the happy path), the BCF fast path passes
 /// the pieces of a locus it already has. Implementors build the `Locus`
 /// (and its `String`) only when an error actually carries it.
-pub trait LocusSource {
+///
+/// # Extension contract
+///
+/// **Sealed** (v0.7 F-08): this is an internal dispatch seam between the text
+/// and BCF scanners, not a downstream extension port. The implementor set is
+/// `SiteView`, `Locus` and `(&[u8], u64)`; the private supertrait keeps it
+/// closed so a later expected type cannot become a breaking change.
+pub trait LocusSource: private::Sealed {
     /// The locus for an error message.
     fn error_locus(&self) -> Locus;
 }
+
+/// The sealing marker: unreachable outside this module.
+mod private {
+    /// Implemented only for the scanner's own locus types.
+    pub trait Sealed {}
+}
+
+impl private::Sealed for SiteView<'_> {}
 
 impl LocusSource for SiteView<'_> {
     fn error_locus(&self) -> Locus {
@@ -323,11 +327,15 @@ impl LocusSource for SiteView<'_> {
     }
 }
 
+impl private::Sealed for Locus {}
+
 impl LocusSource for Locus {
     fn error_locus(&self) -> Locus {
         self.clone()
     }
 }
+
+impl private::Sealed for (&[u8], u64) {}
 
 impl LocusSource for (&[u8], u64) {
     fn error_locus(&self) -> Locus {
@@ -379,6 +387,8 @@ fn decode_gt<S: LocusSource>(
             && (s0 == reed_core::genotype::STATE_ALT || s1 == reed_core::genotype::STATE_ALT)
         {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.error_locus(),
                 reason: "GT allele index 1 exceeds ALT count 0".to_string(),
             });
@@ -408,6 +418,8 @@ fn decode_gt<S: LocusSource>(
                     reason,
                 },
                 other => IoError::MalformedRecord {
+                    byte_offset: None,
+                    line_no: None,
                     locus: site.error_locus(),
                     reason: reason_str(&other).to_string(),
                 },
@@ -467,6 +479,8 @@ fn decode_gt<S: LocusSource>(
         },
         reed_core::CoreError::Unimplemented(reason) => IoError::UnsupportedInput(reason),
         other => IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: site.error_locus(),
             reason: reason_str(&other).to_string(),
         },
@@ -507,6 +521,8 @@ fn parse_allele<S: LocusSource>(
     }
     if token.is_empty() || token.len() > 5 {
         return Err(IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: site.error_locus(),
             reason: "GT allele index is empty or too long".to_string(),
         });
@@ -515,6 +531,8 @@ fn parse_allele<S: LocusSource>(
     for &b in token {
         if !b.is_ascii_digit() {
             return Err(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.error_locus(),
                 reason: "GT allele contains a non-digit".to_string(),
             });
@@ -524,12 +542,16 @@ fn parse_allele<S: LocusSource>(
             .checked_mul(10)
             .and_then(|v| v.checked_add(u16::from(b - b'0')))
             .ok_or(IoError::MalformedRecord {
+                byte_offset: None,
+                line_no: None,
                 locus: site.error_locus(),
                 reason: "GT allele index exceeds u16".to_string(),
             })?;
     }
     if u32::from(value) > n_alt {
         return Err(IoError::MalformedRecord {
+            byte_offset: None,
+            line_no: None,
             locus: site.error_locus(),
             reason: format!("GT allele index {value} exceeds ALT count {n_alt}"),
         });

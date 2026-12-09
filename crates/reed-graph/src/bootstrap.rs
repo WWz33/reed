@@ -22,6 +22,7 @@ use crate::tree::{Tree, nj, upgma};
 
 /// Bootstrap configuration.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct BootstrapConfig {
     /// Replicates.
     pub replicates: usize,
@@ -42,7 +43,8 @@ impl Default for BootstrapConfig {
 }
 
 /// Bootstrap outcome for one tree.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct BootstrapReport {
     /// Support percentage per internal node, in the same order as
     /// [`Tree::node_labels`] would be filled: ascending node id. The root is
@@ -114,11 +116,11 @@ pub fn support(
     distance_fn: impl Fn(&Mat) -> Mat,
     config: &BootstrapConfig,
 ) -> Result<BootstrapReport, GraphError> {
-    let n = genotypes.rows;
+    let n = genotypes.rows();
     if n < 4 {
         return Err(GraphError::TooFewTaxa { got: n, need: 4 });
     }
-    if genotypes.cols == 0 {
+    if genotypes.cols() == 0 {
         return Err(GraphError::TooFewTaxa { got: 0, need: 1 });
     }
 
@@ -134,7 +136,7 @@ pub fn support(
         let mut rng = base.derive(rep as u64);
         // Resample columns with replacement: the same locus can appear twice,
         // and another can be absent.
-        let picks = rng.resample_n(genotypes.cols, genotypes.cols);
+        let picks = rng.resample_n(genotypes.cols(), genotypes.cols());
         let mut resampled = Mat::zeros(n, picks.len());
         for (dst, &src) in picks.iter().enumerate() {
             for r in 0..n {
@@ -281,12 +283,12 @@ mod tests {
 
     /// Euclidean distance between rows of a dosage matrix.
     fn euclid(x: &Mat) -> Mat {
-        let n = x.rows;
+        let n = x.rows();
         let mut d = Mat::zeros(n, n);
         for i in 0..n {
             for j in (i + 1)..n {
                 let mut acc = 0.0;
-                for c in 0..x.cols {
+                for c in 0..x.cols() {
                     let dv = x.get(i, c) - x.get(j, c);
                     acc += dv * dv;
                 }
@@ -300,7 +302,7 @@ mod tests {
 
     fn tree_of(x: &Mat, method: TreeMethod) -> Tree {
         let mut t = method.build(&euclid(x)).expect("tree");
-        t.tip_labels = levels(x.rows);
+        t.tip_labels = levels(x.rows());
         t
     }
 

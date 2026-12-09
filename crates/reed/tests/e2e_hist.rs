@@ -60,10 +60,11 @@ fn budget(threads: usize) -> ThreadBudget {
 }
 
 fn run_hist(vcf: &Path, prefix: &Path, metrics: Vec<HistMetric>, threads: usize) {
-    let request = StatsReportRequest {
-        hist: metrics,
-        prefix: prefix.to_path_buf(),
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_195: StatsReportRequest = StatsReportRequest::default();
+        __f06_195.hist = metrics;
+        __f06_195.prefix = prefix.to_path_buf();
+        __f06_195
     };
     run_stats(
         Some(vcf),
@@ -186,10 +187,11 @@ fn singletons_match_the_vcftools_layout() {
     let vcf = d.join("in.vcf");
     write_vcf(&vcf);
     let prefix = d.join("qc");
-    let request = StatsReportRequest {
-        singletons: true,
-        prefix: prefix.clone(),
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_196: StatsReportRequest = StatsReportRequest::default();
+        __f06_196.singletons = true;
+        __f06_196.prefix = prefix.clone();
+        __f06_196
     };
     run_stats(Some(&vcf), &request, &reed::RunContext::idle(&budget(2)))
         .expect("invariant: singletons run");
@@ -216,13 +218,14 @@ fn pop_stratifies_freq_missing_and_singletons() {
     let pops = d.join("pops.tsv");
     std::fs::write(&pops, "s0\tpopA\ns1\tpopB\n").expect("invariant: pops");
     let run = |prefix: &Path, populations: Option<reed::Populations>| {
-        let request = StatsReportRequest {
-            freq: true,
-            missing: true,
-            singletons: true,
-            populations,
-            prefix: prefix.to_path_buf(),
-            ..StatsReportRequest::default()
+        let request = {
+            let mut __f06_197: StatsReportRequest = StatsReportRequest::default();
+            __f06_197.freq = true;
+            __f06_197.missing = true;
+            __f06_197.singletons = true;
+            __f06_197.populations = populations;
+            __f06_197.prefix = prefix.to_path_buf();
+            __f06_197
         };
         run_stats(Some(&vcf), &request, &reed::RunContext::idle(&budget(2)))
             .expect("invariant: pop run");
@@ -301,21 +304,23 @@ fn pop_unknown_samples_follow_the_force_rule() {
     write_vcf(&vcf);
     let pops = d.join("pops.tsv");
     std::fs::write(&pops, "s0\tpopA\nghost\tpopB\n").expect("invariant: pops");
-    let request = StatsReportRequest {
-        freq: true,
-        populations: Some(reed::Populations::File(pops.clone())),
-        prefix: d.join("qc"),
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_198: StatsReportRequest = StatsReportRequest::default();
+        __f06_198.freq = true;
+        __f06_198.populations = Some(reed::Populations::File(pops.clone()));
+        __f06_198.prefix = d.join("qc");
+        __f06_198
     };
     let err = run_stats(Some(&vcf), &request, &reed::RunContext::idle(&budget(2)))
         .expect_err("an unknown sample without --force-samples");
     assert!(err.to_string().contains("ghost"), "{err}");
-    let request = StatsReportRequest {
-        freq: true,
-        force_samples: true,
-        populations: Some(reed::Populations::File(pops)),
-        prefix: d.join("qc"),
-        ..StatsReportRequest::default()
+    let request = {
+        let mut __f06_199: StatsReportRequest = StatsReportRequest::default();
+        __f06_199.freq = true;
+        __f06_199.force_samples = true;
+        __f06_199.populations = Some(reed::Populations::File(pops));
+        __f06_199.prefix = d.join("qc");
+        __f06_199
     };
     run_stats(Some(&vcf), &request, &reed::RunContext::idle(&budget(2)))
         .expect("invariant: force run");
@@ -345,13 +350,14 @@ fn pop_reports_are_deterministic_across_threads() {
     let pops = d.join("pops.tsv");
     std::fs::write(&pops, "s0\tpopA\ns1\tpopB\n").expect("invariant: pops");
     for threads in [1, 4] {
-        let request = StatsReportRequest {
-            freq: true,
-            missing: true,
-            singletons: true,
-            populations: Some(reed::Populations::File(pops.clone())),
-            prefix: d.join(format!("t{threads}")),
-            ..StatsReportRequest::default()
+        let request = {
+            let mut __f06_200: StatsReportRequest = StatsReportRequest::default();
+            __f06_200.freq = true;
+            __f06_200.missing = true;
+            __f06_200.singletons = true;
+            __f06_200.populations = Some(reed::Populations::File(pops.clone()));
+            __f06_200.prefix = d.join(format!("t{threads}"));
+            __f06_200
         };
         run_stats(
             Some(&vcf),
@@ -377,17 +383,21 @@ fn pop_reports_are_deterministic_across_threads() {
 /// The renderer's own contract: the TSV shape and the `#missing` line.
 #[test]
 fn render_hist_shape() {
-    let out = reed::frontend::HistOut {
-        metric: HistMetric::Dp,
-        int_bins: vec![(1, 3), (2, 1)],
-        overflow: None,
-        stats: Some(reed::frontend::HistStats {
-            mean: 1.25,
-            median: 1,
-            p95: 2,
-        }),
-        float_bins: Vec::new(),
-        n_missing: 4,
+    let out = {
+        let mut __f06_201: reed::frontend::HistOut = reed::frontend::HistOut::default();
+        __f06_201.metric = HistMetric::Dp;
+        __f06_201.int_bins = vec![(1, 3), (2, 1)];
+        __f06_201.overflow = None;
+        __f06_201.stats = Some({
+            let mut __f06_202: reed::frontend::HistStats = reed::frontend::HistStats::default();
+            __f06_202.mean = 1.25;
+            __f06_202.median = 1;
+            __f06_202.p95 = 2;
+            __f06_202
+        });
+        __f06_201.float_bins = Vec::new();
+        __f06_201.n_missing = 4;
+        __f06_201
     };
     let text = render_hist(&out);
     assert!(text.starts_with("bin_lower\tbin_upper\tcount\tpercent\n"));

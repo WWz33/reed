@@ -8,7 +8,7 @@ repository.workspace = true
 description = "Dimension reduction (PCA/PCoA/kernel/diffusion/UMAP/t-SNE) with a pure-Rust dense backend"
 
 [features]
-default = ["faer-backend"]
+default = []
 # Pure-Rust dense eigensolver and blocked GEMM (faer). Disable to build with
 # only the dependency-free fallback (much slower; kept for auditing).
 faer-backend = ["dep:faer"]

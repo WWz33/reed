@@ -37,7 +37,7 @@ reed --version
 `cargo install` puts the binary in `~/.cargo/bin`; make sure that directory is on PATH. The long form of `reed --version` carries build information:
 
 ```
-reed 0.4.0 (<commit> <build-date>, rustc 1.91.1)
+reed 0.7.0 (<commit> <build-date>, rustc 1.91.1)
 ```
 
 The parentheses hold the git commit, build date and rustc version; a build from a git tarball shows `unknown` instead.
